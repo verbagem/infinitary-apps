@@ -2,10 +2,7 @@ import { expect, type Page, test } from "@playwright/test";
 import { CardStore } from "../../src/core/storage/cardStore";
 import { openDatabase } from "../../src/core/storage/db";
 import * as m from "../../src/shared/i18n/messages.generated";
-import type { KeyChord } from "../../src/shared/keyboard";
-import { presetKeys } from "../../src/shared/keyPresets";
 import { scratchDir } from "../helpers/scratchDirs";
-import { THIS_DESKTOP } from "./desktop";
 import { launchApp } from "./launch";
 import { promptInput } from "./prompt";
 import { nowFrame } from "./rails";
@@ -19,7 +16,7 @@ import { focusOn, pressWindowKey, typeInto } from "./windowKeys";
  * still lit, so n and N step" and "Search the shown card; Find a task keeps
  * ⇧⌘F"): / opens Find on the shown card, Enter leaves the field for the card
  * with its matches still counted, n and ⇧N step through them, the window's
- * Find key goes back to the field, and with no card shown / finds a task.
+ * ⌘F goes back to the field, and with no card shown / finds a task.
  */
 
 const TITLE = "Add a keyboard command to the catalog";
@@ -91,15 +88,8 @@ test("Vim's / opens Find, Enter leaves for the card, and n and ⇧N step", async
       await expect(shownEntry(page)).toBeFocused();
     });
 
-    await test.step("the window's Find key goes back to the field", async () => {
-      const chord = presetKeys("vim", "cards.find", THIS_DESKTOP.keys).find(
-        (key) => key.when !== "not-typing",
-      ) as KeyChord;
-      await pressWindowKey(app, chord.key, [
-        ...(chord.meta ? (["meta"] as const) : []),
-        ...(chord.ctrl ? (["control"] as const) : []),
-        ...(chord.shift ? (["shift"] as const) : []),
-      ]);
+    await test.step("the window's ⌘F goes back to the field", async () => {
+      await pressWindowKey(app, "f", ["meta"]);
       await expect(findField(page)).toBeFocused();
       await expect(findCount(page)).toHaveText(count(2));
     });

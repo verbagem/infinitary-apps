@@ -31731,6 +31731,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Find next match`;
   }
+  function commandCardsFindOrTask() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `البحث في هذه البطاقة أو عن مهمة`;
+      case "de":
+        return `In dieser Karte oder nach einer Aufgabe suchen`;
+      case "es":
+        return `Buscar en esta tarjeta o una tarea`;
+      case "fr":
+        return `Rechercher dans cette carte ou une tâche`;
+      case "ja":
+        return `このカード内またはタスクを検索`;
+      case "ko":
+        return `이 카드에서 찾기 또는 작업 찾기`;
+      case "pt-BR":
+        return `Buscar neste cartão ou uma tarefa`;
+      case "zh-Hans":
+        return `在此卡片中查找或查找任务`;
+      case "zh-Hant":
+        return `在這張卡片中尋找或搜尋任務`;
+      case "en-XA":
+        return `[Ƒîñð îñ ţĥîš çáŕð öŕ á ţášķ ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Find in this card or a task‬`;
+    }
+    return `Find in this card or a task`;
+  }
   function commandCardsFindPrevious() {
     switch (currentLanguage()) {
       case "ar":
@@ -144524,6 +144551,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     commandCardsDoneWords,
     commandCardsFind,
     commandCardsFindNext,
+    commandCardsFindOrTask,
     commandCardsFindPrevious,
     commandCardsFindWords,
     commandCardsGoTo,
@@ -149181,6 +149209,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "commandCardsDoneWords": [],
     "commandCardsFind": [],
     "commandCardsFindNext": [],
+    "commandCardsFindOrTask": [],
     "commandCardsFindPrevious": [],
     "commandCardsFindWords": [],
     "commandCardsGoTo": [],
@@ -153558,6 +153587,22 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       repeat: false,
       risk: "navigate",
       keys: [{ key: "g", meta: true, shift: true }]
+    },
+    // INF-8998's plan: Vim's / searches what is in front of the person, the
+    // shown card, or the tasks when no card is shown. One key runs one
+    // command, so this is its own command, with no key outside Vim and tmux.
+    "cards.find-or-task": {
+      get label() {
+        return commandCardsFindOrTask();
+      },
+      get searchWords() {
+        return searchWords(commandCardsFindWords());
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: []
     },
     "cards.next-revision": {
       get label() {
