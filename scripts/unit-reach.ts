@@ -148,10 +148,14 @@ const CONTRACT_DEPENDENCIES: ReadonlyArray<{
   },
   // The started core broadcasts through the services' presentation and
   // notifications: a refresh moved later landed after the test's detach, and
-  // a new notification shape broke its reads and the beside window's.
+  // a new notification shape broke its reads and the beside window's. The
+  // task protocol and the crewmate records are services wiring that moved
+  // beside their owners, so they keep the same reader.
   {
     owns: (path) =>
       path === "src/core/services.ts" ||
+      path === "src/core/tasks/homeTaskProtocol.ts" ||
+      path === "src/core/tasks/homeCrewRecords.ts" ||
       path === "src/core/tasks/workPresentation.ts" ||
       path === "src/core/notifications.ts",
     readers: ["src/core/core.projects.test.ts"],
