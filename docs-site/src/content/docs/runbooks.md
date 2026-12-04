@@ -59,7 +59,7 @@ Six start off until you turn them on: **Batched pull requests**, **Pull request 
   It makes clear fixes by itself, and brings unclear ones to you as a choice.
 - **Outside work items**: when work answers an issue, ticket or request kept outside Infinitary, a task of its own replies to that item and closes it once the work ships.
   Each reply or close waits for your click unless you allowed it.
-  It also sets what a crewmate reading an issue may propose and the choices its card gives you, such as **Welcome a pull request** on an idea: nothing is filed, and the crewmate asks to label the issue `pr-welcome` and reply that a pull request is welcome.
+  It also sets what a crewmate reading an issue may propose and the choices its card gives you, such as **Welcome a pull request** on an idea: nothing is filed, and the crewmate asks to reply that a pull request is welcome, the project's own way.
   See [A step that waits on work](/tasks-and-crewmates/#a-step-that-waits-on-work).
 - **Heartbeat**: when work starts waiting with nothing to bring it up, or after a long quiet spell, your first mate looks over the waiting work, moves it on or asks you once.
   It brings an automation you can pause in Settings → **Automation**, and turning the runbook off removes it.

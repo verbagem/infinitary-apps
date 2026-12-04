@@ -1,7 +1,13 @@
 import { randomUUID } from "node:crypto";
 import type { StandingStartAnswer } from "@shared/automation";
+import { currentLanguage } from "@shared/i18n/current";
 import type { IntegrationApprovalChoice } from "@shared/integrations";
-import { effectFiles, type ReaderOfferChoice, type ReaderOfferRow } from "@shared/readerOffers";
+import {
+  effectFiles,
+  offerWords,
+  type ReaderOfferChoice,
+  type ReaderOfferRow,
+} from "@shared/readerOffers";
 import type { WorkShape } from "@shared/routingPolicy";
 import { taskTitleRefusal } from "@shared/taskTitle";
 import {
@@ -294,11 +300,12 @@ export class BuildRows {
     const keep =
       picked.stands && buildRowAlwaysOf(answers, ask.id)
         ? () => {
-            const words = offer.words.en;
+            // The Activity line quotes the labels the card beside it drew.
+            const words = offerWords(offer, currentLanguage());
             return (
               this.host.keepStandingStart?.(taskId, offer.id, picked.id, {
-                offer: words?.label ?? offer.id,
-                choice: words?.choices[picked.id]?.label ?? picked.id,
+                offer: words.label,
+                choice: words.choices[picked.id]?.label ?? picked.id,
               }) !== undefined
             );
           }

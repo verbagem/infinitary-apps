@@ -1,5 +1,5 @@
 ---
-source: 316ce93e80c12328
+source: 9f0853ba795d77ac
 title: Manuales
 description: La guía escrita que siguen tu primer oficial y tu tripulación para tipos de trabajo, y cómo activarla o desactivarla, leerla y crear o agregar la tuya.
 ---
@@ -60,7 +60,7 @@ Seis empiezan desactivados hasta que los activas: **Batched pull requests**, **P
   Hace por sí mismo las correcciones claras, y te trae las dudosas como una elección.
 - **Outside work items**: cuando un trabajo responde a una incidencia, un ticket o una solicitud guardada fuera de Infinitary, una tarea propia responde a ese elemento y lo cierra cuando el trabajo se publica.
   Cada respuesta o cierre espera tu clic, salvo que lo hayas permitido.
-  También define qué puede proponer un tripulante que lee una incidencia y las opciones que te da su tarjeta, como **Dar la bienvenida a una solicitud de incorporación de cambios** en una idea: no se anota nada, y el tripulante pide etiquetar la incidencia con `pr-welcome` y responder que una solicitud de incorporación de cambios es bienvenida.
+  También define qué puede proponer un tripulante que lee una incidencia y las opciones que te da su tarjeta, como **Dar la bienvenida a una solicitud de incorporación de cambios** en una idea: no se anota nada, y el tripulante pide responder, a la manera del proyecto, que una solicitud de incorporación de cambios es bienvenida.
   Consulta [Un paso que espera al trabajo](/es/tasks-and-crewmates/#a-step-that-waits-on-work).
 - **Heartbeat**: cuando un trabajo empieza a esperar sin nada que lo mencione, o tras un largo rato de calma, tu primer oficial revisa el trabajo en espera, lo hace avanzar o te pregunta una vez.
   Trae una automatización que puedes pausar en Configuración → **Automatización**, y desactivar el manual la quita.

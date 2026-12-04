@@ -913,7 +913,7 @@ describe("a run's card listing an unsafe data reader's approval card", () => {
     expect(left?.outcome).toEqual({ kind: "refused", why: NOT_ALLOWED_WHY, declined: true });
     // The offer row's own pick reached it: Don't file files nothing.
     const row = h.tasks.get(taskId)?.delivery?.writeAsks?.find((ask) => ask.id === "row");
-    expect(row?.outcome).toMatchObject({
+    expect(row?.outcome).toEqual({
       kind: "refused",
       why: "The captain's pick files nothing. Nothing was filed.",
     });

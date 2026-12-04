@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { setCurrentLanguage } from "@shared/i18n/current";
 import {
   type BuildRowAsk,
   buildRowAlwaysFieldOf,
@@ -526,6 +527,22 @@ describe("an offer row's From now on", () => {
       kind: "build-row-filed",
       start: false,
       kept: true,
+    });
+  });
+
+  // Review finding: the Activity line quotes the labels the card drew, in the
+  // person's language, not the runbook's English.
+  it("names the kept pick with the labels in the language the card drew them", async () => {
+    const keepStanding = vi.fn(() => "Outside intake");
+    const f = fixture(undefined, undefined, keepStanding);
+    await f.keep({ offer: "plan" });
+    const row = f.kept()[0] as BuildRowAsk;
+    setCurrentLanguage("ja");
+    cleanup.push(() => setCurrentLanguage("en"));
+    await f.rows.answer("reader", row, "once", picks(row.id, "later", true));
+    expect(keepStanding).toHaveBeenCalledExactlyOnceWith("reader", "plan", "later", {
+      offer: "まず計画",
+      choice: "後で行う",
     });
   });
 

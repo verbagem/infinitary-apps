@@ -977,8 +977,8 @@ export class CardService {
         reason: "author-withdrawal",
         ...(reason?.trim() ? { note: why } : {}),
       });
-      // What the withdrawal decides beside the card, such as the writes
-      // waiting on its Build rows, commits with it.
+      // What the withdrawal decides beside the card, such as refusing the
+      // asks it drew, commits with it.
       within?.();
     });
     this.drop(id);

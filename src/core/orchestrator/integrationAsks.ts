@@ -73,7 +73,7 @@ export class IntegrationAsks {
 
   /**
    * An unsafe data reader's kept write where its project lives, a web page it
-   * waits to open, or a Build row (docs/agents-reach.md, "A reader's Build
+   * waits to open, or an offer row (docs/agents-reach.md, "A reader's offer
    * rows"): each joins the reader's approval cards (`askReader`).
    */
   askForge(taskId: string, ask: ForgeWriteAsk | WebReadAsk | BuildRowAsk): boolean {
@@ -239,8 +239,8 @@ export class IntegrationAsks {
    * card's asks are taken, a card is taken down or withdrawn, and at start,
    * so a stop between a click and the next card leaves none stranded. At
    * start (`redraw`) the card up is drawn again too, since a stop between an
-   * ask naming a later card and the redraw leaves its fold and Build lines
-   * short of what a click would now do.
+   * ask naming a later card and the redraw leaves its fold short of what a
+   * click would now do.
    */
   showWaiting(taskId: string, redraw = false): void {
     if (redraw && !this.starting) {

@@ -11,7 +11,12 @@
  */
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
-import { allowFieldOf, INTEGRATION_APPROVAL_WORDS, NOT_ALLOWED_WHY } from "@shared/integrations";
+import {
+  allowFieldOf,
+  INTEGRATION_APPROVAL_WORDS,
+  type IntegrationApprovalChoice,
+  NOT_ALLOWED_WHY,
+} from "@shared/integrations";
 import {
   type BuildRowAsk,
   buildRowFieldOf,
@@ -29,6 +34,7 @@ import {
   setup,
   tick,
 } from "../../../tests/helpers/crewHarness";
+import { BUILTIN_OFFERS, builtinOfferRow } from "../../../tests/helpers/readerOffers";
 import type { IntegrationAskTaken, TaskIntegrations } from "../integrations";
 import { seedProject } from "../workspace/seedProject";
 import { CardChoiceUnavailableError } from "./cardActions";
@@ -492,6 +498,36 @@ describe("a reword on a reader's full approval card", () => {
     await restarted.disposeAll();
   });
 
+  // Older builds held a reply for an issue whose row waited on a full card on
+  // a card behind it (`~2`); a saved one still comes up right after its base
+  // card, before a card that began later (docs/integrations.md, `pagesOf`).
+  it("brings up a card an older build kept behind a full one right after it, before a card that began later", async () => {
+    const { h, taskId, arrive, cardOf } = await fullCard();
+    // An older build kept this reply before its issue's row arrived, then
+    // held it on a card behind the row's full card.
+    h.tasks.delivery.keepWriteAsk(taskId, reply("held-154", 154, "We will look at it.", 49));
+    arrive(offerFor(154, 50));
+    for (const issue of [161, 162, 163, 164, 165, 166, 167])
+      arrive(reply(`reply-${issue}`, issue, `Thanks for issue ${issue}.`, issue));
+    arrive(reply("reply-170", 170, "Thanks for issue 170.", 170));
+    await tick();
+    expect(cardOf("reply-167")).toBe("write-ask-offer-154");
+    expect(cardOf("reply-170")).toBe("write-ask-reply-170");
+    h.tasks.delivery.listWriteAsk(taskId, "held-154", "write-ask-offer-154~2");
+
+    clickOnce(h, cardId, []);
+    await tick();
+    await tick();
+    expect(rowsOn(h, "write-ask-offer-154")).toHaveLength(8);
+
+    clickOnce(h, "write-ask-offer-154", []);
+    await tick();
+    await tick();
+
+    expect(rowsOn(h, "write-ask-offer-154~2")).toEqual(["held-154"]);
+    expect(h.supervisor.cards.get("write-ask-reply-170")).toBeUndefined();
+  });
+
   it("closes an offer card as a duplicate with no pick: only its own rows retire, and the next card comes up with the issue's reply", async () => {
     const { h, taskId, sent, arrive } = await fullCard();
     arrive(reply("later-152", 152, "We looked into the stuck sync.", 60));
@@ -728,6 +764,119 @@ describe("Don't file on a reader's offer row", () => {
       expect(heard).toContain(`They picked ${pick} on offer ${start}.`);
     },
   );
+});
+
+// INF-8889's approved plan, part 2, formal verification: a pick by itself
+// sends or withholds no write. A bounded check over every built-in offer and
+// choice, with either button, each with a ticked and an unticked reply to the
+// row's own issue, through the real click path: each reply goes as its own
+// tick and the button say, never as the pick.
+describe("the write rule across every built-in offer, choice and button", () => {
+  const cases = BUILTIN_OFFERS.flatMap((offer) =>
+    offer.declaration.choices.flatMap((choice) =>
+      (["once", "deny"] as const).map((button) => ({
+        offer: offer.declaration.id,
+        choice: choice.id,
+        button,
+      })),
+    ),
+  );
+
+  it("covers every choice of both built-in offers", () => {
+    // reproduce: start, later, skip; plan: start, later, welcome, skip; two buttons each.
+    expect(cases).toHaveLength(14);
+  });
+
+  it.each(cases)("$offer, $choice, $button: each reply goes as its own tick", async (c) => {
+    // The gateway sends a taken write only on Only this time; the stub stands
+    // in for that send, so a call with "once" is a write that went out.
+    const sent = vi.fn(
+      async (
+        _taskId: string,
+        taken: IntegrationAskTaken,
+        _choice: IntegrationApprovalChoice,
+      ): Promise<WriteAskSent> =>
+        "ask" in taken
+          ? {
+              ok: true,
+              ask: taken.ask,
+              call: "",
+              place: "GitHub",
+              outcome: { kind: "answered", status: 201, requestId: null },
+            }
+          : { ok: false, call: "", place: "", outcome: { kind: "refused", why: taken.refused } },
+    );
+    const h = setup(fakeCrewmate(), { sendTakenIntegrationAsk: sent, runbooks: bundledRunbooks() });
+    const folder = join(h.paths.fleetDir, "meter");
+    mkdirSync(join(folder, ".git"), { recursive: true });
+    const repo = seedProject(h.db, { id: "meter", name: "meter", path: folder, setupKind: "init" });
+    h.repos.configure(repo.id, { origin: "https://github.com/octo/meter.git" });
+    const { taskId } = await h.supervisor.intake.commission({
+      title: "Read the waiting issues",
+      intent: {
+        ...intentOf("read the waiting issues and draft a reply to each"),
+        constraints: [{ kind: "read-only" as const }],
+      },
+      repoId: repo.id,
+      shape: { unsafe_data_reader: true },
+    });
+    await tick();
+    const words = {
+      goal: "The meter's reading updates within a minute after it wakes from sleep.",
+      why: "The reporter sees the same reading for an hour after the meter wakes.",
+    };
+    const row: BuildRowAsk = {
+      id: "row",
+      kind: "build",
+      place: "GitHub",
+      issue: 12,
+      issueUrl: "https://github.com/octo/meter/issues/12",
+      offer: builtinOfferRow(c.offer, words),
+      title: "Look into the meter's stuck reading",
+      ...words,
+      at: 3,
+    };
+    const ticked: ForgeWriteAsk = { ...comment, id: "ticked", at: 1 };
+    const unticked: ForgeWriteAsk = {
+      ...comment,
+      id: "unticked",
+      body: JSON.stringify({ body: "We are looking into it." }),
+      at: 2,
+    };
+    for (const ask of [ticked, unticked, row]) {
+      h.tasks.delivery.keepWriteAsk(taskId, ask);
+      h.supervisor.integrationAsks.askForge(taskId, ask);
+    }
+    await tick();
+    const card = h.supervisor.cards.get("write-ask-ticked");
+    expect(card?.body).toContain("data-inf-build-row");
+
+    h.supervisor.cardActions.act(
+      "write-ask-ticked",
+      c.button,
+      "chrome",
+      {
+        answers: [
+          { name: allowFieldOf("ticked"), values: ["allow"], changed: false },
+          { name: allowFieldOf("unticked"), values: [], changed: true },
+          { name: allowFieldOf("row"), values: ["allow"], changed: false },
+          { name: buildRowFieldOf("row"), values: [c.choice], changed: true },
+        ],
+      },
+      { id: "gesture-0002", lifecycleId: card?.lifecycleId, offerId: card?.offerId },
+    );
+    await tick();
+    await tick();
+
+    const outcome = (id: string) =>
+      h.tasks.get(taskId)?.delivery?.writeAsks?.find((ask) => ask.id === id)?.outcome;
+    const sentOnce = sent.mock.calls
+      .filter(([, , choice]) => choice === "once")
+      .map(([, taken]) => ("ask" in taken ? taken.ask.id : "-"));
+    expect(sentOnce).toEqual(c.button === "once" ? ["ticked"] : []);
+    expect(outcome("unticked")).toEqual({ kind: "refused", why: NOT_ALLOWED_WHY, declined: true });
+    await h.supervisor.disposeAll?.();
+  });
 });
 
 describe("an unsafe data reader's integration tools", () => {
