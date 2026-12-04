@@ -30,7 +30,7 @@ import { WORK_RELEASE_ORDER, WORK_SAVE_ORDER } from "@shared/workUpdate";
 import {
   ANTIGRAVITY_ON_COMPUTERS,
   checkAntigravitySave,
-  placedEventBatch,
+  eventsForHome,
 } from "../antigravity/placedContract";
 import type { CrewmateBrowser } from "../browser/taskBrowsers";
 import { contractChange, listsChange } from "../connection/contractChanges";
@@ -1695,7 +1695,7 @@ export class SessionHost {
   /** Sends the next events the home does not have, one request at a time. */
   private pump(held: Held): void {
     if (held.sending || held.refused || held.removed || this.stopped || !this.live) return;
-    const batch = placedEventBatch(held, this.homeTakesAntigravity());
+    const batch = eventsForHome(held, this.homeTakesAntigravity());
     if (batch.length === 0) {
       this.settleFlushes(held);
       return;

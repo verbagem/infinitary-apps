@@ -15,7 +15,7 @@ function pending({ outbox, through, state }: PendingEvents): PlacedEventRecord[]
 }
 
 /** An older home can keep the compatible prefix, but cannot acknowledge across a gap. */
-export function placedEventBatch(
+export function eventsForHome(
   queue: PendingEvents,
   takesAntigravity: boolean,
 ): PlacedEventRecord[] {
