@@ -480,6 +480,9 @@ A copy from before the restart prints its usage and exits 2, which the home read
 ### Saving its work before an update
 
 A run whose hello lists `work-update-saving` saves its own crew's work before its home updates it, by any of the home's routes, the way the home's own update saves the home's work (`UpdateSaves.saveForUpdate`, `src/core/helper/updateSaves.ts`; `docs/alpha.md`, "Saving work before an update").
+If the home does not list `antigravity-on-computers` and a running Antigravity turn or a pending event needs that change, this computer refuses before holding new turns.
+It keeps the pending events in order and sends them when a home that lists the change reconnects.
+
 This computer, not the home, decides when its work is saved:
 
 1. The home asks `inf:session:save-for-update` once the update goes ahead.

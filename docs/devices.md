@@ -1374,6 +1374,8 @@ Every route of `Computers.update` - over Remote Login, over the connection and M
 - **Who saves.**
   A computer in reach whose hello lists `work-update-saving` saves its own crew's work, as this Mac's own update saves its work (`docs/alpha.md`, "Saving work before an update"; `saveThereFor`, `src/core/devices/saveThere.ts`; `docs/helper.md`, "Saving its work before an update").
   That computer holds new turns, lets each running call finish, records each stopped turn, and decides when it is saved: it answers once every stopped turn's end is written there and here.
+  A work computer refuses before taking that hold if this Mac cannot read its running or pending Antigravity work.
+  Update this Mac first; the work computer keeps the pending events and replays them in order when this Mac reconnects with support.
   Meanwhile this Mac keeps answering the crew's tool calls from there, and holds only new work (below, "While it is updated").
   A drop while it saves is waited out for `UPDATE_RETURN_MS`, then the same save is asked again, which joins the one that went on there, unless the connection that came back already runs what the update brings, which ends the save: this Mac's version over the connection, this Mac's release over Remote Login, paired or by an address a click names, and this Mac's commit on Match.
   A computer that does not come back by then, or a save that failed, refuses the update as out of reach on every route unless the computer already runs what that route brings, and it is carried on as below.
