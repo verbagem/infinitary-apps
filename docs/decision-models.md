@@ -395,7 +395,7 @@ Hermetic tests use a stand-in System One server and fake account credentials, ne
 ### OpenRouter
 
 The address is `https://openrouter.ai/api/v1/systemone`, OpenRouter's System One equivalent of its alpha Decisions API.
-The Pi 1.8.0 catalog lists OPENROUTER_COUNT decision models there from MAKER_COUNT makers, LiquidAI's d1 family and Respan's yes/no-only Span models among them, and Decisions offers all of them.
+The Pi 1.8.0 catalog lists 48 decision models there from 18 makers, LiquidAI's d1 family and Respan's yes/no-only Span models among them, and Decisions offers all of them.
 `INFINITARY_OPENROUTER_DECISIONS_BASE_URL` redirects only this classifier's request address inside Pi's request callback in unpackaged dev/e2e runs; packaged builds ignore it.
 
 ### OpenCode Go
@@ -404,7 +404,7 @@ OpenCode Go serves decision models at `https://opencode.ai/inference/go/systemon
 Pi 1.8.0's opencode-go provider lists Jev 1.14 ($0.042 per million input tokens), GPT-6 Luna Decision and Gemini Decision 1 (each $0.10) and makes the System One call itself.
 `src/core/pi/openCodeGoDecisions.ts` wraps that provider the way Amazon Bedrock's is wrapped, adding the same three models and the call, but only for a provider that cannot classify; Pi 1.8.0's can, so the wrap returns it unchanged until the wrap is deleted.
 A decision model Pi lists for opencode-go, from its bundled list or the pi.dev catalog, replaces the wrap's entry of the same id.
-Decisions offers all three.
+Pi names them without their makers, so Decisions groups each under the maker the wrap's list gives it (`TypeSafe: Jev 1.14`) and offers all three.
 `INFINITARY_OPENCODE_GO_DECISIONS_BASE_URL` redirects Go's decision address in unpackaged dev/e2e runs, and the e2e launcher points it at a closed port so no journey reaches OpenCode.
 
 ### Learned charge facts

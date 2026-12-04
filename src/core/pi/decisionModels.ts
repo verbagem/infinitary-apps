@@ -10,6 +10,7 @@ import {
   QuotaTransportError,
   readBoundedBody,
 } from "../quota/http";
+import { OPENCODE_GO_DECISION_MODELS } from "./openCodeGoDecisions";
 import type { ModelRuntime } from "./types";
 
 /**
@@ -18,14 +19,24 @@ import type { ModelRuntime } from "./types";
  */
 export const DECISION_PROVIDERS: readonly string[] = ["openrouter", OPENCODE_GO_PROVIDER_ID];
 
+const prefixOf = (name: string) => /^([^:]+):\s+\S/u.exec(name)?.[1]?.trim();
+
 /**
  * The maker a catalog row names. Pi's provider catalogs write it as the
- * name's `Maker: ` prefix ("LiquidAI: d1"); a row without one falls back to
+ * name's `Maker: ` prefix ("LiquidAI: d1"). Pi 1.8.0's opencode-go rows carry
+ * neither a prefix nor an owner, so a Go model takes the maker OpenCode's own
+ * list gives it (`OPENCODE_GO_DECISION_MODELS`). Any other row falls back to
  * the id's owner segment ("liquid" of `~liquid/d1-latest`), else the provider.
  */
 function makerOf(provider: string, model: { id: string; name: string }): string {
-  const prefix = /^([^:]+):\s+\S/u.exec(model.name)?.[1]?.trim();
+  const prefix = prefixOf(model.name);
   if (prefix) return prefix;
+  const listed =
+    provider === OPENCODE_GO_PROVIDER_ID
+      ? OPENCODE_GO_DECISION_MODELS.find((entry) => entry.id === model.id)
+      : undefined;
+  const goMaker = listed ? prefixOf(listed.name) : undefined;
+  if (goMaker) return goMaker;
   const slash = model.id.indexOf("/");
   const owner = slash > 0 ? model.id.slice(0, slash).replace(/^~/u, "") : "";
   return owner || decisionProviderName(provider);
