@@ -22,6 +22,7 @@ import { RemoteLoginRefusedError } from "./devices/remoteLogin";
 import { absentKeychain, type HostCapabilities, type HostTaskBrowser } from "./host";
 import { type Core, startCore } from "./index";
 import { KnowledgeService } from "./knowledge/knowledgeService";
+import { cutOffOnce } from "./orchestrator/outageWakes";
 import { appPathsFor, PERSONAL_WORKSPACE_NAME } from "./paths";
 import { createAppTools } from "./pi/appTools";
 import { EMIT_CARD_TOOL } from "./pi/cardTool";
@@ -32,6 +33,7 @@ import { PlacedWorkScores } from "./routing/placedWork";
 import { offerInUse } from "./runbooks/runbooks";
 import { bindTool } from "./session/tools";
 import { openDatabase } from "./storage/db";
+import { InboxStore } from "./storage/inboxStore";
 import { SettingsStore } from "./storage/settingsStore";
 import { seedTask } from "./tasks/seedTask";
 import { queryTasksAsync } from "./tasks/taskQuery";
@@ -1001,6 +1003,68 @@ describe("the idle ladder across a restart", () => {
       10_000,
     );
     expect(existsSync(tree.cwd)).toBe(false);
+  }, 60_000);
+  // The review of the Claude account cards on every computer: boot's cut-off
+  // sweep asks whether work on a cut-off account moves by itself, which reads
+  // each computer's accounts through the computer port, so the port is there
+  // before boot recovery runs.
+  it("boots with work open on a home account a cut-off still holds, and tells the first mate once", async () => {
+    userDataDir = scratchDir("infinitary-core-cut-off-");
+    quotaDir = scratchDir("infinitary-core-cut-off-quota-");
+    writeFileSync(
+      join(quotaDir, "snapshot.json"),
+      JSON.stringify({ generatedAt: "2026-09-01T00:00:00.000Z", providers: [] }),
+    );
+    process.env.PI_OFFLINE = "1";
+    process.env.INFINITARY_QUOTA_FIXTURE_DIR = quotaDir;
+    const tree = await new WorkspaceService(appPathsFor(userDataDir), {
+      pool: false,
+    }).createTaskWorktree("held-task");
+    const db = openDatabase(userDataDir);
+    seedTask(new TaskService({ db }), {
+      id: "held-task",
+      title: "Tidy the docs",
+      status: "completed",
+      repoDir: tree.repoDir,
+      worktreeDir: tree.cwd,
+      branch: tree.branch,
+      accountId: "acct_claude_home",
+    });
+    db.close();
+    const since = Date.now() - 60_000;
+    const accountsDir = appPathsFor(userDataDir).accountsDir;
+    mkdirSync(accountsDir, { recursive: true });
+    writeFileSync(
+      join(accountsDir, "registry.json"),
+      JSON.stringify({
+        version: 1,
+        accounts: [
+          {
+            id: "acct_claude_home",
+            providerId: "anthropic-claude",
+            kind: "subscription_oauth",
+            label: "Claude",
+            enabled: true,
+            createdAt: 1,
+            cutOff: { class: "signed_out", since, stamp: {} },
+          },
+        ],
+        pins: {},
+      }),
+    );
+
+    core = await startCore(fakeHost(userDataDir).host);
+    const booted = core;
+    expect(booted.services.vault.cutOff("acct_claude_home")?.class).toBe("signed_out");
+    await booted.dispose();
+    core = undefined;
+    const after = openDatabase(userDataDir);
+    try {
+      // The account wake's ref is empty (`ACCOUNT_WAKE_REF`).
+      expect(new InboxStore(after).woken("", cutOffOnce("acct_claude_home", since))).toBe(true);
+    } finally {
+      after.close();
+    }
   }, 60_000);
 });
 

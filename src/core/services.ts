@@ -1403,6 +1403,21 @@ export async function createServices(
     inbox,
     ticker,
   });
+  // Before boot recovery: its cut-off sweep reads accounts through it.
+  const providerViews = () => providerViewsOf(vault, auth, [claudeBackend, antigravity.backend]);
+  const computerPort = computerPortOf(
+    {
+      providers: providerViews,
+      forges: forgeSignIns,
+      vault,
+      homeQuota,
+      upkeep: { served, settings, slots, firstmate, sessions: supervisor.sessions, emit },
+      firstRun: () => firstLaunch.firstRun,
+      now: ticker.now,
+      copies: homeCopiesOf(tasks, workspace),
+    },
+    { signIns: deviceSignIns, reachOf, versions: workDevices, copies: placed.copies },
+  );
   if (!options.paused) ticker.start();
   // R2 wakes: a job exit reaches its owner - the agent through the durable
   // inbox, a crewmate as its next turn. Jobs interrupted by the last quit
@@ -1446,20 +1461,6 @@ export async function createServices(
       ),
       taskId,
     });
-  const providerViews = () => providerViewsOf(vault, auth, [claudeBackend, antigravity.backend]);
-  const computerPort = computerPortOf(
-    {
-      providers: providerViews,
-      forges: forgeSignIns,
-      vault,
-      homeQuota,
-      upkeep: { served, settings, slots, firstmate, sessions: supervisor.sessions, emit },
-      firstRun: () => firstLaunch.firstRun,
-      now: ticker.now,
-      copies: homeCopiesOf(tasks, workspace),
-    },
-    { signIns: deviceSignIns, reachOf, versions: workDevices, copies: placed.copies },
-  );
   const claudeCardIds = () => deviceSignIns.view().map((computer) => computer.deviceId);
   const claudeCards = startClaudeAccountCards({
     computerIds: () => claudeCardIds(),
