@@ -1776,11 +1776,11 @@ function refuseUnheld(
   spec: SessionSpec,
 ): asserts spec is HeldSpec {
   const name =
-    backend === "antigravity"
-      ? `An ${catalogEntry(ANTIGRAVITY_PROVIDER_ID)?.name ?? backend} session`
-      : backend === "pi"
-        ? "A Pi session"
-        : "A Claude session";
+    backend === "pi"
+      ? "A Pi session"
+      : backend === "claude"
+        ? "A Claude session"
+        : (catalogEntry(ANTIGRAVITY_PROVIDER_ID)?.name ?? backend);
   if (spec.machine !== deviceId)
     throw new Error(`${name} held on another computer cannot run on machine ${spec.machine}.`);
   if (spec.binding.backend !== backend)
