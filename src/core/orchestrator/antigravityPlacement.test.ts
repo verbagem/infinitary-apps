@@ -2,6 +2,7 @@ import type { AccountView } from "@shared/accounts";
 import { ANTIGRAVITY_PROVIDER_ID } from "@shared/antigravity";
 import { signInPlace } from "@shared/signIns";
 import { expect, it } from "vitest";
+import { computerSelectors } from "../../../tests/helpers/accountSelectors";
 import { fakeCrewmate, setup } from "../../../tests/helpers/crewHarness";
 import { ANTIGRAVITY_ON_COMPUTERS } from "../antigravity/placedContract";
 import { listsChange } from "../connection/contractChanges";
@@ -23,18 +24,21 @@ it("allows a placed Antigravity binding only with two compatible peers and a ser
   const now = Date.parse("2026-12-03T12:00:00Z");
   let rows: AccountView[] = [];
   let there: string[] = [];
+  const report = () => ({
+    providers: [],
+    accounts: rows,
+    quota: null,
+    served: rows.map((row) => ({
+      accountId: row.id,
+      models: row.providerId === model.provider ? [model] : [],
+    })),
+  });
+  const selectors = computerSelectors(report, { now: () => now });
   const pool = new PlacedAccounts({
     now: () => now,
     placeOf: () => signInPlace({ name: "Mac mini", onThisMac: false }),
-    signIns: async () => ({
-      providers: [],
-      accounts: rows,
-      quota: null,
-      served: rows.map((row) => ({
-        accountId: row.id,
-        models: row.providerId === model.provider ? [model] : [],
-      })),
-    }),
+    signIns: async () => report(),
+    selectors: () => selectors,
   });
   const machines = {
     listsChange: (_machine, change) => listsChange(there, change),
