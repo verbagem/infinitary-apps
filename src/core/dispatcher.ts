@@ -1011,8 +1011,10 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     },
 
     // Opening Subscriptions reads the allowances only a press reads.
-    "inf:quota:opened": async () =>
-      (await services.allowanceOpened?.()) ?? services.quota.latest() ?? null,
+    "inf:quota:opened": async () => {
+      void services.deviceSignIns.readAllowance("opened");
+      return (await services.allowanceOpened?.()) ?? services.quota.latest() ?? null;
+    },
 
     "inf:models:check": async (accountId) => ({
       outcome: (await services.checkModels?.(accountId)) ?? "none",

@@ -452,7 +452,8 @@ What is in place:
   It joins a home with a link and a typed yes, says which computer and macOS user it is, keeps its own locked folder, and keeps dialing the home; the home refuses it as its own macOS user on its own Mac, and on another major it takes no new work.
   When the home opens a crewmate's conversation there, that conversation runs in this process (`docs/helper.md`, "Holding a conversation").
 - **Placed sessions** (`src/core/placed/`, `docs/helper.md`): a crewmate whose task names a computer that runs work opens through that computer's factories (`PlacedSessions.factories`), one `SessionFactory` per backend, on the same `ModelSession` contract (§2).
-  Pi or Claude runs there, in that computer's working copy and on that computer's own sign-in; the home drives it by orders and keeps the cards, reports and a copy of the record.
+  Pi, Claude, or Antigravity runs there, in that computer's working copy and on its own sign-in; the home drives it by orders and keeps the cards, reports and a copy of the record.
+  Both computers must list `antigravity-on-computers` for placed Antigravity.
   Each placed factory refuses another machine, another backend's binding, and anything but a crewmate's rolling coding conversation.
   The factories on this Mac still refuse any machine but `"local"` (`LOCAL_MACHINE_ID`); the first mate's seat and a question open only there.
   `task_started.machineId` names the computer the conversation runs on.

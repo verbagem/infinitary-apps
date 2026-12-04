@@ -3,6 +3,8 @@ import { rm } from "node:fs/promises";
 import { homedir } from "node:os";
 import { dirname, join } from "node:path";
 import { ANTIGRAVITY_PROVIDER_ID } from "@shared/antigravity";
+import { HERE } from "@shared/deviceNames";
+import * as m from "@shared/i18n/messages.generated";
 import type { WorkInvokeChannel } from "@shared/ipc";
 import { CLAUDE_PROVIDER_ID } from "@shared/providers";
 import type { PlacedSpec } from "@shared/work";
@@ -92,7 +94,7 @@ export async function bindHere(
           vault.connectedSync(id) !== false &&
           vault.cutOff(id)?.class !== "signed_out",
       );
-    if (!account) throw new Error(noSignInHere(ANTIGRAVITY_PROVIDER_ID));
+    if (!account) throw new Error(m.accountsAntigravitySignedOut({ here: HERE.this }));
     return { backend: "antigravity", accountId: account.id };
   }
   const provider =

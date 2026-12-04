@@ -1,5 +1,6 @@
 import type { AccountView } from "@shared/accounts";
 import { ANTIGRAVITY_PROVIDER_ID } from "@shared/antigravity";
+import * as m from "@shared/i18n/messages.generated";
 import type { AuthPromptView } from "@shared/providers";
 import {
   type ComputerSignIns,
@@ -414,7 +415,7 @@ export class SignInHost {
           provider === ANTIGRAVITY_PROVIDER_ID &&
           !listsChange(this.options.homeChanges?.(), ANTIGRAVITY_ON_COMPUTERS)
         )
-          throw new Error("The home must be updated before signing in to Antigravity here.");
+          throw new Error(m.accountsConnectUpdateThere());
         if (accountId) {
           if (!vault.get(accountId)) throw new Error("This computer has no account with that id.");
           await vault.signIn(accountId, bridge);

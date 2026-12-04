@@ -2,22 +2,20 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test } from "@playwright/test";
 import { antigravityAvailableModels } from "../../src/core/antigravity/antigravityModels";
+import { ANTIGRAVITY_CREW_PROFILE } from "../../src/core/antigravity/antigravitySession";
 import { readUsageReport } from "../../src/core/antigravity/antigravityUsage";
-import { ANTIGRAVITY_CONTROL_PROFILE } from "../../src/core/antigravity/session";
 import { DevicePairing } from "../../src/core/devices/pairing";
 import { startComputerAccounts } from "../../src/core/helper/accounts";
 import { joinHome } from "../../src/core/helper/join";
 import { startSignIns } from "../../src/core/helper/signIns";
 import { hostEnv } from "../../src/core/hostEnv";
 import { PI_CONTROL_PROFILE } from "../../src/core/pi/controlProfile";
-import type { SessionResume } from "../../src/core/session/session";
 import { seedTask } from "../../src/core/tasks/seedTask";
 import { ANTIGRAVITY_PROVIDER_ID } from "../../src/shared/antigravity";
 import { deviceSetupTitle } from "../../src/shared/deviceSetup";
 import * as m from "../../src/shared/i18n/messages.generated";
 import { signInPlace } from "../../src/shared/signIns";
 import { claimedPort } from "../helpers/claimedPort";
-import { codingSpec } from "../helpers/codingSession";
 import { startPlacedHome } from "../helpers/placedHome";
 import { scratchDir } from "../helpers/scratchDirs";
 import { agyHome, standInAgy } from "./agyStandIn";
@@ -195,7 +193,7 @@ test("a Gemini crewmate resumes on the work computer and its signed-out account 
     pairing: () => pairing,
     now: Date.now,
     binding: { backend: "antigravity", accountId: "home-google-ai" },
-    profiles: { pi: PI_CONTROL_PROFILE, antigravity: ANTIGRAVITY_CONTROL_PROFILE },
+    profiles: { pi: PI_CONTROL_PROFILE, antigravity: ANTIGRAVITY_CREW_PROFILE },
   });
   homes.push(home);
   await home.listen();
@@ -205,7 +203,13 @@ test("a Gemini crewmate resumes on the work computer and its signed-out account 
   const deviceId = pairing.list()[0]?.id ?? "";
   const running = work(["run"], worker.env);
   const owner = "task-print-alignment";
-  seedTask(home.tasks, { id: owner, title: "Check print alignment", status: "running", deviceId });
+  seedTask(home.tasks, {
+    id: owner,
+    title: "Check print alignment",
+    prompt: "Check the alignment of the print proof.",
+    status: "queued",
+    deviceId,
+  });
   const ready = () => expect.poll(() => home.placed.ready(deviceId, owner)).toBe(true);
   await ready();
   await home.signIns.start(deviceId, ANTIGRAVITY_PROVIDER_ID, "oauth");
@@ -215,29 +219,18 @@ test("a Gemini crewmate resumes on the work computer and its signed-out account 
   const binding = await home.supervisor.placement.placedBinding(deviceId, model.provider);
   expect(binding).toMatchObject({ backend: "antigravity" });
   expect(binding.accountId).not.toBe("home-google-ai");
-  const open = async (resume?: SessionResume) => {
-    const factory = home.placed.factories(deviceId)?.antigravity;
-    if (!factory)
-      throw new Error("The paired work computer did not offer the Antigravity factory.");
-    return factory.open({
-      ...codingSpec({ binding, owner, cwd: userData, model, ...(resume ? { resume } : {}) }),
-      machine: deviceId,
-    });
-  };
-  await home.placed.prepare(deviceId, owner, null);
-  const session = await open();
-  await session.prompt("Check the alignment of the print proof.");
-  const resume = session.resume();
-  expect(resume).toEqual({ backend: "antigravity", sessionId: expect.any(String) });
+  await home.supervisor.starts.dispatchQueuedTask(owner);
+  await expect.poll(() => home.tasks.get(owner)?.activity).toBe("idle");
+  const resume = home.tasks.get(owner)?.sessionFile;
+  expect(resume).toEqual(expect.stringMatching(/^antigravity:/));
   running.child.kill("SIGTERM");
   expect(await running.exited).toBe(0);
   await expect.poll(() => home.devices.inReach(deviceId)).toBe(false);
   work(["run"], worker.env);
   await ready();
-  const resumed = await open(resume);
-  expect(resumed.resume()).toEqual(resume);
-  expect(agy.log().some((entry) => entry.method === "session/resume")).toBe(true);
-  await resumed.prompt("Check the next page.").catch(() => {});
+  await home.supervisor.steer.steerCrewmate(owner, "Check the next page.", "captain");
+  await expect.poll(() => agy.log().some((entry) => entry.method === "session/resume")).toBe(true);
+  expect(home.tasks.get(owner)?.sessionFile).toBe(resume);
   await expect
     .poll(() => home.placed.cutOffOf(`${binding.accountId}@${deviceId}`)?.class)
     .toBe("signed_out");

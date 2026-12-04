@@ -1,3 +1,4 @@
+import { ANTIGRAVITY_PROVIDER_ID } from "@shared/antigravity";
 import type { CutOffClass } from "@shared/authFailure";
 import { isRepairAssessment } from "@shared/checkRepair";
 import { isCustomApiProvider } from "@shared/customApi";
@@ -15,6 +16,7 @@ import {
 } from "@shared/deviceSetup";
 import { noNewWorkDayLine, noNewWorkWaitLine } from "@shared/deviceUpdateNudge";
 import { GITHUB_COM } from "@shared/forge";
+import * as m from "@shared/i18n/messages.generated";
 import { type Said, said, saidLine } from "@shared/i18n/said";
 import { offeringKey } from "@shared/modelSlots";
 import {
@@ -249,9 +251,16 @@ export class TaskPlacement {
     selectedAccount?: string,
     model?: { provider: string; id: string },
     taskId?: string,
+    reattach = false,
   ): Promise<SessionBinding> {
     if (!provider) return this.options.bind(undefined, undefined);
     const antigravity = backendForProvider(provider) === "antigravity";
+    if (antigravity) {
+      if (!this.options.machines?.listsChange?.(machine, ANTIGRAVITY_ON_COMPUTERS))
+        throw new Error(m.accountsConnectUpdateThere());
+      if (reattach)
+        return { backend: "antigravity", accountId: selectedAccount ?? ANTIGRAVITY_PROVIDER_ID };
+    }
     const pool =
       selectedAccount && !antigravity
         ? undefined
@@ -267,10 +276,13 @@ export class TaskPlacement {
     if (backendForProvider(provider) === "claude")
       return { backend: "claude", accountId: there ?? "claude" };
     if (antigravity) {
-      if (!this.options.machines?.listsChange?.(machine, ANTIGRAVITY_ON_COMPUTERS))
-        throw new Error("Update this computer before running Antigravity conversations there.");
       const own = pool?.accounts.get(provider);
-      if (!own) throw new Error("This computer has no enabled Antigravity sign-in of its own.");
+      if (!own)
+        throw new Error(
+          m.accountsAntigravitySignedOut({
+            here: this.options.machines?.nameOf?.(machine) ?? COMPUTER.one,
+          }),
+        );
       return { backend: "antigravity", accountId: own };
     }
     // Only the control-plane runtime is needed here. The provider's checked

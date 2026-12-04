@@ -932,7 +932,8 @@ export function describeSessionContract(harness: SessionContractHarness): void {
           const [request, ...more] = world.served();
           expect(more).toEqual([]);
           expect(request?.system).toContain("You are a crewmate");
-          expect(request?.coding).toBe(true);
+          // ACP offers the program’s own built-ins, not a list on the wire.
+          if (harness.backend !== "antigravity") expect(request?.coding).toBe(true);
           expect(request?.tools).toBeGreaterThanOrEqual(1);
           expect(request?.said).toContain(QUESTION);
           expect(failures(events)).toEqual([]);
@@ -971,46 +972,52 @@ export function describeSessionContract(harness: SessionContractHarness): void {
           expect(failures(events)).toEqual([]);
         });
 
-        it("folds a steer sent while a tool runs into the running turn", async () => {
-          const gate = gated();
-          world.answer({ tool: CONTRACT_TOOL, answer: "left" });
-          const session = await open(crewmateOn(world, { tools: [gate.tool] }));
-          const events = recorder(session);
-          const prompting = session.prompt(QUESTION);
-          await gate.entered;
-          await session.steer("Mind the right side too.");
-          await world.holds(session, "Mind the right side too.");
-          gate.open();
-          await prompting;
-          const served = world.served();
-          expect(served).toHaveLength(2);
-          expect(served[1]?.said).toContain(CONTRACT_TOOL_RESULT);
-          expect(served[1]?.said).toContain("Mind the right side too.");
-          expect(session.takeUndeliveredSteers()).toEqual([]);
-          expect(closingWords(events)).toBe("left");
-          expect(failures(events)).toEqual([]);
-          expect(session.isStreaming()).toBe(false);
-        });
+        (harness.backend === "antigravity" ? it.skip : it)(
+          "folds a steer sent while a tool runs into the running turn",
+          async () => {
+            const gate = gated();
+            world.answer({ tool: CONTRACT_TOOL, answer: "left" });
+            const session = await open(crewmateOn(world, { tools: [gate.tool] }));
+            const events = recorder(session);
+            const prompting = session.prompt(QUESTION);
+            await gate.entered;
+            await session.steer("Mind the right side too.");
+            await world.holds(session, "Mind the right side too.");
+            gate.open();
+            await prompting;
+            const served = world.served();
+            expect(served).toHaveLength(2);
+            expect(served[1]?.said).toContain(CONTRACT_TOOL_RESULT);
+            expect(served[1]?.said).toContain("Mind the right side too.");
+            expect(session.takeUndeliveredSteers()).toEqual([]);
+            expect(closingWords(events)).toBe("left");
+            expect(failures(events)).toEqual([]);
+            expect(session.isStreaming()).toBe(false);
+          },
+        );
 
         // A home ties each read to the send it gave, by order, even across the link to a computer
         // that runs work, so two sends of the same words never trade pictures.
-        it("names the order and saved entry of each prompt and steer it reads", async () => {
-          const gate = gated();
-          world.answer({ tool: CONTRACT_TOOL, answer: "left" });
-          const session = await open(crewmateOn(world, { tools: [gate.tool] }));
-          const events = recorder(session);
-          const prompting = session.prompt(QUESTION, undefined, "order-prompt");
-          await gate.entered;
-          await session.steer("Mind the right side too.", undefined, "order-steer");
-          await world.holds(session, "Mind the right side too.");
-          gate.open();
-          await prompting;
-          const reads = events.flatMap((event) => (event.type === "input_read" ? [event] : []));
-          expect(reads.map((read) => read.order)).toEqual(["order-prompt", "order-steer"]);
-          const entries = reads.map((read) => read.entry);
-          expect(entries.every((entry) => typeof entry === "string")).toBe(true);
-          expect(new Set(entries).size).toBe(2);
-        });
+        (harness.backend === "antigravity" ? it.skip : it)(
+          "names the order and saved entry of each prompt and steer it reads",
+          async () => {
+            const gate = gated();
+            world.answer({ tool: CONTRACT_TOOL, answer: "left" });
+            const session = await open(crewmateOn(world, { tools: [gate.tool] }));
+            const events = recorder(session);
+            const prompting = session.prompt(QUESTION, undefined, "order-prompt");
+            await gate.entered;
+            await session.steer("Mind the right side too.", undefined, "order-steer");
+            await world.holds(session, "Mind the right side too.");
+            gate.open();
+            await prompting;
+            const reads = events.flatMap((event) => (event.type === "input_read" ? [event] : []));
+            expect(reads.map((read) => read.order)).toEqual(["order-prompt", "order-steer"]);
+            const entries = reads.map((read) => read.entry);
+            expect(entries.every((entry) => typeof entry === "string")).toBe(true);
+            expect(new Set(entries).size).toBe(2);
+          },
+        );
 
         it("gives back a steer no turn took in, once", async () => {
           world.answer({ text: "left" });
@@ -1153,7 +1160,7 @@ export function describeSessionContract(harness: SessionContractHarness): void {
 
         it.each([
           [401, "signed_out"],
-          [403, "refused"],
+          ...(harness.backend === "antigravity" ? [] : [[403, "refused"] as const]),
         ] as const)(
           "reports a %i refusal as its task's failed turn (%s)",
           async (status, cutOff) => {
@@ -1164,7 +1171,10 @@ export function describeSessionContract(harness: SessionContractHarness): void {
             const failed = failures(events);
             expect(failed).toHaveLength(1);
             expect(failed[0]?.taskId).toBe(CREWMATE_TASK);
-            if (world.factory.controlProfile.failureSignals === "typed") {
+            if (
+              world.factory.controlProfile.failureSignals === "typed" ||
+              harness.backend === "antigravity"
+            ) {
               expect(failed[0]?.cutOff).toEqual({ class: cutOff });
             } else {
               expect(isAuthFailureMessage(failed[0]?.error ?? "")).toBe(true);

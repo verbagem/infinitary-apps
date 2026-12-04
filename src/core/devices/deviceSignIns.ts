@@ -27,6 +27,7 @@ import {
   signInOrders,
   signInPlace,
 } from "@shared/signIns";
+import { ANTIGRAVITY_ON_COMPUTERS } from "../antigravity/placedContract";
 import { accountWords } from "../codex/savedResets";
 import { DeviceOutOfReachError, type WorkDeviceContact } from "../connection/connection";
 import { contractChange, listsChange } from "../connection/contractChanges";
@@ -804,10 +805,15 @@ export class DeviceSignIns {
    * only asked for its sign-ins again. Resolves once each answered or
    * could not; a refusal leaves that computer's last reading as it was.
    */
-  async readAllowance(): Promise<void> {
+  async readAllowance(trigger: "refresh" | "opened" = "refresh"): Promise<void> {
     await Promise.all(
       this.computers()
-        .filter((device) => this.options.work.inReach(device.id))
+        .filter(
+          (device) =>
+            this.options.work.inReach(device.id) &&
+            (trigger === "refresh" ||
+              listsChange(this.options.work.version(device.id)?.changes, ANTIGRAVITY_ON_COMPUTERS)),
+        )
         .map(async (device) => {
           if (this.takesAccountSettings(device.id))
             await this.options.work

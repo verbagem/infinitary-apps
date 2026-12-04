@@ -267,8 +267,7 @@ export async function startComputerAccounts(
   const readAntigravity = async (reason: string) => {
     if (reason !== "pushed") {
       void antigravity.checkOffers({ staleOnly: true });
-      if (reason === "startup" || reason === "sign-in" || reason === "demand")
-        await antigravity.press();
+      if (reason === "sign-in" || reason === "demand") await antigravity.press();
     }
     return readAllowance(reason);
   };

@@ -5,10 +5,10 @@ import type { CutOff } from "@shared/authFailure";
 import { hearsClientJobEnds } from "@shared/contractFeatures";
 import { crewSpeedSchema } from "@shared/crewSpeed";
 import { HOME } from "@shared/deviceNames";
+import * as m from "@shared/i18n/messages.generated";
 import { invokeContract, type WorkInvokeChannel } from "@shared/ipc";
 import {
   isWorkOrderChannel,
-  PLACED_EVENTS_MAX_PER_REQUEST,
   type PlacedEvent,
   type PlacedEventRecord,
   type PlacedSpec,
@@ -27,7 +27,7 @@ import {
   placedSecretUseAnswerSchema,
 } from "@shared/workSecrets";
 import { WORK_RELEASE_ORDER, WORK_SAVE_ORDER } from "@shared/workUpdate";
-import { ANTIGRAVITY_ON_COMPUTERS } from "../antigravity/placedContract";
+import { ANTIGRAVITY_ON_COMPUTERS, compatiblePlacedEvents } from "../antigravity/placedContract";
 import type { CrewmateBrowser } from "../browser/taskBrowsers";
 import { contractChange, listsChange } from "../connection/contractChanges";
 import { HomeLinkStoppedError, WorkRequestAbortedError } from "../devices/homeLink";
@@ -862,7 +862,7 @@ export class SessionHost {
       !this.homeTakesAntigravity()
     ) {
       if (reattach) return undefined;
-      throw new Error("The home must be updated before opening an Antigravity conversation here.");
+      throw new Error(m.accountsConnectUpdateThere());
     }
     const sourceFacts = sourceContext(await this.options.source?.(), spec.homeSource);
     if (this.stopped) throw new Error("This computer is stopping.");
@@ -1690,9 +1690,7 @@ export class SessionHost {
   private pump(held: Held): void {
     if (held.sending || held.refused || held.removed || this.stopped || !this.live) return;
     const from = Math.max(held.through, held.state.kept);
-    const batch = held.outbox
-      .filter((record) => record.seq > from)
-      .slice(0, PLACED_EVENTS_MAX_PER_REQUEST);
+    const batch = compatiblePlacedEvents(held.outbox, from, this.homeTakesAntigravity());
     if (batch.length === 0) {
       this.settleFlushes(held);
       return;
