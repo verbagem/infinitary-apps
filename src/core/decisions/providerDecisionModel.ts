@@ -125,6 +125,8 @@ export class ProviderDecisionModel implements DecisionModel {
         // Jev's is, so it is never a verdict on the credential.
         if (status === 401 && !oversized)
           void this.options.onUnauthorized?.(accountId).catch(() => {});
+        // `refused`: a 4xx about the request itself, such as a model that
+        // answers yes/no alone; 401, 402, 403 and 429 are about the account.
         const reason = bound.aborted
           ? stopReason()
           : oversized
@@ -139,7 +141,9 @@ export class ProviderDecisionModel implements DecisionModel {
                     ? "overloaded"
                     : status === 200
                       ? "schema"
-                      : "provider";
+                      : status !== undefined && status >= 400 && status < 500 && status !== 403
+                        ? "refused"
+                        : "provider";
         return { ...fail(reason), usage };
       }
       const answers: Record<string, DecisionAnswer> = {};

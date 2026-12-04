@@ -2,7 +2,11 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import { join } from "node:path";
-import { DEFAULT_DECISIONS, type DecisionsSettings } from "@shared/decisions";
+import {
+  DEFAULT_DECISIONS,
+  type DecisionRefusals,
+  type DecisionsSettings,
+} from "@shared/decisions";
 import { DECISION_APPROVAL_VERSION } from "@shared/decisionUses";
 import { expect, it } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
@@ -21,7 +25,11 @@ it("uses the selected account's Pi sign-in, bounds choices, records the served m
   );
   const seen: {
     bearer?: string;
-    body: { state: unknown; questions: Record<string, { criteria: Record<string, string> }> };
+    body: {
+      model: string;
+      state: unknown;
+      questions: Record<string, { criteria: Record<string, string> }>;
+    };
   }[] = [];
   let status = 200;
   let confidence = 0.9;
@@ -47,21 +55,29 @@ it("uses the selected account's Pi sign-in, bounds choices, records the served m
     });
     request.on("end", () => {
       expect(request.url).toBe("/api/v1/systemone");
-      seen.push({ bearer: request.headers.authorization, body: JSON.parse(body) });
-      response.writeHead(status, { "content-type": "application/json" });
+      const sent = JSON.parse(body);
+      seen.push({ bearer: request.headers.authorization, body: sent });
+      // Span answers yes/no alone, so OpenRouter refuses a choice question for it.
+      const code = String(sent.model).startsWith("respan/") ? 400 : status;
+      response.writeHead(code, { "content-type": "application/json" });
       response.end(
         JSON.stringify(
-          status === 200
+          code === 200
             ? {
                 ...(reply.model ? { model: reply.model } : {}),
-                answers: {
-                  kind: {
-                    type: "choice",
-                    choice,
-                    probabilities: { fix: confidence },
-                    ...(missingConfidence ? {} : { confidence }),
-                  },
-                },
+                answers: Object.fromEntries(
+                  Object.entries(sent.questions as Record<string, { criteria: object }>).map(
+                    ([id, question]) => [
+                      id,
+                      {
+                        type: "choice",
+                        choice: id === "kind" ? choice : Object.keys(question.criteria)[0],
+                        probabilities: { fix: confidence },
+                        ...(missingConfidence ? {} : { confidence }),
+                      },
+                    ],
+                  ),
+                ),
                 usage: {
                   input_tokens: 100,
                   output_tokens: 0,
@@ -88,15 +104,25 @@ it("uses the selected account's Pi sign-in, bounds choices, records the served m
       "upstage/solar-decide",
     ]),
   );
-  expect(models.some((model) => model.id.startsWith("respan/"))).toBe(false);
+  // Plan part offer-checked (INF-8891): every System One model the catalog lists
+  // is offered under its maker, Respan's yes/no-only Span models included.
+  expect(models.find((model) => model.id === "respan/span-01")).toMatchObject({
+    name: "Span-01",
+    vendor: "Respan",
+  });
+  expect(models.find((model) => model.id === "~liquid/d1-latest")).toMatchObject({
+    name: "d1 Latest",
+    vendor: "LiquidAI",
+  });
   expect(
     runtime.getAvailableSnapshot().some((model) => models.some((entry) => entry.id === model.id)),
   ).toBe(false);
   let settings: DecisionsSettings = DEFAULT_DECISIONS;
+  let refusals: DecisionRefusals = {};
   let signedIn = true;
   const picks: string[] = [];
   const renewals: string[] = [];
-  const usage: DecisionUsage[] = [];
+  const usage: ({ taskId: string } & DecisionUsage)[] = [];
   const adapter: DecisionModel = {
     id: "adapted",
     native: false,
@@ -119,6 +145,12 @@ it("uses the selected account's Pi sign-in, bounds choices, records the served m
     adapted: adapter,
     providers: {
       signedIn: () => (signedIn ? [{ provider: "openrouter", models }] : []),
+      refusals: {
+        get: () => refusals,
+        set: (next) => {
+          refusals = next;
+        },
+      },
       create: (provider, model) =>
         new ProviderDecisionModel({
           provider,
@@ -166,17 +198,66 @@ it("uses the selected account's Pi sign-in, bounds choices, records the served m
   try {
     expect((await ask()).kind?.source).toBe("mock/chat");
     expect(seen).toHaveLength(0);
-    service.setSettings({
+    // A pick of a provider not yet approved is not saved and asks nothing.
+    await service.setSettings({
       version: 1,
       answerer: { kind: "openrouter", model: "typesafe/jev-1.13" },
       egress: {},
     });
     await ask();
     expect(seen).toHaveLength(0);
-    service.setSettings({
-      ...settings,
-      egress: { openrouter: { enabled: true, consentedVersion: DECISION_APPROVAL_VERSION } },
+    expect(settings.answerer).toEqual({ kind: "adapted", offering: "auto" });
+    const approved = {
+      openrouter: { enabled: true, consentedVersion: DECISION_APPROVAL_VERSION },
+    };
+    // Approved, the pick asks its test question and is saved once it answers a choice.
+    await service.setSettings({
+      version: 1,
+      answerer: { kind: "openrouter", model: "typesafe/jev-1.13" },
+      egress: approved,
     });
+    expect(seen.map((call) => call.body.model)).toEqual(["typesafe/jev-1.13"]);
+    expect(seen[0]?.body.state).toEqual({ word: "red" });
+    expect(Object.keys(seen[0]?.body.questions ?? {})).toEqual(["check"]);
+    expect(settings.answerer).toEqual({
+      kind: "provider",
+      provider: "openrouter",
+      model: "typesafe/jev-1.13",
+    });
+    expect(picks).toEqual(["decision-check"]);
+    expect(usage.map((burn) => burn.taskId)).toEqual(["decision-check"]);
+    // Span answers yes/no alone: its refused test question leaves the pick as it
+    // was and marks the model on this home.
+    const span = await service.setSettings({
+      ...settings,
+      answerer: { kind: "provider", provider: "openrouter", model: "respan/span-01" },
+    });
+    expect(settings.answerer).toMatchObject({ model: "typesafe/jev-1.13" });
+    expect(refusals).toEqual({ openrouter: ["respan/span-01"] });
+    expect(span.providers?.[0]?.check).toEqual({
+      model: "respan/span-01",
+      outcome: "refused",
+      reason: "refused",
+    });
+    expect(
+      span.providers?.[0]?.models.find((model) => model.id === "respan/span-01"),
+    ).toMatchObject({ refused: true });
+    // Rate limited: nothing changes and nothing is marked.
+    status = 429;
+    const limited = await service.setSettings({
+      ...settings,
+      answerer: { kind: "provider", provider: "openrouter", model: "jaredpalmer/kev-4b" },
+    });
+    status = 200;
+    expect(settings.answerer).toMatchObject({ model: "typesafe/jev-1.13" });
+    expect(limited.providers?.[0]?.check).toMatchObject({
+      outcome: "unreachable",
+      reason: "rate-limited",
+    });
+    expect(refusals).toEqual({ openrouter: ["respan/span-01"] });
+    seen.length = 0;
+    picks.length = 0;
+    usage.length = 0;
     expect((await ask()).kind).toMatchObject({
       value: "fix",
       outcome: "answered",
@@ -333,6 +414,7 @@ it("refuses a reply past 64 KB before Pi parses it, and the person's own model a
     },
     providers: {
       signedIn: () => [{ provider: "openrouter", models: decisionModelsOf(runtime, "openrouter") }],
+      refusals: { get: () => ({}), set: () => {} },
       create: (provider, model) =>
         new ProviderDecisionModel({
           provider,

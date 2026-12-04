@@ -3,7 +3,9 @@ import { colorThemeSchema } from "@shared/colorThemes";
 import { type CostLimit, costLimitSchema, DEFAULT_COST_LIMIT } from "@shared/costLimit";
 import {
   DEFAULT_DECISIONS,
+  type DecisionRefusals,
   type DecisionsSettings,
+  decisionRefusalsSchema,
   decisionsSettingsSchema,
 } from "@shared/decisions";
 import { type DecisionUseSwitches, decisionUseSwitchesSchema } from "@shared/decisionUses";
@@ -356,6 +358,21 @@ export class SettingsStore {
 
   setDecisionUses(switches: DecisionUseSwitches): void {
     this.set("decision-uses", switches);
+    this.decisionsChanged();
+  }
+
+  /**
+   * The provider decision models whose test question was refused on this
+   * home (`src/shared/decisions.ts`), a row of its own for the same reason as
+   * the use switches. Absent or unreadable: none.
+   */
+  getDecisionRefusals(): DecisionRefusals {
+    const parsed = decisionRefusalsSchema.safeParse(this.get("decision-refusals"));
+    return parsed.success ? parsed.data : {};
+  }
+
+  setDecisionRefusals(refusals: DecisionRefusals): void {
+    this.set("decision-refusals", refusals);
     this.decisionsChanged();
   }
 

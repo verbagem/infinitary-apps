@@ -634,7 +634,7 @@ describe("what a pinned offering comes to", () => {
     expect(adapter.pinState("anthropic-claude/claude-haiku-4-5")).toBe("fallback");
   });
 
-  it("reaches the view only while a specific model is pinned", () => {
+  it("reaches the view only while a specific model is pinned", async () => {
     const pinState = vi.fn((offering: string) =>
       offering === "xai/grok-unslotted" ? ("ready" as const) : ("fallback" as const),
     );
@@ -649,10 +649,10 @@ describe("what a pinned offering comes to", () => {
 
     const pin = (offering: string) =>
       service.setSettings({ ...DEFAULT_DECISIONS, answerer: { kind: "adapted", offering } });
-    expect(pin("xai/grok-unslotted").pinned).toBe("ready");
-    expect(pin("xai/retired-model").pinned).toBe("fallback");
+    expect((await pin("xai/grok-unslotted")).pinned).toBe("ready");
+    expect((await pin("xai/retired-model")).pinned).toBe("fallback");
     expect(
-      service.setSettings({ ...NATIVE_SETTINGS, answerer: { kind: "native", id: "jev" } }),
+      await service.setSettings({ ...NATIVE_SETTINGS, answerer: { kind: "native", id: "jev" } }),
     ).not.toHaveProperty("pinned");
   });
 });
@@ -779,6 +779,7 @@ describe("the uses' switches", () => {
       providers: {
         signedIn: () => [{ provider: "openrouter", models: [offering] }],
         create,
+        refusals: { get: () => ({}), set: () => {} },
       },
     });
     expect((await ask(service)).q).toMatchObject({ source: "adapted/v1", outcome: "answered" });

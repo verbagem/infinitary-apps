@@ -3930,6 +3930,15 @@ public enum PhoneMessages {
     public static func `settingsDecisionsActions`() -> String { PhoneWords.format("settingsDecisionsActions", []) }
     public static func `settingsDecisionsAnswerWith`(`model`: String) -> String { PhoneWords.format("settingsDecisionsAnswerWith", [`model`]) }
     public static func `settingsDecisionsAuto`() -> String { PhoneWords.format("settingsDecisionsAuto", []) }
+    public static func `settingsDecisionsCannotAnswer`() -> String { PhoneWords.format("settingsDecisionsCannotAnswer", []) }
+    public static func `settingsDecisionsCheckBusy`(`model`: String) -> String { PhoneWords.format("settingsDecisionsCheckBusy", [`model`]) }
+    public static func `settingsDecisionsCheckNoCredit`(`provider`: String) -> String { PhoneWords.format("settingsDecisionsCheckNoCredit", [`provider`]) }
+    public static func `settingsDecisionsCheckRateLimited`(`provider`: String) -> String { PhoneWords.format("settingsDecisionsCheckRateLimited", [`provider`]) }
+    public static func `settingsDecisionsCheckRefused`(`model`: String) -> String { PhoneWords.format("settingsDecisionsCheckRefused", [`model`]) }
+    public static func `settingsDecisionsCheckSignIn`(`provider`: String) -> String { PhoneWords.format("settingsDecisionsCheckSignIn", [`provider`]) }
+    public static func `settingsDecisionsCheckTimeout`(`model`: String) -> String { PhoneWords.format("settingsDecisionsCheckTimeout", [`model`]) }
+    public static func `settingsDecisionsCheckUnreachable`(`model`: String) -> String { PhoneWords.format("settingsDecisionsCheckUnreachable", [`model`]) }
+    public static func `settingsDecisionsChecking`(`model`: String) -> String { PhoneWords.format("settingsDecisionsChecking", [`model`]) }
     public static func `settingsDecisionsChosenFallback`() -> String { PhoneWords.format("settingsDecisionsChosenFallback", []) }
     public static func `settingsDecisionsChosenHeld`() -> String { PhoneWords.format("settingsDecisionsChosenHeld", []) }
     public static func `settingsDecisionsDisclosureChoice`() -> String { PhoneWords.format("settingsDecisionsDisclosureChoice", []) }
@@ -3942,7 +3951,7 @@ public enum PhoneMessages {
     public static func `settingsDecisionsKeysFrom`(`url`: String) -> String { PhoneWords.format("settingsDecisionsKeysFrom", [`url`]) }
     public static func `settingsDecisionsLastAnswer`(`tokens`: String, `value`: String) -> String { PhoneWords.format("settingsDecisionsLastAnswer", [`tokens`, `value`]) }
     public static func `settingsDecisionsLineNative`(`model`: String, `vendor`: String) -> String { PhoneWords.format("settingsDecisionsLineNative", [`model`, `vendor`]) }
-    public static func `settingsDecisionsModelPrice`(`model`: String, `price`: String, `vendor`: String) -> String { PhoneWords.format("settingsDecisionsModelPrice", [`model`, `price`, `vendor`]) }
+    public static func `settingsDecisionsModelPrice`(`model`: String, `price`: String) -> String { PhoneWords.format("settingsDecisionsModelPrice", [`model`, `price`]) }
     public static func `settingsDecisionsPicker`() -> String { PhoneWords.format("settingsDecisionsPicker", []) }
     public static func `settingsDecisionsProviderChoice`() -> String { PhoneWords.format("settingsDecisionsProviderChoice", []) }
     public static func `settingsDecisionsProviderCostAccount`(`model`: String, `price`: String, `provider`: String) -> String { PhoneWords.format("settingsDecisionsProviderCostAccount", [`model`, `price`, `provider`]) }
@@ -9828,6 +9837,15 @@ extension PhoneWords {
         "settingsDecisionsActions": [],
         "settingsDecisionsAnswerWith": ["model"],
         "settingsDecisionsAuto": [],
+        "settingsDecisionsCannotAnswer": [],
+        "settingsDecisionsCheckBusy": ["model"],
+        "settingsDecisionsCheckNoCredit": ["provider"],
+        "settingsDecisionsCheckRateLimited": ["provider"],
+        "settingsDecisionsCheckRefused": ["model"],
+        "settingsDecisionsCheckSignIn": ["provider"],
+        "settingsDecisionsCheckTimeout": ["model"],
+        "settingsDecisionsCheckUnreachable": ["model"],
+        "settingsDecisionsChecking": ["model"],
         "settingsDecisionsChosenFallback": [],
         "settingsDecisionsChosenHeld": [],
         "settingsDecisionsDisclosureChoice": [],
@@ -9840,7 +9858,7 @@ extension PhoneWords {
         "settingsDecisionsKeysFrom": ["url"],
         "settingsDecisionsLastAnswer": ["tokens", "value"],
         "settingsDecisionsLineNative": ["model", "vendor"],
-        "settingsDecisionsModelPrice": ["model", "price", "vendor"],
+        "settingsDecisionsModelPrice": ["model", "price"],
         "settingsDecisionsPicker": [],
         "settingsDecisionsProviderChoice": [],
         "settingsDecisionsProviderCostAccount": ["model", "price", "provider"],

@@ -103,7 +103,7 @@ export function ModelsSection({
   onSetReasoning?: (key: string, slot: Slot, value: ReasoningChoice | null) => Promise<boolean>;
   onResetSlots: () => void;
   /** The row, never a key. */
-  onSetDecisions: (decisions: DecisionsSettings) => void;
+  onSetDecisions: (decisions: DecisionsSettings) => unknown;
   /** Write-only: the key goes down, the row's new state comes back. */
   onSetDecisionKey: (id: DecisionModelId, key: string) => Promise<boolean>;
   onRemoveDecisionKey: (id: DecisionModelId) => void;

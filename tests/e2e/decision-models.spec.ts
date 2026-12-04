@@ -9,6 +9,7 @@ import { MODELS_WORDS } from "../../src/renderer/src/settings/modelsWords";
 import {
   DECISION_MODEL_CATALOG,
   type DecisionOffering,
+  decisionCheckLine,
   decisionConsent,
   decisionKeyRejectedNote,
   decisionModelRow,
@@ -16,6 +17,7 @@ import {
   providerDecisionLine,
 } from "../../src/shared/decisions";
 import { DECISION_APPROVAL_VERSION } from "../../src/shared/decisionUses";
+import * as m from "../../src/shared/i18n/messages.generated";
 import { OPENCODE_GO_PROVIDER_ID } from "../../src/shared/providers";
 import { scratchDir } from "../helpers/scratchDirs";
 import { seedAccountAuth, seedAccountRegistry, seedAccountStore } from "./accountFixtures";
@@ -115,6 +117,14 @@ async function startStubJev(): Promise<StubJev> {
         response.end(JSON.stringify({ error: "unauthorized" }));
         return;
       }
+      // Respan's Span-01 models answer only their own span format, so a choice
+      // question is a request they reject (INF-8891).
+      if (String((body as { model?: unknown } | undefined)?.model).startsWith("respan/")) {
+        response.writeHead(400, { "content-type": "application/json" });
+        response.end(JSON.stringify({ error: "unsupported question type" }));
+        return;
+      }
+      const questions = Object.keys((body as { questions?: object } | undefined)?.questions ?? {});
       response.writeHead(200, { "content-type": "application/json" });
       response.end(
         JSON.stringify({
@@ -126,6 +136,17 @@ async function startStubJev(): Promise<StubJev> {
               confidence: stub.confidence,
               probabilities: { [stub.choice]: stub.confidence },
             },
+            // The test question asked when a model is picked: "red" is a color.
+            ...(questions.includes("check")
+              ? {
+                  check: {
+                    type: "choice",
+                    choice: "color",
+                    confidence: 0.97,
+                    probabilities: { color: 0.97 },
+                  },
+                }
+              : {}),
           },
           usage: {
             input_tokens: 412,
@@ -784,7 +805,8 @@ test("OpenRouter selection uses its account, records what served it, remembers c
       .click();
     const picker = group.getByRole("group", { name: "OpenRouter decision models" });
     await expect(picker.getByRole("button")).toHaveCount(offered?.length ?? 0);
-    await expect(picker).not.toContainText("Span-01");
+    // Every decision model OpenRouter lists is offered, Respan's included (INF-8891).
+    await expect(picker.getByRole("button", { name: /^Span-01 ·/ })).toBeVisible();
     await picker.getByRole("button", { name: /^Jev 1.13/ }).click();
     const dialog = launched.page.getByRole("dialog", {
       name: "Turn on Jev 1.13 through OpenRouter",
@@ -797,7 +819,37 @@ test("OpenRouter selection uses its account, records what served it, remembers c
     await expect(dialog).toHaveCount(0);
     await expect(group).toContainText(providerDecisionLine(jev, "openrouter"));
     await group.screenshot({ path: test.info().outputPath("openrouter-on.png") });
+    // The pick turned on only after Jev answered the one test question, which
+    // carries none of the person's words (INF-8891, check on pick).
+    const checks = () =>
+      local.seen.filter(
+        (call) => "check" in ((call.body as { questions?: object }).questions ?? {}),
+      );
+    expect(checks()).toHaveLength(1);
+    expect(checks()[0]?.body).toMatchObject({
+      model: "typesafe/jev-1.13",
+      state: { word: "red" },
+    });
+    // Span-01 refuses a choice question: its check leaves Jev the pick and
+    // marks Span-01 until a later check passes.
+    await group.getByRole("button", { name: "Decision model actions" }).click();
+    await launched.page
+      .getByRole("menuitem", { name: MODELS_WORDS.decisionModelFrom("OpenRouter") })
+      .click();
+    const span = offering("respan/span-01");
+    await picker.getByRole("button", { name: /^Span-01 ·/ }).click();
+    await expect(picker.getByRole("status")).toHaveText(
+      decisionCheckLine({ model: span.id, outcome: "refused" }, span, "openrouter") ?? "",
+    );
+    await expect(picker.getByRole("button", { name: /^Span-01 ·/ })).toContainText(
+      m.settingsDecisionsCannotAnswer(),
+    );
+    expect(
+      (await launched.page.evaluate(() => window.infinitary.models.decisions())).settings.answerer,
+    ).toEqual({ kind: "provider", provider: "openrouter", model: "typesafe/jev-1.13" });
+    await expect(group).toContainText(providerDecisionLine(jev, "openrouter"));
     await launched.page.keyboard.press("Escape");
+    const checked = local.seen.length;
     const task = await spawn("OpenRouter decision work");
     // The captain asked that decision models be treated like the person's other
     // models, under one approval that covers every use: the captain's message
@@ -806,13 +858,13 @@ test("OpenRouter selection uses its account, records what served it, remembers c
     // (docs/decision-models.md, "The uses").
     const asked = () =>
       local.seen
+        .slice(checked)
         .flatMap((call) => Object.keys((call.body as { questions?: object }).questions ?? {}))
         .sort();
     await expect.poll(asked).toEqual(["correction", "kind"]);
-    expect(local.seen.map((call) => call.bearer)).toEqual([
-      "fake-openrouter-decisions",
-      "fake-openrouter-decisions",
-    ]);
+    expect(new Set(local.seen.map((call) => call.bearer))).toEqual(
+      new Set(["fake-openrouter-decisions"]),
+    );
     expect(shapeOf(task)).toMatchObject({
       kind: "chore",
       kind_source: "classifier:openrouter/typesafe/jev-1.13-20260917",
@@ -857,6 +909,7 @@ test("OpenRouter selection uses its account, records what served it, remembers c
       .click();
     await group.getByRole("button", { name: /^Kev 4B/ }).click();
     await expect(group).toContainText(providerDecisionLine(kev, "openrouter"));
+    expect(checks().at(-1)?.body).toMatchObject({ model: "jaredpalmer/kev-4b" });
     await expect(launched.page.getByRole("dialog")).toHaveCount(0);
     await launched.page.keyboard.press("Escape");
     local.status = 402;
@@ -1009,19 +1062,21 @@ test("OpenCode Go's decision model is chosen from its own row, named with its co
       .click();
     const picker = group.getByRole("group", { name: "OpenCode Go decision models" });
     await expect(picker.getByRole("button")).toHaveCount(offered?.length ?? 0);
-    await picker.getByRole("button", { name: /^Jev 1.14 · TypeSafe · \$0.042/ }).click();
+    await picker.getByRole("button", { name: /^Jev 1.14 · \$0.042/ }).click();
     const dialog = page.getByRole("dialog", { name: "Turn on Jev 1.14 through OpenCode Go" });
     for (const sentence of providerDecisionConsent(jev, OPENCODE_GO_PROVIDER_ID))
       await expect(dialog).toContainText(sentence);
     expect(local.seen).toHaveLength(0);
     await dialog.getByRole("button", { name: "Turn on", exact: true }).click();
     await expect(group).toContainText(providerDecisionLine(jev, OPENCODE_GO_PROVIDER_ID));
+    // Go answered the test question on the Go account before the pick turned on.
+    expect(local.seen).toHaveLength(1);
     await page.keyboard.press("Escape");
     const title = "OpenCode Go decision work";
     await say(page, `${SPAWN_PROMPT_MARKER} ${title}`);
     await expect(startedLine(page, await taskKey(page, title))).toBeVisible({ timeout: 30_000 });
     const task = readTasks(userDataDir).find((row) => row.title === title) as TaskRow;
-    await expect.poll(() => local.seen.length).toBeGreaterThan(0);
+    await expect.poll(() => local.seen.length).toBeGreaterThan(1);
     expect(new Set(local.seen.map((call) => call.bearer))).toEqual(new Set([goKey]));
     expect(shapeOf(task)).toMatchObject({
       kind: "chore",

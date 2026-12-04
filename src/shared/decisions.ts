@@ -336,14 +336,63 @@ export type DecisionRowState = z.infer<typeof decisionRowStateSchema>;
 export const decisionPinStateSchema = z.enum(["ready", "fallback", "held"]);
 export type DecisionPinState = z.infer<typeof decisionPinStateSchema>;
 
-/** A choice-capable classifier in a signed-in account's Pi catalog. */
+/** A System One decision model in a signed-in account's Pi catalog. */
 export const decisionOfferingSchema = z.strictObject({
   id: z.string(),
   name: z.string(),
+  /** Its maker, as the catalog names it. */
   vendor: z.string(),
   inputPrice: z.number(),
+  /**
+   * Its test question was refused on this home (`decision-checks.md`), and no
+   * later one passed; absent on an older home.
+   */
+  refused: z.literal(true).optional(),
 });
 export type DecisionOffering = z.infer<typeof decisionOfferingSchema>;
+
+/**
+ * What the one test question asked on a pick came to (`decision-checks.md`):
+ * `answered` turned the model on; `refused` and `unreachable` changed nothing,
+ * and `reason` is the short machine word for why.
+ */
+export const decisionCheckSchema = z.strictObject({
+  model: z.string(),
+  outcome: z.enum(["answered", "refused", "unreachable"]),
+  reason: z.string().optional(),
+});
+export type DecisionCheck = z.infer<typeof decisionCheckSchema>;
+
+/**
+ * The provider decision models whose test question was refused on this home,
+ * by provider: a settings row of its own, `decision-refusals`, so an older
+ * build reading the `decisions` row never meets a field it does not know.
+ */
+export const decisionRefusalsSchema = z.record(z.string().min(1), z.array(z.string().min(1)));
+export type DecisionRefusals = z.infer<typeof decisionRefusalsSchema>;
+
+/**
+ * A provider's decision models grouped by maker, makers A to Z; within one,
+ * a family's Latest alias (an id starting `~`) first, then by name.
+ */
+export function decisionModelGroups(
+  models: readonly DecisionOffering[],
+): { vendor: string; models: DecisionOffering[] }[] {
+  const byVendor = new Map<string, DecisionOffering[]>();
+  for (const model of models)
+    byVendor.set(model.vendor, [...(byVendor.get(model.vendor) ?? []), model]);
+  const order = (a: string, b: string) =>
+    a.localeCompare(b, "en", { sensitivity: "base", numeric: true });
+  return [...byVendor.entries()]
+    .sort(([a], [b]) => order(a, b))
+    .map(([vendor, group]) => ({
+      vendor,
+      models: group.sort(
+        (a, b) =>
+          Number(!a.id.startsWith("~")) - Number(!b.id.startsWith("~")) || order(a.name, b.name),
+      ),
+    }));
+}
 
 /** A provider's name as the provider catalog writes it. */
 export function decisionProviderName(provider: string): string {
@@ -357,9 +406,9 @@ export function decisionPrice(dollars: number): string {
 
 /**
  * The approval screen for a decision model reached through the person's own
- * account. It names the provider, the maker and what a call costs: a
- * subscription draws on its allowance at the model's list price, and an
- * account with an API key pays that price itself.
+ * account. It names the provider, the maker, the one test question turning it
+ * on asks, and what a call costs: a subscription draws on its allowance at
+ * the model's list price, and an account with an API key pays that price itself.
  */
 export function providerDecisionConsent(
   model: DecisionOffering,
@@ -380,6 +429,31 @@ export function providerDecisionConsent(
   ];
 }
 
+/** What a pick's test question came to, as the provider's model list says it; nothing once answered. */
+export function decisionCheckLine(
+  check: DecisionCheck,
+  model: Pick<DecisionOffering, "name">,
+  provider: string,
+): string | undefined {
+  const words = { model: model.name, provider: decisionProviderName(provider) };
+  if (check.outcome === "answered") return undefined;
+  if (check.outcome === "refused") return m.settingsDecisionsCheckRefused(words);
+  switch (check.reason) {
+    case "timeout":
+      return m.settingsDecisionsCheckTimeout(words);
+    case "unauthorized":
+      return m.settingsDecisionsCheckSignIn(words);
+    case "no-credit":
+      return m.settingsDecisionsCheckNoCredit(words);
+    case "rate-limited":
+      return m.settingsDecisionsCheckRateLimited(words);
+    case "overloaded":
+      return m.settingsDecisionsCheckBusy(words);
+    default:
+      return m.settingsDecisionsCheckUnreachable(words);
+  }
+}
+
 /** The Decisions row's line while a provider's decision model answers. */
 export function providerDecisionLine(
   model: Pick<DecisionOffering, "name">,
@@ -395,7 +469,7 @@ const lastAnswerSchema = z
   .strictObject({ value: z.string(), tokens: z.number().int(), at: z.number() })
   .nullable();
 
-/** One enabled, signed-in provider whose catalog lists choice-capable decision models. */
+/** One enabled, signed-in provider whose catalog lists decision models. */
 export const decisionProviderViewSchema = z.strictObject({
   provider: z.string(),
   models: z.array(decisionOfferingSchema),
@@ -403,6 +477,8 @@ export const decisionProviderViewSchema = z.strictObject({
   consented: z.boolean(),
   /** The last answer while this provider's pick answers. */
   last: lastAnswerSchema,
+  /** The newest pick's test question on this provider, until another write; absent on an older home. */
+  check: decisionCheckSchema.optional(),
 });
 export type DecisionProviderView = z.infer<typeof decisionProviderViewSchema>;
 
@@ -458,6 +534,21 @@ export const decisionsViewSchema = z.strictObject({
   ),
 });
 export type DecisionsView = z.infer<typeof decisionsViewSchema>;
+
+/**
+ * The view as a home before `decision-checks` drew it, for a view that reads
+ * it strictly: no refusal mark on a model and no test question's outcome.
+ */
+export function decisionsViewBeforeChecks(view: DecisionsView): DecisionsView {
+  if (!view.providers) return view;
+  return {
+    ...view,
+    providers: view.providers.map(({ check: _check, ...row }) => ({
+      ...row,
+      models: row.models.map(({ refused: _refused, ...model }) => model),
+    })),
+  };
+}
 
 /**
  * The view as a home before `decision-providers` drew it, for a view that

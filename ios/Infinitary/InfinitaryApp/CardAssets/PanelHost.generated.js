@@ -87240,6 +87240,257 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `auto · your cheapest slotted model`;
   }
+  function settingsDecisionsCannotAnswer() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يستطيع الإجابة عن أسئلة Infinitary`;
+      case "de":
+        return `kann die Fragen von Infinitary nicht beantworten`;
+      case "es":
+        return `no puede responder las preguntas de Infinitary`;
+      case "fr":
+        return `ne peut pas répondre aux questions d’Infinitary`;
+      case "ja":
+        return `Infinitary の質問に答えられません`;
+      case "ko":
+        return `Infinitary의 질문에 답할 수 없어요`;
+      case "pt-BR":
+        return `não consegue responder às perguntas do Infinitary`;
+      case "zh-Hans":
+        return `无法回答 Infinitary 的问题`;
+      case "zh-Hant":
+        return `無法回答 Infinitary 的問題`;
+      case "en-XA":
+        return `[çáñ'ţ áñšŵéŕ Îñƒîñîţáŕý'š ǫûéšţîöñš ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮can't answer Infinitary's questions‬`;
+    }
+    return `can't answer Infinitary's questions`;
+  }
+  function settingsDecisionsCheckBusy(input2) {
+    const model = input2.model;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${model} مشغول الآن · لم يتغير شيء`;
+      case "de":
+        return `${model} ist gerade ausgelastet · nichts geändert`;
+      case "es":
+        return `${model} está ocupado ahora · no cambió nada`;
+      case "fr":
+        return `${model} est occupé en ce moment · rien n’a changé`;
+      case "ja":
+        return `${model} は現在混み合っています · 変更なし`;
+      case "ko":
+        return `${model}이 지금 바빠요 · 바뀐 것 없음`;
+      case "pt-BR":
+        return `${model} está ocupado agora · nada mudou`;
+      case "zh-Hans":
+        return `${model} 目前繁忙 · 未做更改`;
+      case "zh-Hant":
+        return `${model} 目前忙碌 · 未做變更`;
+      case "en-XA":
+        return `[${model} îš ƀûšý ŕîĝĥţ ñöŵ · ñöţĥîñĝ çĥáñĝéð ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${model}‮ is busy right now · nothing changed‬`;
+    }
+    return `${model} is busy right now · nothing changed`;
+  }
+  function settingsDecisionsCheckNoCredit(input2) {
+    const provider = input2.provider;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يتبقَّ رصيد في حسابك على ${provider} · لم يتغير شيء`;
+      case "de":
+        return `Dein ${provider}-Konto hat kein Guthaben mehr · nichts geändert`;
+      case "es":
+        return `Tu cuenta de ${provider} no tiene saldo · no cambió nada`;
+      case "fr":
+        return `Votre compte ${provider} n’a plus de crédit · rien n’a changé`;
+      case "ja":
+        return `${provider} アカウントのクレジットが残っていません · 変更なし`;
+      case "ko":
+        return `${provider} 계정에 남은 크레딧이 없어요 · 바뀐 것 없음`;
+      case "pt-BR":
+        return `Sua conta do ${provider} está sem crédito · nada mudou`;
+      case "zh-Hans":
+        return `你的 ${provider} 账户已无余额 · 未做更改`;
+      case "zh-Hant":
+        return `你的 ${provider} 帳戶已無餘額 · 未做變更`;
+      case "en-XA":
+        return `[Ýöûŕ ${provider} áççöûñţ ĥáš ñö çŕéðîţ ļéƒţ · ñöţĥîñĝ çĥáñĝéð ~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Your ‬${provider}‮ account has no credit left · nothing changed‬`;
+    }
+    return `Your ${provider} account has no credit left · nothing changed`;
+  }
+  function settingsDecisionsCheckRateLimited(input2) {
+    const provider = input2.provider;
+    switch (currentLanguage()) {
+      case "ar":
+        return `يحدّ ${provider} من الطلبات الآن · لم يتغير شيء`;
+      case "de":
+        return `${provider} begrenzt gerade die Anfragen · nichts geändert`;
+      case "es":
+        return `${provider} está limitando las solicitudes ahora · no cambió nada`;
+      case "fr":
+        return `${provider} limite les requêtes en ce moment · rien n’a changé`;
+      case "ja":
+        return `${provider} が現在リクエストを制限しています · 変更なし`;
+      case "ko":
+        return `${provider}가 지금 요청을 제한하고 있어요 · 바뀐 것 없음`;
+      case "pt-BR":
+        return `${provider} está limitando as solicitações agora · nada mudou`;
+      case "zh-Hans":
+        return `${provider} 目前正在限制请求 · 未做更改`;
+      case "zh-Hant":
+        return `${provider} 目前正在限制請求 · 未做變更`;
+      case "en-XA":
+        return `[${provider} îš ļîɱîţîñĝ ŕéǫûéšţš ŕîĝĥţ ñöŵ · ñöţĥîñĝ çĥáñĝéð ~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${provider}‮ is limiting requests right now · nothing changed‬`;
+    }
+    return `${provider} is limiting requests right now · nothing changed`;
+  }
+  function settingsDecisionsCheckRefused(input2) {
+    const model = input2.model;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يستطيع ${model} الإجابة عن أسئلة Infinitary · لم يتغير شيء`;
+      case "de":
+        return `${model} kann die Fragen von Infinitary nicht beantworten · nichts geändert`;
+      case "es":
+        return `${model} no puede responder las preguntas de Infinitary · no cambió nada`;
+      case "fr":
+        return `${model} ne peut pas répondre aux questions d’Infinitary · rien n’a changé`;
+      case "ja":
+        return `${model} は Infinitary の質問に答えられません · 変更なし`;
+      case "ko":
+        return `${model}은 Infinitary의 질문에 답할 수 없어요 · 바뀐 것 없음`;
+      case "pt-BR":
+        return `${model} não consegue responder às perguntas do Infinitary · nada mudou`;
+      case "zh-Hans":
+        return `${model} 无法回答 Infinitary 的问题 · 未做更改`;
+      case "zh-Hant":
+        return `${model} 無法回答 Infinitary 的問題 · 未做變更`;
+      case "en-XA":
+        return `[${model} çáñ'ţ áñšŵéŕ Îñƒîñîţáŕý'š ǫûéšţîöñš · ñöţĥîñĝ çĥáñĝéð ~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${model}‮ can't answer Infinitary's questions · nothing changed‬`;
+    }
+    return `${model} can't answer Infinitary's questions · nothing changed`;
+  }
+  function settingsDecisionsCheckSignIn(input2) {
+    const provider = input2.provider;
+    switch (currentLanguage()) {
+      case "ar":
+        return `رفض ${provider} تسجيل الدخول · لم يتغير شيء`;
+      case "de":
+        return `${provider} hat die Anmeldung abgelehnt · nichts geändert`;
+      case "es":
+        return `${provider} rechazó el inicio de sesión · no cambió nada`;
+      case "fr":
+        return `${provider} a refusé la connexion · rien n’a changé`;
+      case "ja":
+        return `${provider} がサインインを拒否しました · 変更なし`;
+      case "ko":
+        return `${provider}가 로그인을 거부했어요 · 바뀐 것 없음`;
+      case "pt-BR":
+        return `${provider} recusou o login · nada mudou`;
+      case "zh-Hans":
+        return `${provider} 拒绝了登录 · 未做更改`;
+      case "zh-Hant":
+        return `${provider} 拒絕了登入 · 未做變更`;
+      case "en-XA":
+        return `[${provider} ŕéƒûšéð ţĥé šîĝñ-îñ · ñöţĥîñĝ çĥáñĝéð ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${provider}‮ refused the sign-in · nothing changed‬`;
+    }
+    return `${provider} refused the sign-in · nothing changed`;
+  }
+  function settingsDecisionsCheckTimeout(input2) {
+    const model = input2.model;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يُجب ${model} في الوقت المحدد · لم يتغير شيء`;
+      case "de":
+        return `${model} hat nicht rechtzeitig geantwortet · nichts geändert`;
+      case "es":
+        return `${model} no respondió a tiempo · no cambió nada`;
+      case "fr":
+        return `${model} n’a pas répondu à temps · rien n’a changé`;
+      case "ja":
+        return `${model} が時間内に答えませんでした · 変更なし`;
+      case "ko":
+        return `${model}이 제시간에 답하지 않았어요 · 바뀐 것 없음`;
+      case "pt-BR":
+        return `${model} não respondeu a tempo · nada mudou`;
+      case "zh-Hans":
+        return `${model} 未及时回答 · 未做更改`;
+      case "zh-Hant":
+        return `${model} 未及時回答 · 未做變更`;
+      case "en-XA":
+        return `[${model} ðîð ñöţ áñšŵéŕ îñ ţîɱé · ñöţĥîñĝ çĥáñĝéð ~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${model}‮ did not answer in time · nothing changed‬`;
+    }
+    return `${model} did not answer in time · nothing changed`;
+  }
+  function settingsDecisionsCheckUnreachable(input2) {
+    const model = input2.model;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّر الوصول إلى ${model} · لم يتغير شيء`;
+      case "de":
+        return `${model} war nicht erreichbar · nichts geändert`;
+      case "es":
+        return `No se pudo contactar con ${model} · no cambió nada`;
+      case "fr":
+        return `${model} est injoignable · rien n’a changé`;
+      case "ja":
+        return `${model} に接続できませんでした · 変更なし`;
+      case "ko":
+        return `${model}에 연결할 수 없었어요 · 바뀐 것 없음`;
+      case "pt-BR":
+        return `Não foi possível acessar ${model} · nada mudou`;
+      case "zh-Hans":
+        return `无法连接 ${model} · 未做更改`;
+      case "zh-Hant":
+        return `無法連線 ${model} · 未做變更`;
+      case "en-XA":
+        return `[Çöûļð ñöţ ŕéáçĥ ${model} · ñöţĥîñĝ çĥáñĝéð ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Could not reach ‬${model}‮ · nothing changed‬`;
+    }
+    return `Could not reach ${model} · nothing changed`;
+  }
+  function settingsDecisionsChecking(input2) {
+    const model = input2.model;
+    switch (currentLanguage()) {
+      case "ar":
+        return `يُطرح سؤال اختبار واحد على ${model}`;
+      case "de":
+        return `Stelle ${model} eine Testfrage`;
+      case "es":
+        return `Haciendo una pregunta de prueba a ${model}`;
+      case "fr":
+        return `Question de test posée à ${model}`;
+      case "ja":
+        return `${model} にテスト用の質問を1つ送信中`;
+      case "ko":
+        return `${model}에 테스트 질문 하나를 보내는 중`;
+      case "pt-BR":
+        return `Fazendo uma pergunta de teste ao ${model}`;
+      case "zh-Hans":
+        return `正在向 ${model} 发送一个测试问题`;
+      case "zh-Hant":
+        return `正在向 ${model} 傳送一個測試問題`;
+      case "en-XA":
+        return `[Åšķîñĝ ${model} öñé ţéšţ ǫûéšţîöñ ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Asking ‬${model}‮ one test question‬`;
+    }
+    return `Asking ${model} one test question`;
+  }
   function settingsDecisionsChosenFallback() {
     switch (currentLanguage()) {
       case "ar":
@@ -87574,32 +87825,31 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function settingsDecisionsModelPrice(input2) {
     const model = input2.model;
     const price = input2.price;
-    const vendor = input2.vendor;
     switch (currentLanguage()) {
       case "ar":
-        return `${model} · ${vendor} · $${price} / مليون رمز إدخال`;
+        return `${model} · $${price} / مليون رمز إدخال`;
       case "de":
-        return `${model} · ${vendor} · $${price} / Million Eingabe-Tokens`;
+        return `${model} · $${price} / Million Eingabe-Tokens`;
       case "es":
-        return `${model} · ${vendor} · $${price} / millón de tokens de entrada`;
+        return `${model} · $${price} / millón de tokens de entrada`;
       case "fr":
-        return `${model} · ${vendor} · $${price} / million de jetons en entrée`;
+        return `${model} · $${price} / million de jetons en entrée`;
       case "ja":
-        return `${model} · ${vendor} · 入力100万トークンあたり $${price}`;
+        return `${model} · 入力100万トークンあたり $${price}`;
       case "ko":
-        return `${model} · ${vendor} · 입력 토큰 100만 개당 $${price}`;
+        return `${model} · 입력 토큰 100만 개당 $${price}`;
       case "pt-BR":
-        return `${model} · ${vendor} · $${price} / milhão de tokens de entrada`;
+        return `${model} · $${price} / milhão de tokens de entrada`;
       case "zh-Hans":
-        return `${model} · ${vendor} · $${price} / 百万输入 token`;
+        return `${model} · $${price} / 百万输入 token`;
       case "zh-Hant":
-        return `${model} · ${vendor} · $${price} / 百萬輸入 token`;
+        return `${model} · $${price} / 百萬輸入 token`;
       case "en-XA":
-        return `[${model} · ${vendor} · $${price} / ɱîļļîöñ îñþûţ ţöķéñš ~~~~~~~~~~]`;
+        return `[${model} · $${price} / ɱîļļîöñ îñþûţ ţöķéñš ~~~~~~~~~]`;
       case "ar-XB":
-        return `${model}‮ · ‬${vendor}‮ · $‬${price}‮ / million input tokens‬`;
+        return `${model}‮ · $‬${price}‮ / million input tokens‬`;
     }
-    return `${model} · ${vendor} · $${price} / million input tokens`;
+    return `${model} · $${price} / million input tokens`;
   }
   function settingsDecisionsPicker() {
     switch (currentLanguage()) {
@@ -87749,29 +87999,29 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const vendor = input2.vendor;
     switch (currentLanguage()) {
       case "ar":
-        return `يجيب ${model} (${vendor}) عن أسئلة القرارات في Infinitary عبر ${provider}، مثل نماذجك الأخرى. قد تتضمن الأسئلة تفاصيل المهام وردودك والمحادثة المجاورة والشيفرة.`;
+        return `يجيب ${model} (${vendor}) عن أسئلة القرارات في Infinitary عبر ${provider}، مثل نماذجك الأخرى. قد تتضمن الأسئلة تفاصيل المهام وردودك والمحادثة المجاورة والشيفرة. عند تشغيله يُطرح عليه سؤال اختبار واحد لا يتضمن أيًّا من كلماتك.`;
       case "de":
-        return `${model} (${vendor}) beantwortet die Entscheidungsfragen von Infinitary über ${provider}, wie deine anderen Modelle. Fragen können Aufgabendetails, deine Antworten, das Gespräch drumherum und Code enthalten.`;
+        return `${model} (${vendor}) beantwortet die Entscheidungsfragen von Infinitary über ${provider}, wie deine anderen Modelle. Fragen können Aufgabendetails, deine Antworten, das Gespräch drumherum und Code enthalten. Beim Einschalten bekommt es eine Testfrage, die keines deiner Worte enthält.`;
       case "es":
-        return `${model} (${vendor}) responde las preguntas de decisión de Infinitary a través de ${provider}, como tus otros modelos. Las preguntas pueden incluir detalles de tareas, tus respuestas, la conversación cercana y código.`;
+        return `${model} (${vendor}) responde las preguntas de decisión de Infinitary a través de ${provider}, como tus otros modelos. Las preguntas pueden incluir detalles de tareas, tus respuestas, la conversación cercana y código. Al activarlo, recibe una pregunta de prueba sin ninguna de tus palabras.`;
       case "fr":
-        return `${model} (${vendor}) répond aux questions de décision d’Infinitary via ${provider}, comme vos autres modèles. Les questions peuvent inclure les détails des tâches, vos réponses, la conversation autour et du code.`;
+        return `${model} (${vendor}) répond aux questions de décision d’Infinitary via ${provider}, comme vos autres modèles. Les questions peuvent inclure les détails des tâches, vos réponses, la conversation autour et du code. L’activer lui pose une question de test qui ne contient aucun de vos mots.`;
       case "ja":
-        return `${model}（${vendor}）は、ほかのモデルと同じように ${provider} 経由で Infinitary の判断の質問に答えます。質問にはタスクの詳細、あなたの返信、周辺の会話、コードが含まれることがあります。`;
+        return `${model}（${vendor}）は、ほかのモデルと同じように ${provider} 経由で Infinitary の判断の質問に答えます。質問にはタスクの詳細、あなたの返信、周辺の会話、コードが含まれることがあります。オンにすると、あなたの言葉を一切含まないテスト用の質問を1つ送ります。`;
       case "ko":
-        return `${model}(${vendor})은 다른 모델처럼 ${provider}를 통해 Infinitary의 결정 질문에 답해요. 질문에는 작업 세부 사항, 선장님의 답장, 주변 대화와 코드가 들어갈 수 있어요.`;
+        return `${model}(${vendor})은 다른 모델처럼 ${provider}를 통해 Infinitary의 결정 질문에 답해요. 질문에는 작업 세부 사항, 선장님의 답장, 주변 대화와 코드가 들어갈 수 있어요. 켜면 선장님의 말은 전혀 담기지 않은 테스트 질문 하나를 보내요.`;
       case "pt-BR":
-        return `${model} (${vendor}) responde às perguntas de decisão do Infinitary pelo ${provider}, como seus outros modelos. As perguntas podem incluir detalhes de tarefas, suas respostas, a conversa ao redor e código.`;
+        return `${model} (${vendor}) responde às perguntas de decisão do Infinitary pelo ${provider}, como seus outros modelos. As perguntas podem incluir detalhes de tarefas, suas respostas, a conversa ao redor e código. Ao ativar, ele recebe uma pergunta de teste sem nenhuma palavra sua.`;
       case "zh-Hans":
-        return `${model}（${vendor}）像你的其他模型一样，通过 ${provider} 回答 Infinitary 的决定问题。问题可能包含任务详情、你的回复、附近的对话和代码。`;
+        return `${model}（${vendor}）像你的其他模型一样，通过 ${provider} 回答 Infinitary 的决定问题。问题可能包含任务详情、你的回复、附近的对话和代码。开启时会向它发送一个测试问题，不含你的任何话语。`;
       case "zh-Hant":
-        return `${model}（${vendor}）像你的其他模型一樣，透過 ${provider} 回答 Infinitary 的決定問題。問題可能包含任務詳情、你的回覆、附近的對話和程式碼。`;
+        return `${model}（${vendor}）像你的其他模型一樣，透過 ${provider} 回答 Infinitary 的決定問題。問題可能包含任務詳情、你的回覆、附近的對話和程式碼。開啟時會向它傳送一個測試問題，不含你的任何話語。`;
       case "en-XA":
-        return `[${model} (${vendor}) áñšŵéŕš Îñƒîñîţáŕý'š ðéçîšîöñ ǫûéšţîöñš ţĥŕöûĝĥ ${provider}, ļîķé ýöûŕ öţĥéŕ ɱöðéļš. Ǫûéšţîöñš çáñ îñçļûðé ţášķ ðéţáîļš, ýöûŕ ŕéþļîéš, ñéáŕƀý çöñṽéŕšáţîöñ áñð çöðé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[${model} (${vendor}) áñšŵéŕš Îñƒîñîţáŕý'š ðéçîšîöñ ǫûéšţîöñš ţĥŕöûĝĥ ${provider}, ļîķé ýöûŕ öţĥéŕ ɱöðéļš. Ǫûéšţîöñš çáñ îñçļûðé ţášķ ðéţáîļš, ýöûŕ ŕéþļîéš, ñéáŕƀý çöñṽéŕšáţîöñ áñð çöðé. Ţûŕñîñĝ îţ öñ ášķš îţ öñé ţéšţ ǫûéšţîöñ ŵîţĥ ñöñé öƒ ýöûŕ ŵöŕðš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `${model}‮ (‬${vendor}‮) answers Infinitary's decision questions through ‬${provider}‮, like your other models. Questions can include task details, your replies, nearby conversation and code.‬`;
+        return `${model}‮ (‬${vendor}‮) answers Infinitary's decision questions through ‬${provider}‮, like your other models. Questions can include task details, your replies, nearby conversation and code. Turning it on asks it one test question with none of your words.‬`;
     }
-    return `${model} (${vendor}) answers Infinitary's decision questions through ${provider}, like your other models. Questions can include task details, your replies, nearby conversation and code.`;
+    return `${model} (${vendor}) answers Infinitary's decision questions through ${provider}, like your other models. Questions can include task details, your replies, nearby conversation and code. Turning it on asks it one test question with none of your words.`;
   }
   function settingsDecisionsProviderUnavailable(input2) {
     const provider = input2.provider;
@@ -146969,6 +147219,15 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsDecisionsActions,
     settingsDecisionsAnswerWith,
     settingsDecisionsAuto,
+    settingsDecisionsCannotAnswer,
+    settingsDecisionsCheckBusy,
+    settingsDecisionsCheckNoCredit,
+    settingsDecisionsCheckRateLimited,
+    settingsDecisionsCheckRefused,
+    settingsDecisionsCheckSignIn,
+    settingsDecisionsCheckTimeout,
+    settingsDecisionsCheckUnreachable,
+    settingsDecisionsChecking,
     settingsDecisionsChosenFallback,
     settingsDecisionsChosenHeld,
     settingsDecisionsDisclosureChoice,
@@ -151646,6 +151905,15 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsDecisionsActions": [],
     "settingsDecisionsAnswerWith": ["model"],
     "settingsDecisionsAuto": [],
+    "settingsDecisionsCannotAnswer": [],
+    "settingsDecisionsCheckBusy": ["model"],
+    "settingsDecisionsCheckNoCredit": ["provider"],
+    "settingsDecisionsCheckRateLimited": ["provider"],
+    "settingsDecisionsCheckRefused": ["model"],
+    "settingsDecisionsCheckSignIn": ["provider"],
+    "settingsDecisionsCheckTimeout": ["model"],
+    "settingsDecisionsCheckUnreachable": ["model"],
+    "settingsDecisionsChecking": ["model"],
     "settingsDecisionsChosenFallback": [],
     "settingsDecisionsChosenHeld": [],
     "settingsDecisionsDisclosureChoice": [],
@@ -151658,7 +151926,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsDecisionsKeysFrom": ["url"],
     "settingsDecisionsLastAnswer": ["tokens", "value"],
     "settingsDecisionsLineNative": ["model", "vendor"],
-    "settingsDecisionsModelPrice": ["model", "price", "vendor"],
+    "settingsDecisionsModelPrice": ["model", "price"],
     "settingsDecisionsPicker": [],
     "settingsDecisionsProviderChoice": [],
     "settingsDecisionsProviderCostAccount": ["model", "price", "provider"],

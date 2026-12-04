@@ -51791,6 +51791,10 @@
                     },
                     "inputPrice": {
                       "type": "number"
+                    },
+                    "refused": {
+                      "type": "boolean",
+                      "const": true
                     }
                   },
                   "required": [
@@ -51872,6 +51876,10 @@
                       },
                       "inputPrice": {
                         "type": "number"
+                      },
+                      "refused": {
+                        "type": "boolean",
+                        "const": true
                       }
                     },
                     "required": [
@@ -51918,6 +51926,29 @@
                     {
                       "type": "null"
                     }
+                  ]
+                },
+                "check": {
+                  "type": "object",
+                  "properties": {
+                    "model": {
+                      "type": "string"
+                    },
+                    "outcome": {
+                      "type": "string",
+                      "enum": [
+                        "answered",
+                        "refused",
+                        "unreachable"
+                      ]
+                    },
+                    "reason": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "model",
+                    "outcome"
                   ]
                 }
               },
@@ -52373,6 +52404,10 @@
                     },
                     "inputPrice": {
                       "type": "number"
+                    },
+                    "refused": {
+                      "type": "boolean",
+                      "const": true
                     }
                   },
                   "required": [
@@ -52454,6 +52489,10 @@
                       },
                       "inputPrice": {
                         "type": "number"
+                      },
+                      "refused": {
+                        "type": "boolean",
+                        "const": true
                       }
                     },
                     "required": [
@@ -52500,6 +52539,29 @@
                     {
                       "type": "null"
                     }
+                  ]
+                },
+                "check": {
+                  "type": "object",
+                  "properties": {
+                    "model": {
+                      "type": "string"
+                    },
+                    "outcome": {
+                      "type": "string",
+                      "enum": [
+                        "answered",
+                        "refused",
+                        "unreachable"
+                      ]
+                    },
+                    "reason": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "model",
+                    "outcome"
                   ]
                 }
               },
@@ -52835,6 +52897,10 @@
                     },
                     "inputPrice": {
                       "type": "number"
+                    },
+                    "refused": {
+                      "type": "boolean",
+                      "const": true
                     }
                   },
                   "required": [
@@ -52916,6 +52982,10 @@
                       },
                       "inputPrice": {
                         "type": "number"
+                      },
+                      "refused": {
+                        "type": "boolean",
+                        "const": true
                       }
                     },
                     "required": [
@@ -52962,6 +53032,29 @@
                     {
                       "type": "null"
                     }
+                  ]
+                },
+                "check": {
+                  "type": "object",
+                  "properties": {
+                    "model": {
+                      "type": "string"
+                    },
+                    "outcome": {
+                      "type": "string",
+                      "enum": [
+                        "answered",
+                        "refused",
+                        "unreachable"
+                      ]
+                    },
+                    "reason": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "model",
+                    "outcome"
                   ]
                 }
               },
@@ -53293,6 +53386,10 @@
                     },
                     "inputPrice": {
                       "type": "number"
+                    },
+                    "refused": {
+                      "type": "boolean",
+                      "const": true
                     }
                   },
                   "required": [
@@ -53374,6 +53471,10 @@
                       },
                       "inputPrice": {
                         "type": "number"
+                      },
+                      "refused": {
+                        "type": "boolean",
+                        "const": true
                       }
                     },
                     "required": [
@@ -53420,6 +53521,29 @@
                     {
                       "type": "null"
                     }
+                  ]
+                },
+                "check": {
+                  "type": "object",
+                  "properties": {
+                    "model": {
+                      "type": "string"
+                    },
+                    "outcome": {
+                      "type": "string",
+                      "enum": [
+                        "answered",
+                        "refused",
+                        "unreachable"
+                      ]
+                    },
+                    "reason": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "model",
+                    "outcome"
                   ]
                 }
               },
@@ -53774,6 +53898,10 @@
                     },
                     "inputPrice": {
                       "type": "number"
+                    },
+                    "refused": {
+                      "type": "boolean",
+                      "const": true
                     }
                   },
                   "required": [
@@ -53855,6 +53983,10 @@
                       },
                       "inputPrice": {
                         "type": "number"
+                      },
+                      "refused": {
+                        "type": "boolean",
+                        "const": true
                       }
                     },
                     "required": [
@@ -53901,6 +54033,29 @@
                     {
                       "type": "null"
                     }
+                  ]
+                },
+                "check": {
+                  "type": "object",
+                  "properties": {
+                    "model": {
+                      "type": "string"
+                    },
+                    "outcome": {
+                      "type": "string",
+                      "enum": [
+                        "answered",
+                        "refused",
+                        "unreachable"
+                      ]
+                    },
+                    "reason": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "model",
+                    "outcome"
                   ]
                 }
               },

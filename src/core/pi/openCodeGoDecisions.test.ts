@@ -130,7 +130,11 @@ it("keeps Go's decision models callable once Pi's catalog lists one, and steps a
       .getAllModels?.()
       .filter((model) => model.type === "classifier")
       .map((model) => model.name),
-  ).toEqual(["Jev 1.14 from the catalog", "GPT-6 Luna Decision", "Gemini Decision 1"]);
+  ).toEqual([
+    "Jev 1.14 from the catalog",
+    "OpenAI: GPT-6 Luna Decision",
+    "Google: Gemini Decision 1",
+  ]);
   const classifying = { ...listing, classify: () => undefined } as unknown as Provider;
   expect(withOpenCodeGoDecisions(classifying)).toBe(classifying);
 });

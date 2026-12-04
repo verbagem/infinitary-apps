@@ -43,11 +43,12 @@ describe("decision consent wording", () => {
   it("names the provider, the maker and the cost of a provider's decision model", () => {
     // Intent: the approved plan for OpenCode Go's decision models - the
     // approval screen names the provider, the maker and the cost, and a
-    // subscription's call is charged to its allowance at list price.
+    // subscription's call is charged to its allowance at list price. Plan part
+    // offer-checked (INF-8891) adds that turning it on asks one test question.
     const jev = { id: "jev-1.14", name: "Jev 1.14", vendor: "TypeSafe", inputPrice: 0.042 };
     const [shared, , cost] = providerDecisionConsent(jev, "opencode-go");
     expect(shared).toBe(
-      "Jev 1.14 (TypeSafe) answers Infinitary's decision questions through OpenCode Go, like your other models. Questions can include task details, your replies, nearby conversation and code.",
+      "Jev 1.14 (TypeSafe) answers Infinitary's decision questions through OpenCode Go, like your other models. Questions can include task details, your replies, nearby conversation and code. Turning it on asks it one test question with none of your words.",
     );
     expect(cost).toBe(
       "Each call counts against your OpenCode Go allowance at list price, $0.042 per million input tokens; output is free. If Jev 1.14 cannot answer, your own models answer instead.",

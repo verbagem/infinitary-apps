@@ -32,7 +32,13 @@ export function startHomeDecisions(options: {
   standIns: Pick<StandIns, "jevUrl" | "openRouterDecisionsBaseUrl" | "openCodeGoDecisionsBaseUrl">;
   settings: Pick<
     SettingsStore,
-    "getFirstmateAccount" | "getDecisions" | "setDecisions" | "getDecisionUses" | "setDecisionUses"
+    | "getFirstmateAccount"
+    | "getDecisions"
+    | "setDecisions"
+    | "getDecisionUses"
+    | "setDecisionUses"
+    | "getDecisionRefusals"
+    | "setDecisionRefusals"
   >;
   vault: Pick<AccountVault, "runtimeFor" | "list" | "connectedSync" | "piModelRuntimes" | "renew">;
   baseRuntime: ModelRuntime;
@@ -81,6 +87,10 @@ export function startHomeDecisions(options: {
     adapted: adaptedDecisionModel,
     pinState: (offering) => adaptedDecisionModel.pinState(offering),
     providers: {
+      refusals: {
+        get: () => settings.getDecisionRefusals(),
+        set: (next) => settings.setDecisionRefusals(next),
+      },
       // A provider is offered only while one of its accounts is enabled and
       // signed in, and only with the models its Pi catalog lists.
       signedIn: () =>

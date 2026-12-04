@@ -4,7 +4,11 @@ import { CARD_DRAFTS } from "@shared/cardDrafts";
 import { type CardNote, markNumbers, noteText, noteTexts } from "@shared/cardNotes";
 import { CHOICE_ATTACHMENTS } from "@shared/choiceCarried";
 import type { Spelling } from "@shared/codeNames";
-import { type DecisionsView, decisionsViewBeforeProviders } from "@shared/decisions";
+import {
+  type DecisionsView,
+  decisionsViewBeforeChecks,
+  decisionsViewBeforeProviders,
+} from "@shared/decisions";
 import {
   FSEVENTSD_AUTO_OFF_OP,
   FSEVENTSD_AUTO_RESTART_OP,
@@ -534,6 +538,8 @@ function lookPushFor(entry: JournalEntry, spelling: Spelling, unread: readonly s
 
 /** Decision models from any signed-in provider (`decision-providers.md`). */
 export const DECISION_PROVIDERS = contractChange("decision-providers");
+/** A provider's decision model asked one test question on a pick (`decision-checks.md`). */
+export const DECISION_CHECKS = contractChange("decision-checks");
 /** The answers that carry the Decisions view, which an older view reads strictly. */
 const DECISIONS_CHANNELS = new Set([
   "inf:settings:decisions",
@@ -543,12 +549,13 @@ const DECISIONS_CHANNELS = new Set([
   "inf:decisions:use:set",
 ]);
 
-/** The Decisions view as a view from before `decision-providers` reads it. */
+/** The Decisions view as a view from before `decision-checks` or `decision-providers` reads it. */
 export function decisionsFor(
   channel: string,
   value: unknown,
   changes: readonly string[] | null | undefined,
 ): unknown {
-  if (listsChange(changes, DECISION_PROVIDERS) || !DECISIONS_CHANNELS.has(channel)) return value;
-  return decisionsViewBeforeProviders(value as DecisionsView);
+  if (listsChange(changes, DECISION_CHECKS) || !DECISIONS_CHANNELS.has(channel)) return value;
+  const checked = decisionsViewBeforeChecks(value as DecisionsView);
+  return listsChange(changes, DECISION_PROVIDERS) ? checked : decisionsViewBeforeProviders(checked);
 }

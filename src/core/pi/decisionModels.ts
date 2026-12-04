@@ -1,7 +1,7 @@
 import type { ClassifierContext } from "@earendil-works/pi-ai";
 import { classify } from "@earendil-works/pi-ai/api/typesafe-system-one";
 import { getBuiltinClassifierModel } from "@earendil-works/pi-ai/providers/all";
-import type { DecisionOffering } from "@shared/decisions";
+import { type DecisionOffering, decisionProviderName } from "@shared/decisions";
 import type { FmUsage } from "@shared/events";
 import { OPENCODE_GO_PROVIDER_ID } from "@shared/providers";
 import {
@@ -13,58 +13,43 @@ import {
 import type { ModelRuntime } from "./types";
 
 /**
- * The decision models that answer the app's six-way choice, one row per
- * model with the id each provider serves it under. Pi's classifier catalog
- * has no question-capability field, and Span answers only yes/no, so this
- * list names the models whose providers say they answer a choice. A model
- * joins on that word alone, the way a subscription's chat models do, with no
- * scoring run first.
+ * The providers whose Pi catalog may list decision models the app can ask:
+ * each has a System One address Pi calls for it, and a dev/e2e stand-in.
  */
-// i18n-exempt: company names
-const CHOICE_MODELS: ReadonlyArray<{
-  maker: string;
-  served: Readonly<Record<string, readonly string[]>>;
-}> = [
-  { maker: "TypeSafe", served: { openrouter: ["typesafe/jev-1.13", "~typesafe/jev-latest"] } },
-  { maker: "TypeSafe", served: { [OPENCODE_GO_PROVIDER_ID]: ["jev-1.14"] } },
-  { maker: "Jared Palmer", served: { openrouter: ["jaredpalmer/kev-4b"] } },
-  { maker: "Upstage", served: { openrouter: ["upstage/solar-decide"] } },
-  { maker: "Inception", served: { openrouter: ["inception/mercury-decide:free"] } },
-  { maker: "Together", served: { openrouter: ["togethercomputer/tev1-4b-experimental"] } },
-  {
-    maker: "OpenAI",
-    served: {
-      openrouter: ["openai/gpt-6-luna-decisions"],
-      [OPENCODE_GO_PROVIDER_ID]: ["gpt-6-luna-decision"],
-    },
-  },
-  { maker: "Google", served: { [OPENCODE_GO_PROVIDER_ID]: ["gemini-decision-1"] } },
-];
+export const DECISION_PROVIDERS: readonly string[] = ["openrouter", OPENCODE_GO_PROVIDER_ID];
 
-/** The providers that serve any choice-capable decision model. */
-export const DECISION_PROVIDERS: readonly string[] = [
-  ...new Set(CHOICE_MODELS.flatMap((row) => Object.keys(row.served))),
-];
-
-function makerOf(provider: string, id: string): string | undefined {
-  return CHOICE_MODELS.find((row) => row.served[provider]?.includes(id))?.maker;
+/**
+ * The maker a catalog row names. Pi's provider catalogs write it as the
+ * name's `Maker: ` prefix ("LiquidAI: d1"); a row without one falls back to
+ * the id's owner segment ("liquid" of `~liquid/d1-latest`), else the provider.
+ */
+function makerOf(provider: string, model: { id: string; name: string }): string {
+  const prefix = /^([^:]+):\s+\S/u.exec(model.name)?.[1]?.trim();
+  if (prefix) return prefix;
+  const slash = model.id.indexOf("/");
+  const owner = slash > 0 ? model.id.slice(0, slash).replace(/^~/u, "") : "";
+  return owner || decisionProviderName(provider);
 }
 
-/** The choice-capable decision models `provider` lists in this runtime's Pi catalog. */
+/**
+ * Every System One decision model `provider` lists in this runtime's Pi
+ * catalog. Pi's catalog does not say which question types a model accepts,
+ * so a model is offered as listed and asked one test question before it
+ * answers (`decisionCheck.ts`).
+ */
 export function decisionModelsOf(runtime: ModelRuntime, provider: string): DecisionOffering[] {
-  return runtime.getModelsOfType("classifier", provider).flatMap((model) => {
-    const vendor = makerOf(provider, model.id);
-    return vendor && model.api === "typesafe-system-one"
+  return runtime.getModelsOfType("classifier", provider).flatMap((model) =>
+    model.api === "typesafe-system-one"
       ? [
           {
             id: model.id,
-            name: model.name.replace(/^[^:]+:\s*/, ""),
-            vendor,
+            name: model.name.replace(/^[^:]+:\s*/u, ""),
+            vendor: makerOf(provider, model),
             inputPrice: model.cost.input,
           },
         ]
-      : [];
-  });
+      : [],
+  );
 }
 
 type ClassifierResult = Awaited<ReturnType<ModelRuntime["classify"]>>;

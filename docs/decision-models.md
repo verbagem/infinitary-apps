@@ -333,20 +333,37 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
 
 ## Decision models from a provider
 
-Settings → Intelligence → Models → Decisions offers **Use a decision model from** a provider for each enabled, signed-in account of that provider whose Pi catalog lists a choice-capable decision model.
+Settings → Intelligence → Models → Decisions offers **Use a decision model from** a provider for each enabled, signed-in account of that provider whose Pi catalog lists a System One decision model (`DECISION_PROVIDERS`).
 Today that is OpenRouter (FI3-505) and OpenCode Go.
-The picker lists the provider's choice-capable models from Pi's classifier catalog with maker and dollars per million input tokens; output is free.
+The picker lists every System One model in the provider's Pi classifier catalog, grouped under its maker, makers A to Z, a family's Latest alias (an id starting `~`) first and then by name, each row reading the model and dollars per million input tokens; output is free.
+The maker is the catalog name's `Maker: ` prefix (`LiquidAI: d1` reads LiquidAI), else the id's owner segment, else the provider's name.
+The list scrolls like the "Use a specific model" picker, and every row is a button reached from the keyboard.
 These classifiers never appear in the chat model board or "Use a specific model".
 TypeSafe Jev and its separate key form remain.
 
 The accepted direction A uses `ModelRuntime.classify()` behind `src/core/pi/decisionModels.ts` (`classifyWithProvider`), with the account selected by the same `AccountSelector` as work.
 Pi owns and resolves that account's credential; the app neither reads it nor adds a second transport.
-The catalog's classifier type alone does not say which question types a model accepts, so `CHOICE_MODELS` keeps the established choice-capable IDs per provider, with each model's maker, intersected with Pi's catalog.
-A model joins `CHOICE_MODELS` when its provider says it answers a choice, with no scoring run first, the way a subscription's chat models are offered.
-Span's three yes/no-only models and unknown choice capabilities are excluded.
+The catalog's classifier type alone does not say which question types a model accepts, so a picked model is asked one test question before it answers anything ("The test question" below).
+No list of choice-capable models is kept: a model the provider's Pi catalog lists is offered, and a new one arrives with the Pi update that lists it.
 
-The first selection opens the consent dialog naming the model, its maker, the provider and the cost (`providerDecisionConsent()`): a subscription's call counts against its allowance at the model's list price, and an account with an API key pays that price.
-**Turn on** persists `{ kind: "provider", provider, model }` and the current approval screen in the provider's own egress entry, so each provider has its own approval.
+### The test question
+
+Picking a provider's model, after the consent dialog when the provider is not yet approved, asks that model one fixed test question (`src/core/decisions/decisionCheck.ts`) on the account work would use, through `ProviderDecisionModel` and bounded at 15 seconds.
+Its question and state are fixed English words that carry nothing of the person's; it proves only that the model answers a choice, never how well, so no answer is scored.
+`DecisionModels.setSettings` saves the pick only when the answer is a choice among the options with a finite confidence in [0, 1], the test every provider answer already meets.
+So a provider's decision model becomes the answerer only after its test question came back a choice; a write that keeps the pick already saved asks nothing.
+A refusal leaves everything as it was: a 4xx other than 401, 402, 403 or 429 (reason `refused`), or a 200 whose answer is not a choice (`schema`).
+The model is then marked "can't answer Infinitary's questions" in the picker on this home, in the settings row `decision-refusals`, a row of its own so an older build reading the `decisions` row never meets a field it does not know; a later test question that comes back a choice clears the mark, and picking a marked model asks again.
+A model that cannot be reached also leaves everything as it was and is never marked: a timeout, a refused sign-in (401), no credit (402), 403, a rate limit (429), an overload (529) or a network failure.
+The picker stays open and says why in one line (`decisionCheckLine`), and says "Asking … one test question" while the question is out.
+A later write the person makes while the question is out wins, and a pick that passes saves only the answerer and its provider's approval onto the row as it then stands.
+The call's burn lands in `usage_events` under the purpose `decision-check`, at the cost the reply states.
+The consent dialog's Shared row says that turning the model on asks it one test question with none of the person's words.
+The set call answers with the outcome as the provider row's `check` and each refused model's `refused: true` (contract change `decision-checks`); a view from before reads neither and sees the setting unchanged after a refusal.
+The first mate's decision model setting goes through the same call, so its pick is checked the same way.
+
+The first selection opens the consent dialog naming the model, its maker, the provider, the test question and the cost (`providerDecisionConsent()`): a subscription's call counts against its allowance at the model's list price, and an account with an API key pays that price.
+**Turn on** asks the test question and, once it comes back a choice, persists `{ kind: "provider", provider, model }` and the current approval screen in the provider's own egress entry, so each provider has its own approval.
 A saved `{ kind: "openrouter", model }`, which earlier versions wrote, is read as provider `openrouter`, and the next write saves it in the new shape (`currentDecisions()`).
 Later model changes within a provider keep its approval; choosing a model never raises an older approval.
 Returning to auto preserves consent and the pick may be restored without a second note.
@@ -354,7 +371,7 @@ Signing out hides the provider's choice and uses the adapter; signing in restore
 A fresh installation has neither pick nor consent and sends no decision call.
 
 `ProviderDecisionModel` withholds the abstention and requires a recognized choice plus a finite confidence in [0, 1].
-Below 0.6 it returns the consumer's abstention; missing confidence, malformed answers, errors, no credit and rate limits use the existing adapter fallback, with the reason in the task record, never a card.
+Below 0.6 it returns the consumer's abstention; missing confidence, malformed answers, refusals, errors, no credit and rate limits use the existing adapter fallback, with the reason in the task record, never a card.
 Runtime construction and the request together are bounded to 15 seconds and honor caller cancellation.
 A reply past 64 KB, an answer or a refusal, is `oversized` and the adapter answers, as for Jev.
 The app reads the reply in Pi's request callback with the bounded reader Jev's transport uses: it is never read to the end, and Pi never parses it.
@@ -378,9 +395,7 @@ Hermetic tests use a stand-in System One server and fake account credentials, ne
 ### OpenRouter
 
 The address is `https://openrouter.ai/api/v1/systemone`, OpenRouter's System One equivalent of its alpha Decisions API.
-The Pi 1.8.0 catalog lists 48 OpenRouter decision models.
-Decisions offers the six of them `CHOICE_MODELS` names: Jev 1.13, Jev latest, Kev 4B, Solar Decide, Tev1 4B Experimental and OpenAI's GPT-6 Luna Decisions.
-`CHOICE_MODELS` also names Mercury Decide (free), which neither Pi's catalog nor OpenRouter's lists, so it is never offered.
+The Pi 1.8.0 catalog lists OPENROUTER_COUNT decision models there from MAKER_COUNT makers, LiquidAI's d1 family and Respan's yes/no-only Span models among them, and Decisions offers all of them.
 `INFINITARY_OPENROUTER_DECISIONS_BASE_URL` redirects only this classifier's request address inside Pi's request callback in unpackaged dev/e2e runs; packaged builds ignore it.
 
 ### OpenCode Go
@@ -389,7 +404,7 @@ OpenCode Go serves decision models at `https://opencode.ai/inference/go/systemon
 Pi 1.8.0's opencode-go provider lists Jev 1.14 ($0.042 per million input tokens), GPT-6 Luna Decision and Gemini Decision 1 (each $0.10) and makes the System One call itself.
 `src/core/pi/openCodeGoDecisions.ts` wraps that provider the way Amazon Bedrock's is wrapped, adding the same three models and the call, but only for a provider that cannot classify; Pi 1.8.0's can, so the wrap returns it unchanged until the wrap is deleted.
 A decision model Pi lists for opencode-go, from its bundled list or the pi.dev catalog, replaces the wrap's entry of the same id.
-Decisions offers all three; `CHOICE_MODELS` lists them.
+Decisions offers all three.
 `INFINITARY_OPENCODE_GO_DECISIONS_BASE_URL` redirects Go's decision address in unpackaged dev/e2e runs, and the e2e launcher points it at a closed port so no journey reaches OpenCode.
 
 ### Learned charge facts
