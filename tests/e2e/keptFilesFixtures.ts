@@ -7,6 +7,8 @@ import { join } from "node:path";
  * longer"): each task's folder with its `.kept.json` entry and its evidence,
  * and the folder's `index.json` listing them.
  * @journey-area src/core/tasks/keptWorkingFiles.ts
+ * @journey-area src/core/tasks/keptFilesStore.ts
+ * @journey-area src/core/tasks/keptFilesFolder.ts
  */
 
 /**
