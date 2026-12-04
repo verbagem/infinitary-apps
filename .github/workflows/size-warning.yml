@@ -2,8 +2,8 @@ name: size-warning
 
 # The size check's warning line (docs/testing.md, "The size check's warning
 # line"; INF-4496's fix 3). `pnpm check` refuses a code file past the
-# 2,000-line ceiling; this check fails past the 1,800-line warning line, after
-# a change reaches main. Nothing waits on it: no pull request starts it, and
+# 2,000-line ceiling; this check fails within 25 lines of the 1,800-line
+# warning line or past it, after a change reaches main. Nothing waits on it: no pull request starts it, and
 # the batch, main's release check, the alpha and every release never read it.
 # A red run on main starts one split task through an Automation rule on
 # "A workflow run fails".

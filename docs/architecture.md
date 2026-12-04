@@ -890,7 +890,7 @@ A command's first mate has no window, and the Electron host's channels stay in t
 An app that controls the first mate on another Mac starts no core: its main process answers the window from that Mac over the connection (`src/main/shell.ts`, `docs/view.md`).
 
 **`src/core/` is the application** - the first mate agent, the crew supervisor, the model sessions, the durable inbox, jobs, the scheduler, quota, the account vault, routing, workspaces, memory, the stores, telemetry.
-The composition root (`src/core/services.ts`) keeps boot order; placed sessions and file-event recovery are wired in `src/core/placed/`, and outside-data retention is wired in `src/core/integrations/`.
+The composition root (`src/core/services.ts`) keeps boot order; placed sessions and file-event recovery are wired in `src/core/placed/`, outside-data retention in `src/core/integrations/`, the model session factories in `src/core/session/`, the task protocol and crewmate records in `src/core/tasks/`, and the Claude account cards in `src/core/accounts/`.
 It is plain Node and **imports no Electron**.
 The fence is mechanical: `biome.json` restricts `electron` (static *and* dynamic imports, type-only included) and any relative escape into `src/main/` for every file under `src/core/**`, so an accidental entanglement fails `pnpm lint` rather than being discovered at D2.
 

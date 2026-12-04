@@ -261,7 +261,8 @@ The warning line, `SIZE_WARNING_LINE` at 1,800 lines, gives that split room befo
 - **The ceiling.**
   `pnpm check` refuses a code file over 2,000 lines, as above, so every check that merges or releases holds it.
 - **The warning line.**
-  `node scripts/file-sizes.ts --warn` fails naming each code file over the warning line, largest first, less the files on `OVER_CEILING`, whose splits the list already owns.
+  `node scripts/file-sizes.ts --warn` fails naming each code file within `SIZE_WARNING_LEAD`, 25 lines, of the warning line or past it, largest first, less the files on `OVER_CEILING`, whose splits the list already owns (INF-8949's fix 4, the captain's pick: "have the size warning file a split once a code file is within 25 lines of the line").
+  The headroom below refuses every change that grows a file past the warning line, so a file that waited at the line for its split failed each change that touched it.
   `size-warning.yml` runs it on each push to main that changes a code file, and by hand.
   No pull request starts it, and the batch, main's release check, the alpha and every release never read it; `tests/size-warning-workflow.test.ts` holds that.
 - **The headroom.**
@@ -274,7 +275,7 @@ The warning line, `SIZE_WARNING_LINE` at 1,800 lines, gives that split room befo
 - **The split task.**
   An Automation rule on GitHub's "A workflow run fails", filtered to workflow `size-warning` on branch `main`, files and starts one split task unless one is already open.
   The task splits the first file the run names, the largest, along its owners, with no test or behavior lost; the next red run starts the next.
-  Splits are restructure work outside INF-2604's pieces, so each asks before it merges.
+  A split that only moves code merges on its own once its checks pass, under the captain's standing direction; one that changes how the product behaves asks before it merges.
 
 ## Measuring coverage
 

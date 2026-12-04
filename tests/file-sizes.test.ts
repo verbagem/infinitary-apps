@@ -82,13 +82,24 @@ describe("the size check", () => {
           [WAITS]: SIZE_WARNING_LINE + 1,
           [SHELL]: SIZE_CEILING,
           [WAKES]: SIZE_CEILING,
-          "tests/e2e/mockProvider.ts": SIZE_WARNING_LINE,
+          "tests/e2e/mockProvider.ts": 100,
         },
         [],
       );
       expect(warnings.map((line) => line.split(":")[0])).toEqual([WAKES, SHELL, WAITS]);
       expect(warnings[0]).toMatch(
         new RegExp(`^${WAKES}: ${SIZE_CEILING} lines, over the ${SIZE_WARNING_LINE}-line`),
+      );
+    });
+
+    // INF-8949's fix 4, the captain's pick: "have the size warning file a
+    // split once a code file is within 25 lines of the line". A file at the
+    // 1,800-line line already had every change that grew it refused.
+    it("names a file within 25 lines of the line, and none further below", () => {
+      const warnings = sizeWarnings({ [WAKES]: 1800, [SHELL]: 1775, [WAITS]: 1774 }, []);
+      expect(warnings.map((line) => line.split(":")[0])).toEqual([WAKES, SHELL]);
+      expect(warnings[1]).toBe(
+        `${SHELL}: 1775 lines, within 25 lines of the 1800-line warning line; split it along its owners before a change that grows it is refused`,
       );
     });
 

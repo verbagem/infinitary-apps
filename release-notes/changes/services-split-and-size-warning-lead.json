@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "services-split-and-size-warning-lead",
+      "reason": "The composition root delegates wiring for model sessions, the task protocol, crewmate records and Claude account cards without changing startup order, and main's size warning starts 25 lines before its line; nothing people see or do changes."
+    }
+  ]
+}

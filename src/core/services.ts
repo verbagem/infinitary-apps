@@ -1,35 +1,21 @@
 import { join } from "node:path";
-import { emptyTranscript } from "@shared/crewTranscript";
 import { settingFrom } from "@shared/envSettings";
 import { installSshHostName, type KnownForgeHost } from "@shared/forge";
-import { said, saidLine } from "@shared/i18n/said";
+import { saidLine } from "@shared/i18n/said";
 import { speakChoice } from "@shared/i18n/start";
 import { parseOfferingKey } from "@shared/modelSlots";
 import { desktopConventions } from "@shared/platform";
 import { BATCHED_PULL_REQUESTS_OFFER, FSEVENTSD_WATCH_OFFER } from "@shared/runbooks";
-import type { TaskBrowserFact } from "@shared/taskBrowser";
-import type { TaskRunsOn } from "@shared/taskPolicies";
-import {
-  BOARD_DELTA_TRIGGER,
-  type TaskActionLine,
-  type TaskPlace,
-  type TaskView,
-} from "@shared/tasks";
-import type { WorkPosture } from "@shared/workPosture";
-import { startClaudeAccountCards } from "./accounts/claudeAccountCardsHost";
-import { startClaudeAccountCardsThere } from "./accounts/claudeAccountCardsThere";
 import { CredentialHealthService } from "./accounts/credentialHealthService";
+import { startHomeClaudeCards } from "./accounts/homeClaudeCards";
 import { providerViewsOf } from "./accounts/providerViews";
 import { AntigravityHome } from "./antigravity/antigravityHome";
 import { initAttachmentsDir } from "./attachments";
 import { recoverAtBoot } from "./bootRecovery";
 import { openTaskChannel, startTaskBrowsers } from "./browser/homeTaskBrowsers";
-import { accessFlagSettings, readClaudeAccess } from "./claude/claudeAccess";
 import { ClaudeAuthBackend } from "./claude/claudeAuth";
 import { primeClaudeExecutable } from "./claude/claudeCli";
-import { claudeReportingDeps } from "./claude/claudeCostPolicy";
 import { defaultClaudeConfigDir } from "./claude/claudeQuota";
-import { createClaudeSessionFactory } from "./claude/session";
 import { type SavedResets, signOutCodexHome } from "./codex/savedResets";
 import { computerPortOf, homeCopiesOf, homeCopyKeeper } from "./computers/computers";
 import type { CoreServices } from "./coreServices";
@@ -67,7 +53,6 @@ import {
 } from "./models/accountStore";
 import { isObserveEnabled } from "./observe/gate";
 import { ObserveService } from "./observe/observeService";
-import { createCrewmateTranscriptResolver } from "./observe/transcriptSource";
 import { CardDrafts } from "./orchestrator/cardDrafts";
 import type { CrewSupervisor } from "./orchestrator/crewSupervisor";
 import type { FirstmateAgent } from "./orchestrator/firstmateAgent";
@@ -80,17 +65,14 @@ import { LocalOrchestratorService } from "./orchestrator/localOrchestrator";
 import { TICK_PERIOD_MS, Ticker, tickPeriodFor } from "./orchestrator/ticker";
 import type { TypedWake } from "./orchestrator/wakes";
 import { initOverflowDir } from "./overflow";
-import { appPathsFor, crewmateCardPicturesDir, crewmateSessionsDir } from "./paths";
+import { appPathsFor } from "./paths";
 import { startHomePersonal } from "./personal/homePersonal";
 import { PanelOutsideData } from "./personal/panelOutsideData";
 import { panelRemovalDeps, removePanel } from "./personal/panelRemoval";
 import { PersonalStore } from "./personal/personalStore";
 import { LaunchWatch } from "./personal/safeMode";
 import { appPiAccountBackend } from "./pi/appPiAccountBackend";
-import { CREWMATE_TOOLS } from "./pi/crewmateTaskTools";
 import { PiAuthService } from "./pi/piAuth";
-import { createPiSessionFactory } from "./pi/sessionFactory";
-import { readKeptValidationEvidence } from "./pi/validationEvidence";
 import { AutomaticPlacement } from "./placed/automaticPlacement";
 import { computerChooser } from "./placed/computerChoice";
 import { attachComputerNotices } from "./placed/computerNotices";
@@ -105,16 +87,13 @@ import { PluginRecords } from "./plugins/pluginRecords";
 import { ShellPreferencesService } from "./preferences/shellPreferences";
 import { startProgramQuestions } from "./program/programQuestions";
 import { startHomeCredits } from "./quota/homeCredits";
-import { claudeLoginFoldersOf, claudeStoreDirOf, startHomeQuota } from "./quota/homeQuota";
+import { claudeLoginFoldersOf, startHomeQuota } from "./quota/homeQuota";
 import { RecordReader } from "./recordReads/recordReader";
 import { DecisionKindClassifier } from "./routing/decisionKindClassifier";
 import { startHomeRouting } from "./routing/homeRouting";
-import { modelChoiceOf } from "./routing/modelChoice";
 import { reconcileModelNews } from "./routing/modelNews";
-import { modelReasonOf } from "./routing/modelReason";
 import { PlacedWorkScores } from "./routing/placedWork";
 import { projectSideAnywhere } from "./routing/projectSide";
-import { servedSlots } from "./routing/router";
 import { Runbooks } from "./runbooks/runbooks";
 import type { SecretBroker } from "./secrets/brokers";
 import { SIGNED_SECRET_REMOVALS } from "./secrets/fromAWindow";
@@ -122,8 +101,8 @@ import type { SecretsSettings } from "./secrets/settings";
 import { hostSecretsInstall, startSecrets } from "./secrets/wiring";
 import { readSelfSource, readSelfSourceIdentity, resolveSelfSourceDir } from "./selfSource/resolve";
 import { SessionBinder } from "./session/binding";
-import { BoundsWatcher } from "./session/bounds";
 import { homePersonalSetOver } from "./session/homePersonalSet";
+import { startHomeSessionFactories } from "./session/homeSessionFactories";
 import type { SessionFactories } from "./session/session";
 import { SharingService } from "./sharing/sharingService";
 import { SqlService } from "./sql/sqlService";
@@ -136,15 +115,13 @@ import { DecisionStore } from "./storage/decisionStore";
 import { homeUsage, usageReads } from "./storage/homeUsage";
 import { FIRSTMATE_RECIPIENT, InboxStore } from "./storage/inboxStore";
 import { SettingsStore } from "./storage/settingsStore";
-import type { TaskRecord } from "./storage/taskRecords";
-import { CrewActions } from "./tasks/crewActions";
-import { CrewLiveText, CrewTranscripts } from "./tasks/crewTranscript";
+import { CrewLiveText } from "./tasks/crewTranscript";
+import { startHomeCrewRecords } from "./tasks/homeCrewRecords";
 import { startHomeTaskFiles } from "./tasks/homeTaskFiles";
+import { startHomeTaskProtocol } from "./tasks/homeTaskProtocol";
 import { keptRunningAt } from "./tasks/keptRunning";
 import { leftoverProgramsAt } from "./tasks/leftoverPrograms";
-import { TaskProtocol } from "./tasks/taskProtocol";
 import { TaskService } from "./tasks/taskService";
-import { TaskTimeline } from "./tasks/taskTimeline";
 import { WorkPresentation } from "./tasks/workPresentation";
 import { createAppTelemetry } from "./telemetry";
 import { DEV_STARTER_SETTING, readStarterSession } from "./update/devStarter";
@@ -419,89 +396,30 @@ export async function createServices(
   );
   // Retire only the obsolete typed composition request, not prose or other work.
   inbox.retireTypedWakes(FIRSTMATE_RECIPIENT, ["welcome"]);
-  let browserFactOf: (taskId: string) => TaskBrowserFact | undefined = () => undefined;
-  let crewActionsOf: (record: TaskRecord) => readonly TaskActionLine[] = () => [];
-  let crewSaidOf: (record: TaskRecord) => TaskActionLine | null = () => null;
-  // The Crewmate tab's transcripts, read from the same files (late-bound
-  // too), and what each crewmate is writing now, fed from the seam below.
-  let crewTranscripts: CrewTranscripts | undefined;
+  // The Crewmate tab's transcripts: what each crewmate is writing now, fed from the seam below.
   const crewLive = new CrewLiveText();
-  let runsOnOf: (record: TaskRecord) => TaskRunsOn | undefined = () => undefined;
-  let placeOf: (record: TaskRecord) => TaskPlace | undefined = () => undefined;
-  let computerMoveOf: (record: TaskRecord) => Pick<TaskView, "movable" | "computerMove"> =
-    () => ({});
   let scheduleWorkPresentation = () => {};
-  let readWorkWaitFacts:
-    | ((record: TaskRecord) => import("./tasks/taskWaits").TaskWaitFacts)
-    | undefined;
-  let taskCostOf: ((record: TaskRecord) => import("@shared/costLimit").TaskCostView) | undefined;
-  let readWorkPosture: ((record: TaskRecord) => WorkPosture) | undefined;
   // Every event broadcast passes one seam (eventSeam.ts).
   const eventSeam = createEventSeam({ tasks, activity, sharing, crewLive, emit });
   const broadcastEvent = eventSeam.broadcastEvent;
-  // The task protocol's emitter (P3): every committed TaskService write
-  // becomes task_changed / task_event FmEvents through the seam above and
-  // one coalesced inf:tasks board push, rebuilt from SQLite after the commit.
-  // Dev/e2e may lower the delta trigger (P5) to drive the delta carrier on
-  // a small fleet; a packaged build always measures against the design's.
-  // Task readers can run during async boot, before the supervisor restores the stack.
-  let cardStack: Pick<CrewSupervisor, "cards" | "cardActions"> | undefined;
-  const taskProtocol = new TaskProtocol({
+  const modelLabel = (model: string) => slots.nameOf(parseOfferingKey(model));
+  // The record's Activity, timeline and transcripts read what each crewmate did from its kept sessions.
+  const crewRecords = startHomeCrewRecords({ paths, vault, tasks, cards: cardStore, modelLabel });
+  const { crewmateTranscript, timeline } = crewRecords;
+  const { taskProtocol, late: taskFacts } = startHomeTaskProtocol({
     tasks,
-    timeline: { history: (id) => timeline.history(id) },
-    validationEvidence: (taskId, evidence) =>
-      readKeptValidationEvidence(evidence, crewmateCardPicturesDir(paths, taskId), taskId),
+    paths,
     repos,
-    cards: {
-      listOpen: () => (cardStack ? [...cardStack.cards.values()] : cardStore.listOpen()),
-      answerNoteForTask: (taskId) => cardStack?.cards.answerNoteForTask(taskId),
-      shownAs: (cardId) => cardStack?.cards.shownAs(cardId) ?? cardId,
-      snapshot: () => cardStack?.cards.taskSnapshot() ?? [],
-      forTask: (taskId, extraIds) => cardStore.forTask(taskId, extraIds),
-    },
-    beforePush: () => cardStack?.cards.flushBroadcast(),
+    cardStore,
+    crewRecords,
+    ledger,
+    settings,
+    searchClosed: host.recordProcess ? recordReader : undefined,
+    modelLabel,
     step,
-    workPosture: (record) =>
-      readWorkPosture?.(record) ?? { state: "unknown", reason: "unobserved" },
-    waitFacts: (record) => readWorkWaitFacts?.(record) ?? { job: false, timerOwned: false },
-    // Late-bound: each task's own browser is built below, on a host with one.
-    browser: (taskId) => browserFactOf(taskId),
-    // Late-bound too: what a crewmate did, from its kept session, read below.
-    actions: (record) => crewActionsOf(record),
-    said: (record) => crewSaidOf(record),
-    transcript: {
-      of: (record, events, closed, served) =>
-        crewTranscripts?.of(record, events, closed, served) ?? emptyTranscript(record.id),
-      result: (record, ref) => crewTranscripts?.result(record, ref) ?? null,
-      picture: (record, ref) => crewTranscripts?.picture(record, ref) ?? null,
-    },
-    // And where a task runs, which the crew supervisor below decides.
-    cost: (record) => taskCostOf?.(record),
-    runsOn: (record) => runsOnOf(record),
-    place: (record) => placeOf(record),
-    computerMove: (record) => computerMoveOf(record),
-    startAttempt: (taskId) => tasks.starts.startAttemptOf(taskId),
-    // The crewmate's solid on the orbit: the slot its newest routing chose.
-    tiers: (taskIds) => servedSlots(ledger, taskIds),
-    // The window's search of earlier work reads in the record process, off this thread.
-    searchClosed: host.recordProcess ? (input) => recordReader.closed(input) : undefined,
-    // The summary's line under the model: the same decision, its typed columns.
-    modelReason: (record) =>
-      modelReasonOf(record, {
-        decisions: ledger,
-        pins: () => settings.getRoutingSettings().pins,
-        keyOf: (ref) => tasks.resolve(ref)?.key || undefined,
-      }),
-    // The record's Why this model: the comparison that same decision saved (INF-1714).
-    modelChoice: (record) => modelChoiceOf(record, ledger),
-    // Read at a detail read, long after the slot record below is built:
-    // the one model-name lookup the renderer applies too (FI3-565 piece 2).
-    modelLabel: (model) => slots.nameOf(parseOfferingKey(model)),
+    standIns,
     broadcastEvent,
     emit,
-    ...(standIns.taskDeltaRows !== undefined
-      ? { deltaTrigger: { rows: standIns.taskDeltaRows, bytes: BOARD_DELTA_TRIGGER.bytes } }
-      : {}),
   });
   // Background jobs (R2): the exit is the wake. Routing is late-bound
   // because the agent and supervisor are built below.
@@ -513,38 +431,6 @@ export async function createServices(
     now: ticker.now,
     onChange: () => scheduleWorkPresentation(),
     shellGroups,
-  });
-  // A crewmate's transcript is its task's record: Pi's is the session file
-  // itself, Claude's the app's copy under the session id the row holds,
-  // else the client's own file in the account's store.
-  const crewmateTranscript = createCrewmateTranscriptResolver({
-    recordDirOf: (taskId) => crewmateSessionsDir(paths, taskId),
-    backendOf: (accountId) => vault.backendIdOf(accountId),
-    configDirOf: (accountId) => {
-      try {
-        return claudeStoreDirOf(vault, accountId);
-      } catch {
-        return undefined;
-      }
-    },
-  });
-  // The record's Activity reads what each crewmate did from the same files.
-  const crewActions = new CrewActions({
-    recordDirOf: (taskId) => crewmateSessionsDir(paths, taskId),
-    currentSession: (record) => crewmateTranscript(record).path,
-    appTools: new Set(CREWMATE_TOOLS.map((tool) => tool.name)),
-  });
-  crewActionsOf = (record) => crewActions.of(record);
-  const timeline = new TaskTimeline({
-    tasks,
-    modelLabel: (model) => slots.nameOf(parseOfferingKey(model)),
-    cards: cardStore,
-    actions: (record) => crewActions.sourced(record),
-  });
-  crewSaidOf = (record) => crewActions.said(record);
-  crewTranscripts = new CrewTranscripts({
-    recordDirOf: (taskId) => crewmateSessionsDir(paths, taskId),
-    currentSession: (record) => crewmateTranscript(record).path,
   });
   // A refresh can un-bench a quota-benched Firstmate; wired after creation.
   let onQuotaRefreshed: () => void = () => {};
@@ -618,52 +504,18 @@ export async function createServices(
     accounts,
     router,
   } = homeRouting;
-  /**
-   * Every model session the app opens comes from one factory per backend
-   * (the session contract): a crewmate's, the question's one-shots and the
-   * Firstmate seat's rolling session alike, each its role's preset. Pi's in
-   * process, a crewmate's bash the host's own event-driven one (R2); Claude's
-   * on the machine's own client and default login, a rolling session's record
-   * in the app's own store. One watcher holds every session of both to its
-   * spec's time bounds on the one clock (`session/bounds.ts`). The admission
-   * gate is each factory's: a role states the steer it needs, and a backend
-   * that cannot honestly deliver it refuses the session rather than degrade
-   * into it.
-   */
-  const bounds = new BoundsWatcher(ticker);
-  let bypassNoticed = false;
-  const sessionFactories: SessionFactories = {
-    pi: bounds.factory(
-      createPiSessionFactory({
-        agentDir: paths.piAgentDir,
-        runBash: (input) => jobs.run(input),
-        speedCapabilities: (accountId, id) =>
-          accountId ? served.speeds(accountId, id) : undefined,
-      }),
-    ),
-    claude: bounds.factory(
-      createClaudeSessionFactory({
-        configDir: defaultClaudeConfigDir(),
-        configDirOf: (accountId) => claudeStoreDirOf(vault, accountId) ?? defaultClaudeConfigDir(),
-        loginFolders: claudeLoginFolders,
-        clock: ticker,
-        onRateLimit: (accountId, reading) => recordClaudeRateLimit(accountId, reading),
-        onServed: (accountId) => vault.noteAccepted(accountId),
-        // Once a run: every Claude session meets the same policy, and the
-        // captain who put the notice away has read it.
-        onBypassWithheld: () => {
-          if (bypassNoticed) return;
-          bypassNoticed = true;
-          supervisor.cards.hostCards.addClaudeBypassCard();
-        },
-        log: (line) => console.warn(`[claude-session] ${line}`),
-        accessSettings: async () => accessFlagSettings(await readClaudeAccess()),
-        ...claudeReportingDeps(),
-      }),
-    ),
-    // Crewmates and the first mate on the person's installed Antigravity (docs/antigravity-client.md).
-    antigravity: bounds.factory(antigravity.sessions(host.app.version, served, paths)),
-  };
+  const sessionFactories: SessionFactories = startHomeSessionFactories({
+    paths,
+    version: host.app.version,
+    clock: ticker,
+    jobs,
+    vault,
+    served,
+    antigravity,
+    loginFolders: claudeLoginFolders,
+    recordClaudeRateLimit: (accountId, reading) => recordClaudeRateLimit(accountId, reading),
+    addBypassCard: () => supervisor.cards.hostCards.addClaudeBypassCard(),
+  });
   // A clean copy `pnpm dev`'s starter started names its commit (docs/alpha.md, "Updates from source").
   const starterDir = host.app.packaged ? undefined : settingFrom(process.env, DEV_STARTER_SETTING);
   const starter = starterDir ? readStarterSession(starterDir.trim()) : null;
@@ -761,7 +613,7 @@ export async function createServices(
     hearEvents: (hear) => eventSeam.attachUsageReport(hear),
     ...usageRoutes.facts,
   });
-  taskCostOf = usage.taskCostOf;
+  taskFacts.cost = usage.taskCostOf;
   const { notifier, someoneHere } = startHomeNotifier({
     host,
     settings,
@@ -931,7 +783,7 @@ export async function createServices(
     tasks,
     workDevices,
     devices,
-    cardStack: () => cardStack,
+    cardStack: () => taskFacts.cardStack,
     broadcastEvent,
   });
   browsersThere = browsers?.there;
@@ -944,7 +796,7 @@ export async function createServices(
     shellGroups,
     browsers,
   });
-  if (browsers) browserFactOf = (taskId) => browsers.fact(taskId);
+  if (browsers) taskFacts.browser = (taskId) => browsers.fact(taskId);
   // Files on the captain's other computers, for every crewmate (docs/files.md).
   const files = startHomeFiles({
     paths,
@@ -1079,11 +931,11 @@ export async function createServices(
       fileRules: (repoId) => scheduler.fileRules(repoId),
     },
   });
-  runsOnOf = (record) => supervisor.placement.runsOnFact(record);
-  placeOf = (record) => supervisor.placement.taskPlace(record);
-  computerMoveOf = (record) => supervisor.moves.computerMoveFacts(record);
+  taskFacts.runsOn = (record) => supervisor.placement.runsOnFact(record);
+  taskFacts.place = (record) => supervisor.placement.taskPlace(record);
+  taskFacts.computerMove = (record) => supervisor.moves.computerMoveFacts(record);
   closingResolutionOf = (taskId) => supervisor.cards.newestResolutionForTask(taskId);
-  cardStack = supervisor;
+  taskFacts.cardStack = supervisor;
   const { secrets, secretBrings } = startSecrets({
     host: host.secrets,
     install: hostSecretsInstall(host.app),
@@ -1106,8 +958,8 @@ export async function createServices(
   // A Google sign-in an earlier version kept in its own file, and the keys an
   // earlier version kept on an MCP server's line, move into Secrets now.
   void moveIntegrationKeys();
-  readWorkPosture = (record) => supervisor.postures.workPosture(record);
-  readWorkWaitFacts = (record) => supervisor.postures.workWaitFacts(record);
+  taskFacts.workPosture = (record) => supervisor.postures.workPosture(record);
+  taskFacts.waitFacts = (record) => supervisor.postures.workWaitFacts(record);
   const workPresentation = new WorkPresentation({
     tasks,
     protocol: taskProtocol,
@@ -1432,47 +1284,19 @@ export async function createServices(
       now: ticker.now,
       broadcastEvent,
     });
-  // The Claude accounts' own cards (docs/claude-client.md): the one sign-in
-  // an account connected before the update is asked for, the move by itself
-  // of work on a Claude account that ran out to a same-side one with room,
-  // and the offer to move work that would cross between work and personal.
-  const claudeMoveFailed = (taskId: string, from: string, error: unknown) =>
-    broadcastEvent({
-      type: "firstmate_note",
-      ...saidLine(
-        said("crewmateClaudeRunOutMoveFailed", {
-          from,
-          detail: error instanceof Error ? error.message : String(error),
-        }),
-      ),
-      taskId,
-    });
-  const claudeCards = startClaudeAccountCards({
+  const { here: claudeCards, there: claudeCardsThere } = startHomeClaudeCards({
     vault,
     tasks,
     accounts,
-    servedModel: (taskId) => router.servedChoice(taskId)?.model,
-    switchAccount: (taskId, accountId, ranOut) =>
-      supervisor.moves.switchAccount(taskId, accountId, ranOut),
-    couldNotMove: claudeMoveFailed,
-    cards: supervisor.cards.hostCards,
-    ticker,
-  });
-  // The same moves and cards for each computer that runs work, from what it last said.
-  const claudeCardsThere = startClaudeAccountCardsThere({
+    router,
+    supervisor,
     computers: () => deviceSignIns.view(),
     saidSignIns: (deviceId) => deviceSignIns.lastSaid(deviceId),
-    tasks,
     accountOf: (deviceId, taskId) => placed.accountOf(deviceId, taskId),
-    servedModel: (taskId) => router.servedChoice(taskId)?.model,
-    switchAccount: (taskId, key, ranOut) => supervisor.moves.switchAccount(taskId, key, ranOut),
-    couldNotMove: claudeMoveFailed,
-    cards: supervisor.cards.hostCards,
     ticker,
+    broadcastEvent,
   });
-  tasks.onChange(claudeCardsThere.tasksChanged);
   const syncClaudeCards = claudeCards.sync;
-  tasks.onChange(claudeCards.tasksChanged);
   // A cut-off recorded or cleared is heard now, not at the next tick: a
   // held lane goes on the moment its account serves again, and so does a
   // paused seat.

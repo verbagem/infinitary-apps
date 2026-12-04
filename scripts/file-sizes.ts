@@ -11,11 +11,11 @@
  * install; `pnpm check` runs it.
  *
  * The warning line sits below the ceiling (docs/testing.md, "The size
- * check's warning line"). `--warn` fails naming each code file past it,
- * largest first, less the files on `OVER_CEILING`, whose splits the list
- * already owns; `size-warning.yml` runs it after a change
- * reaches main, and nothing waits on it, so a file is split before it
- * reaches the ceiling and holds a merge.
+ * check's warning line"). `--warn` fails naming each code file within
+ * `SIZE_WARNING_LEAD` lines of it or past it, largest first, less the files
+ * on `OVER_CEILING`, whose splits the list already owns; `size-warning.yml`
+ * runs it after a change reaches main, and nothing waits on it, so a file is
+ * split before the headroom refuses changes that grow it.
  *
  * The headroom (docs/testing.md, "The size check's headroom") reads the same
  * line against a change: `--headroom --base <commit>` refuses a code file the
@@ -25,7 +25,7 @@
  *
  *   node scripts/file-sizes.ts          exits 1 naming each file out of step
  *   node scripts/file-sizes.ts --list   every code file over the ceiling, with its lines
- *   node scripts/file-sizes.ts --warn   exits 1 naming each code file over the warning line
+ *   node scripts/file-sizes.ts --warn   exits 1 naming each code file within 25 lines of the warning line or past it
  *   node scripts/file-sizes.ts --headroom --base <commit>
  *                                       exits 1 naming each code file the change grows past the warning line
  */
@@ -46,6 +46,15 @@ export const SIZE_CEILING = 2000;
  * or release reads it.
  */
 export const SIZE_WARNING_LINE = 1800;
+
+/**
+ * How far below the warning line `--warn` starts naming a file (INF-8949's
+ * fix 4, the captain's pick: "have the size warning file a split once a code
+ * file is within 25 lines of the line"). The headroom refuses any change
+ * that grows a file past the warning line, so a file sitting at it failed
+ * every change that touched it before its split task was filed.
+ */
+export const SIZE_WARNING_LEAD = 25;
 
 /** The extensions of the files the check reads; data, lockfiles and pictures are not code. */
 export const CODE_EXTENSIONS = [".ts", ".tsx", ".mts", ".cts", ".js", ".jsx", ".mjs", ".cjs", ".swift", ".c", ".h", ".sh", ".css"];
@@ -90,18 +99,19 @@ export function sizeProblems(sizes: Record<string, number>, listed: readonly str
 }
 
 /**
- * Each code file over the warning line and not on the list, largest first
- * and by path among equals, as one line: the first is the file the next
- * split takes.
+ * Each code file within `SIZE_WARNING_LEAD` lines of the warning line or past
+ * it, and not on the list, largest first and by path among equals, as one
+ * line: the first is the file the next split takes.
  */
 export function sizeWarnings(sizes: Record<string, number>, listed: readonly string[]): string[] {
   const onList = new Set(listed);
   return Object.entries(sizes)
-    .filter(([path, lines]) => lines > SIZE_WARNING_LINE && !onList.has(path))
+    .filter(([path, lines]) => lines >= SIZE_WARNING_LINE - SIZE_WARNING_LEAD && !onList.has(path))
     .sort(([pathA, a], [pathB, b]) => b - a || pathA.localeCompare(pathB))
-    .map(
-      ([path, lines]) =>
-        `${path}: ${lines} lines, over the ${SIZE_WARNING_LINE}-line warning line; split it along its owners before it reaches the ${SIZE_CEILING}-line ceiling`,
+    .map(([path, lines]) =>
+      lines > SIZE_WARNING_LINE
+        ? `${path}: ${lines} lines, over the ${SIZE_WARNING_LINE}-line warning line; split it along its owners before it reaches the ${SIZE_CEILING}-line ceiling`
+        : `${path}: ${lines} lines, within ${SIZE_WARNING_LEAD} lines of the ${SIZE_WARNING_LINE}-line warning line; split it along its owners before a change that grows it is refused`,
     );
 }
 
