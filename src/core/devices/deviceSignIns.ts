@@ -137,12 +137,12 @@ export class DeviceSignIns {
   /** Each saved-reset use waiting for its end, by its flow's id. */
   private readonly uses = new Map<string, (step: Extract<SignInStep, { kind: "ended" }>) => void>();
   /** Each Use saved resets on their own switch turning on there, waiting for its end: it uses no reset. */
-  /** Each computer's accounts signed in there whose ends wait for its next report. */
-  private readonly endedBeforeReport = new Map<string, Set<string>>();
   private readonly switching = new Map<
     string,
     (step: Extract<SignInStep, { kind: "ended" }>) => void
   >();
+  /** Each computer's accounts signed in there whose ends wait for its next report. */
+  private readonly endedBeforeReport = new Map<string, Set<string>>();
   private readonly reading = new Map<string, Promise<boolean>>();
   /** What this computer's own custom connections say now (`followCustomDefinitions`). */
   private customDefinitions: (() => CustomHomeDefinition[]) | undefined;
