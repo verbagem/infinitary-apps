@@ -157,13 +157,14 @@ type Http = { type: string; name: string; url: string; headers: { name: string; 
 
 const [scenarioPath, logPath, ...rest] = process.argv.slice(2);
 if (!scenarioPath || !logPath) throw new Error("usage: agyStandIn.ts <scenario.json> <log.jsonl>");
+const fixturePath = scenarioPath;
 const flag = (name: string) => {
   const at = rest.indexOf(name);
   return at >= 0 ? rest[at + 1] : undefined;
 };
 const geminiDir = flag("--gemini-dir");
 const agentName = flag("--agent");
-const scenario = JSON.parse(readFileSync(scenarioPath, "utf8")) as AgyScenario;
+const scenario = JSON.parse(readFileSync(fixturePath, "utf8")) as AgyScenario;
 const models = scenario.models ?? [{ id: "gemini-3-pro", name: "Gemini 3 Pro" }];
 let currentModel = scenario.currentModel ?? models[0]?.id ?? "";
 
@@ -654,7 +655,7 @@ async function handle(message: Message): Promise<void> {
         }
       }
       const turns = scenario.watchTurns
-        ? (JSON.parse(readFileSync(scenarioPath, "utf8")) as AgyScenario).turns
+        ? (JSON.parse(readFileSync(fixturePath, "utf8")) as AgyScenario).turns
         : scenario.turns;
       const steps = turns[promptCount] ?? [{ say: "Nothing more scripted." }];
       promptCount += 1;

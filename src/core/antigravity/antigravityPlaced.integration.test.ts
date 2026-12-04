@@ -11,6 +11,7 @@ import {
   type ContractWorld,
   describeSessionContract,
 } from "../../../tests/helpers/sessionContract";
+import { appPathsFor } from "../paths";
 import { antigravityAvailableModels } from "./antigravityModels";
 import { createAntigravitySessionFactory } from "./session";
 
@@ -73,7 +74,7 @@ describeSessionContract({
       foreignBinding: { backend: "claude", accountId: "claude" },
       model,
       homeDir: dir,
-      paths: { firstmateDir: dir, firstmateSessionsDir: dir },
+      paths: appPathsFor(dir),
       advance: () => {},
       answer(reply) {
         asked = asks().length;
