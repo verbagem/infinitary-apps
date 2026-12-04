@@ -66,11 +66,6 @@ export function deviceSetupCardId(deviceId: string): string {
   return `card-device-setup-${deviceId}`;
 }
 
-/** The GitHub card for a computer that runs a project living there with no sign-in of its own. */
-export function deviceForgeSignInCardId(host: string, deviceId: string): string {
-  return `card-forge-${host}-${deviceId}`;
-}
-
 /**
  * The gate a task waits behind for its computer's own GitHub sign-in, as
  * the task record names it; lifted when that computer reports the sign-in.
@@ -309,11 +304,6 @@ export function deviceForgeWaitLine(subject: string, who: string, name = "GitHub
 /** The gate's reason, which Start now's refusal reads back. */
 export function deviceForgeGateReason(who: string, name = "GitHub"): string {
   return `waiting for ${who}'s own ${name} sign-in`;
-}
-
-/** The GitHub card's title: "Sign in to GitHub on Mac mini", "... as Builder". */
-export function deviceForgeSignInTitle(where: string, name = "GitHub"): string {
-  return `Sign in to ${name} ${where}`;
 }
 
 /**

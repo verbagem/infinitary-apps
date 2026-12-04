@@ -10,12 +10,12 @@ import { configureGitSignIn } from "../../src/core/hostEnv";
 import { catalogRefreshesSettled } from "../../src/core/pi/modelRuntime";
 import {
   DEVICE_SETUP_ACTIONS,
-  deviceForgeSignInTitle,
   deviceForgeWaitLine,
   deviceSetupCardId,
   deviceSetupDoneLine,
   deviceSetupTitle,
 } from "../../src/shared/deviceSetup";
+import { forgeSignInTitle } from "../../src/shared/forges";
 import { INTEGRATIONS_WORDS } from "../../src/shared/integrations";
 import { signInPlace } from "../../src/shared/signIns";
 import { scratchDir } from "../helpers/scratchDirs";
@@ -292,7 +292,7 @@ test("Not now takes the setup card down for good, and a GitHub project set to ru
 
   await runProjectThere(page, deviceId);
   await expect(feedLine(page, deviceForgeWaitLine("website's next task", PLACE.who))).toBeVisible();
-  const forgeCard = deviceForgeSignInTitle(PLACE.where);
+  const forgeCard = forgeSignInTitle("GitHub", false, PLACE.where);
   await expect(shownCard(page, forgeCard)).toBeVisible();
   await expectNoCard(page, CARD);
 

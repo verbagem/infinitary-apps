@@ -3,12 +3,11 @@ import { join } from "node:path";
 import type { AccountView } from "@shared/accounts";
 import {
   deviceForgeGateRef,
-  deviceForgeSignInCardId,
   deviceForgeWaitLine,
   deviceSetupCardId,
   noSignInsWaitLine,
 } from "@shared/deviceSetup";
-import { GITHUB_ENTERPRISE, GITLAB } from "@shared/forges";
+import { forgeSignInCardId, GITHUB_ENTERPRISE, GITLAB } from "@shared/forges";
 import { CLAUDE_PROVIDER_ID } from "@shared/providers";
 import type { ComputerForges } from "@shared/signIns";
 import { workOrders } from "@shared/work";
@@ -569,7 +568,7 @@ describe("a task that runs on a computer that runs work", () => {
         (line) => line === deviceForgeWaitLine(`${repo.name}'s next task`, place.who),
       ),
     ).toHaveLength(1);
-    const cardId = deviceForgeSignInCardId("github.com", at.deviceId);
+    const cardId = forgeSignInCardId("github.com", at.deviceId);
     await expect
       .poll(() => home.cards().find((card) => card.id === cardId))
       .toMatchObject({
@@ -639,7 +638,7 @@ describe("a task that runs on a computer that runs work", () => {
     expect(feed(home)).toContain(
       deviceForgeWaitLine(`${repo.name}'s next task`, place.who, "GitLab"),
     );
-    const cardId = deviceForgeSignInCardId("gitlab.com", at.deviceId);
+    const cardId = forgeSignInCardId("gitlab.com", at.deviceId);
     await expect
       .poll(() => home.cards().find((card) => card.id === cardId))
       .toMatchObject({
@@ -699,7 +698,7 @@ describe("a task that runs on a computer that runs work", () => {
     expect(feed(home)).toContain(deviceForgeWaitLine(`${repo.name}'s next task`, place.who));
     await expect
       .poll(() =>
-        home.cards().some((card) => card.id === deviceForgeSignInCardId("github.com", at.deviceId)),
+        home.cards().some((card) => card.id === forgeSignInCardId("github.com", at.deviceId)),
       )
       .toBe(true);
     model([{ text: "Done." }]);
@@ -750,11 +749,11 @@ describe("a task that runs on a computer that runs work", () => {
     );
     await expect
       .poll(() =>
-        home.cards().some((card) => card.id === deviceForgeSignInCardId("gitlab.com", at.deviceId)),
+        home.cards().some((card) => card.id === forgeSignInCardId("gitlab.com", at.deviceId)),
       )
       .toBe(true);
     expect(
-      home.cards().some((card) => card.id === deviceForgeSignInCardId("github.com", at.deviceId)),
+      home.cards().some((card) => card.id === forgeSignInCardId("github.com", at.deviceId)),
     ).toBe(false);
     // GitLab's sign-in there releases it; GitHub's would not.
     await home.supervisor.placement.resumeDeviceForgeSignInTasks(at.deviceId, "github.com");

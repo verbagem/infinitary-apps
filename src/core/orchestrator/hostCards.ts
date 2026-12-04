@@ -8,7 +8,7 @@ import {
 } from "@shared/claudeAccess";
 import { NEEDS_REAUTH_CONSEQUENCE, restoreAccountEffect } from "@shared/credentialHealth";
 import { HERE } from "@shared/deviceNames";
-import { deviceForgeSignInBody, deviceForgeSignInTitle } from "@shared/deviceSetup";
+import { deviceForgeSignInBody } from "@shared/deviceSetup";
 import {
   forgeCliRefusedText,
   forgeRefusedText,
@@ -19,7 +19,7 @@ import * as m from "@shared/i18n/messages.generated";
 import { cardWordsMark, englishOf, type Said, said, saidMark } from "@shared/i18n/said";
 import { INTEGRATIONS_WORDS } from "@shared/integrations";
 import { SAVED_RESETS_PAGE } from "@shared/quota";
-import type { SignInPlace } from "@shared/signIns";
+import type { PlaceWords, SignInPlace } from "@shared/signIns";
 import { CLAUDE_SEAT_TOOL_SERVER } from "../storage/sessionReader";
 import type { SeatPauseClass } from "./seat";
 
@@ -594,19 +594,51 @@ export function authDecisionCard(
 }
 
 /**
- * The one host card for a sign-in where projects live that the host
- * refused (git integration PR 1.2): "Sign in to GitHub again", whose one
- * action lands on Settings -> Integrations with the sign-in already started
- * (its effect names `projects`, which `openedSection` routes there).
- * A body names what waits on it; it never suggests the host is required.
+ * The one host card for a sign-in where projects live (git integration PR
+ * 1.2): "Sign in to GitHub again" for one the host refused, whose one action
+ * lands on Settings -> Integrations with the sign-in already started (its
+ * effect names `projects`, which `openedSection` routes there). A body names
+ * what waits on it; it never suggests the host is required.
+ *
+ * With `there`, the same card for a computer that runs a project living on
+ * a host it holds no sign-in for (design skill
+ * `components/devices/SignInOnAMac`, "GitHub on another device";
+ * docs/forge.md, "A computer's own sign-in"): "Sign in to GitHub on Mac
+ * mini", whose action starts that computer's sign-in under its row.
  */
 export function forgeSignInCard(
   id: string,
   host: string,
   name: string,
   waitingChanges: number,
-  options: { reauth?: boolean; cli?: boolean } = {},
+  options: {
+    reauth?: boolean;
+    cli?: boolean;
+    there?: { deviceId: string; project: string; place: PlaceWords };
+  } = {},
 ): HostCard {
+  const there = options.there;
+  if (there) {
+    const title = forgeSignInTitle(name, false, there.place.where);
+    return hostCard({
+      id,
+      title,
+      meta: there.place.label,
+      body: deviceForgeSignInBody(there.project, there.place, name),
+      actions: [
+        {
+          id: "sign-in",
+          label: title,
+          variant: "primary",
+          effect: {
+            kind: "open",
+            target: "projects",
+            forgeSignInOn: { deviceId: there.deviceId, host },
+          },
+        },
+      ],
+    });
+  }
   const reauth = options.reauth ?? true;
   // A sign-in through GitHub CLI is signed in again in GitHub CLI itself, never here.
   const cli = reauth && options.cli === true;
@@ -630,44 +662,6 @@ export function forgeSignInCard(
         label: cli ? INTEGRATIONS_WORDS.open : reauth ? "Sign in again" : `Sign in to ${name}`,
         variant: "primary",
         effect: { kind: "open", target: "projects", signIn: host },
-      },
-    ],
-  });
-}
-
-/**
- * The one host card for a computer that runs a project living on a host
- * it holds no sign-in for (design skill `components/devices/SignInOnAMac`,
- * "GitHub on another device"; docs/forge.md, "A computer's own sign-in"):
- * "Sign in to GitHub on Mac mini", whose one action lands on Settings ->
- * Integrations with that computer's sign-in started under its row (its
- * effect names `projects`, which `openedSection` routes there).
- */
-export function deviceForgeSignInCard(
-  id: string,
-  input: {
-    deviceId: string;
-    host: string;
-    name: string;
-    project: string;
-    place: { label: string; where: string; who: string };
-  },
-): HostCard {
-  return hostCard({
-    id,
-    title: deviceForgeSignInTitle(input.place.where, input.name),
-    meta: input.place.label,
-    body: deviceForgeSignInBody(input.project, input.place, input.name),
-    actions: [
-      {
-        id: "sign-in",
-        label: deviceForgeSignInTitle(input.place.where, input.name),
-        variant: "primary",
-        effect: {
-          kind: "open",
-          target: "projects",
-          forgeSignInOn: { deviceId: input.deviceId, host: input.host },
-        },
       },
     ],
   });

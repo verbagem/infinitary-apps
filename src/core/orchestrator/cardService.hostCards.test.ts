@@ -1,13 +1,10 @@
 import { type Card, cardTakesReplies, FIRSTMATE_CARD_META } from "@shared/cards";
 import { NEEDS_REAUTH_CONSEQUENCE, restoreAccountEffect } from "@shared/credentialHealth";
-import {
-  deviceForgeSignInBody,
-  deviceForgeSignInCardId,
-  deviceForgeSignInTitle,
-} from "@shared/deviceSetup";
+import { deviceForgeSignInBody } from "@shared/deviceSetup";
 import {
   forgeCliRefusedText,
   forgeRefusedText,
+  forgeSignInCardId,
   forgeSignInTitle,
   LOCAL_PROJECTS_UNAFFECTED,
 } from "@shared/forges";
@@ -249,21 +246,25 @@ describe("host cards", () => {
       project: "meter",
       place: { label: "on Mac mini", where: "Mac mini", who: "your Mac mini" },
     };
-    cards.hostCards.addDeviceForgeSignInCard(input);
-    cards.hostCards.addDeviceForgeSignInCard({ ...input, project: "other" });
-    const id = deviceForgeSignInCardId("github.com", "dev-mini");
+    const id = forgeSignInCardId("github.com", "dev-mini");
+    const ask = (project: string) =>
+      cards.hostCards.addForgeSignInCard(id, input.host, input.name, 0, {
+        there: { deviceId: input.deviceId, project, place: input.place },
+      });
+    ask(input.project);
+    ask("other");
     expect(face(cards.get(id))).toEqual({
       id,
       taskId: undefined,
       author: "host",
       priority: HOST_CARD_PRIORITY,
-      title: deviceForgeSignInTitle("Mac mini", "GitHub"),
+      title: forgeSignInTitle("GitHub", false, "Mac mini"),
       meta: "on Mac mini",
       body: deviceForgeSignInBody("meter", input.place, "GitHub"),
       actions: [
         {
           id: "sign-in",
-          label: deviceForgeSignInTitle("Mac mini", "GitHub"),
+          label: forgeSignInTitle("GitHub", false, "Mac mini"),
           variant: "primary",
           effect: {
             kind: "open",

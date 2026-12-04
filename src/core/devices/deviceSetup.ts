@@ -3,7 +3,6 @@ import {
   computerForgeHost,
   DEVICE_SETUP_ACTIONS,
   type DeviceSetupFacts,
-  deviceForgeSignInCardId,
   deviceSetupActions,
   deviceSetupBody,
   deviceSetupCardId,
@@ -16,6 +15,7 @@ import {
 import { type DeviceView, deviceRunsWork, type FoundTools, reachFrom } from "@shared/devices";
 import type { FmEvent } from "@shared/events";
 import { changeRequestKind } from "@shared/forgeKinds";
+import { forgeSignInCardId } from "@shared/forges";
 import { AUTOMATIC_COMPUTER } from "@shared/placement";
 import type { RepoView } from "@shared/repos";
 import { type ComputerSignIns, signInPlace } from "@shared/signIns";
@@ -197,10 +197,7 @@ export class DeviceSetup {
       for (const repo of this.options.repos.list())
         if (repo.host?.name && changeRequestKind(repo.host.kind)) hosts.add(repo.host.name);
       for (const host of hosts)
-        this.options.cards.withdraw(
-          deviceForgeSignInCardId(host, deviceId),
-          "the computer was removed",
-        );
+        this.options.cards.withdraw(forgeSignInCardId(host, deviceId), "the computer was removed");
     }
   }
 
@@ -302,7 +299,7 @@ export class DeviceSetup {
     });
     // Its setup card owns the next step, so a second card cannot offer a stale sign-in.
     this.options.cards.withdraw(
-      deviceForgeSignInCardId(GITHUB_HOST, deviceId),
+      forgeSignInCardId(GITHUB_HOST, deviceId),
       "the setup card asks for it",
     );
   }

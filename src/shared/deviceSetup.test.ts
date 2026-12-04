@@ -5,8 +5,6 @@ import {
   type DeviceSetupFacts,
   deviceForgeGateRef,
   deviceForgeSignInBody,
-  deviceForgeSignInCardId,
-  deviceForgeSignInTitle,
   deviceForgeWaitLine,
   deviceSetupActions,
   deviceSetupBody,
@@ -18,6 +16,7 @@ import {
   noSignInsStartRefusal,
   noSignInsWaitLine,
 } from "./deviceSetup";
+import { forgeSignInCardId, forgeSignInTitle } from "./forges";
 import type { ComputerSignIns } from "./signIns";
 
 const MINI = { label: "Mac mini", where: "on Mac mini", who: "Mac mini" };
@@ -203,9 +202,9 @@ describe("the backstop's words", () => {
   });
 
   it("name the GitHub card, its gate and its feed line by the computer", () => {
-    expect(deviceForgeSignInCardId("github.com", "d1")).toBe("card-forge-github.com-d1");
+    expect(forgeSignInCardId("github.com", "d1")).toBe("card-forge-github.com-d1");
     expect(deviceForgeGateRef("github.com", "d1")).toBe("forge-sign-in:github.com@d1");
-    expect(deviceForgeSignInTitle("on Mac mini")).toBe("Sign in to GitHub on Mac mini");
+    expect(forgeSignInTitle("GitHub", false, "on Mac mini")).toBe("Sign in to GitHub on Mac mini");
     expect(deviceForgeWaitLine("website's next task", "Mac mini")).toBe(
       "website's next task waits for Mac mini's own GitHub sign-in.",
     );
