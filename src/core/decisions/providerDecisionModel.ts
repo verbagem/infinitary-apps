@@ -126,7 +126,8 @@ export class ProviderDecisionModel implements DecisionModel {
         if (status === 401 && !oversized)
           void this.options.onUnauthorized?.(accountId).catch(() => {});
         // `refused`: a 4xx about the request itself, such as a model that
-        // answers yes/no alone; 401, 402, 403 and 429 are about the account.
+        // answers yes/no alone; 401, 402, 403 and 429 are about the account,
+        // and 408 is OpenRouter's request timeout, never a verdict on the model.
         const reason = bound.aborted
           ? stopReason()
           : oversized
@@ -139,11 +140,13 @@ export class ProviderDecisionModel implements DecisionModel {
                   ? "rate-limited"
                   : status === 529
                     ? "overloaded"
-                    : status === 200
-                      ? "schema"
-                      : status !== undefined && status >= 400 && status < 500 && status !== 403
-                        ? "refused"
-                        : "provider";
+                    : status === 408
+                      ? "timeout"
+                      : status === 200
+                        ? "schema"
+                        : status !== undefined && status >= 400 && status < 500 && status !== 403
+                          ? "refused"
+                          : "provider";
         return { ...fail(reason), usage };
       }
       const answers: Record<string, DecisionAnswer> = {};

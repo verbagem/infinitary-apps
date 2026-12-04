@@ -3,8 +3,8 @@
     {
       "id": "decision-models-checked-on-pick",
       "kind": "improvement",
-      "title": "Choose from every decision model OpenRouter offers",
-      "body": "Settings, Intelligence, Models, Decisions now lists every decision model your OpenRouter or OpenCode Go account offers, grouped by maker, including LiquidAI's d1 models. When you pick one, Infinitary asks it one test question with none of your words, and turns it on only if it answers. A model that can't answer Infinitary's questions stays off and is marked in the list, and the list says why when a model can't be reached.",
+      "title": "Choose from many more decision models on OpenRouter",
+      "body": "Settings, Intelligence, Models, Decisions now lists every decision model Infinitary knows for OpenRouter and OpenCode Go, grouped by maker, including LiquidAI's d1 models: 33 on OpenRouter, up from 7. When you pick one, Infinitary asks it one test question with none of your words, and turns it on only if it answers. A model that can't answer Infinitary's questions stays off and is marked in the list, and the list says why when a model can't be reached.",
       "area": "settings",
       "picture": {
         "dark": "decision-models-checked-on-pick-dark.webp",
@@ -12,7 +12,9 @@
         "alt": "The OpenRouter decision models list grouped by maker, with a line saying Span-01 can't answer Infinitary's questions and nothing changed"
       },
       "noDocsSite": "No docs site page covers the Decisions group of the Models board.",
-      "provenance": { "origin": "change" }
+      "provenance": {
+        "origin": "change"
+      }
     }
   ]
 }

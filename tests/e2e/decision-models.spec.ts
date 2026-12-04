@@ -862,6 +862,10 @@ test("OpenRouter selection uses its account, records what served it, remembers c
         .flatMap((call) => Object.keys((call.body as { questions?: object }).questions ?? {}))
         .sort();
     await expect.poll(asked).toEqual(["correction", "kind"]);
+    expect(local.seen.slice(checked).map((call) => call.bearer)).toEqual([
+      "fake-openrouter-decisions",
+      "fake-openrouter-decisions",
+    ]);
     expect(new Set(local.seen.map((call) => call.bearer))).toEqual(
       new Set(["fake-openrouter-decisions"]),
     );

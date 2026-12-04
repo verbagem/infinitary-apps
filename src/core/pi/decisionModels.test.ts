@@ -255,6 +255,17 @@ it("uses the selected account's Pi sign-in, bounds choices, records the served m
       reason: "rate-limited",
     });
     expect(refusals).toEqual({ openrouter: ["respan/span-01"] });
+    // OpenRouter's 408 is its request timeout: the plan lists timeouts as
+    // unreachable, which never mark a model (INF-8910 review).
+    status = 408;
+    const slow = await service.setSettings({
+      ...settings,
+      answerer: { kind: "provider", provider: "openrouter", model: "jaredpalmer/kev-4b" },
+    });
+    status = 200;
+    expect(settings.answerer).toMatchObject({ model: "typesafe/jev-1.13" });
+    expect(slow.providers?.[0]?.check).toMatchObject({ outcome: "unreachable", reason: "timeout" });
+    expect(refusals).toEqual({ openrouter: ["respan/span-01"] });
     seen.length = 0;
     picks.length = 0;
     usage.length = 0;

@@ -15,11 +15,17 @@ import {
 } from "./decisionModel";
 
 /**
- * Rule (INF-8891, check on pick; docs/decision-models.md, "The test
- * question"): a provider decision model becomes the answerer only after its
- * test question came back a choice. A bounded check: every schedule of up to
- * three picks and the order their checks come back, run on the real
- * `DecisionModels`, with only the provider's reply stood in.
+ * Two rules (INF-8891, check on pick; docs/decision-models.md, "The test
+ * question"):
+ * 1. A provider decision model becomes the answerer only after its test
+ *    question came back a choice.
+ * 2. A write the person makes while a pick's test question is out wins: that
+ *    question's answer, coming back later, never changes the answerer.
+ * A bounded check: every schedule of up to three writes and the order their
+ * checks come back, run on the real `DecisionModels`, with only the
+ * provider's reply stood in. The hard cases are orders, but every order up to
+ * this bound runs on the real code here, so no separate spec of the design is
+ * written.
  */
 
 const PROVIDER = "openrouter";
@@ -88,10 +94,12 @@ function reply(model: string, questions: Record<string, DecisionQuestion>): Deci
 
 const flush = () => new Promise<void>((resolve) => setImmediate(resolve));
 
-it("never makes a provider model the answerer before its test question came back a choice", async () => {
-  // Schedules where a provider model did become the answerer: without them
-  // the rule would hold only because nothing was ever turned on.
+it("turns a provider model on only once its test question came back a choice, and a later write wins over a question still out", async () => {
+  // Steps where a provider model did become the answerer, and where an
+  // answered question came back after a later write: without them either
+  // rule would hold only because its case never came up.
   let turnedOn = 0;
+  let overtaken = 0;
   for (const schedule of schedules()) {
     let saved: DecisionsSettings = DEFAULT_DECISIONS;
     let refusals: DecisionRefusals = {};
@@ -144,7 +152,9 @@ it("never makes a provider model the answerer before its test question came back
     const answered = new Set<string>();
     for (const step of schedule) {
       const before = decisionProviderPick(saved.answerer)?.model;
+      const answererBefore = saved.answerer;
       let cameBack: string | undefined;
+      let laterWrite = false;
       if ("issue" in step) {
         const op = OPS[step.issue] as Op;
         const sentBefore = asked.length;
@@ -167,6 +177,7 @@ it("never makes a provider model the answerer before its test question came back
         if (index < 0) continue;
         const call = asked[index];
         calls[index] = -1;
+        laterWrite = issued - 1 > step.resolve;
         if (call) {
           call.done();
           if (REPLIES[call.model] === "answered") {
@@ -183,7 +194,15 @@ it("never makes a provider model the answerer before its test question came back
         turnedOn += 1;
       }
       if (after !== undefined) expect(answered.has(after), JSON.stringify(where)).toBe(true);
+      if (cameBack && laterWrite) {
+        expect(
+          saved.answerer,
+          `overtaken answer moved the pick at ${JSON.stringify(where)}`,
+        ).toEqual(answererBefore);
+        overtaken += 1;
+      }
     }
   }
   expect(turnedOn).toBeGreaterThan(0);
+  expect(overtaken).toBeGreaterThan(0);
 });
