@@ -1,6 +1,8 @@
 import type { PlacedRosterTask, PlacedSpec } from "@shared/work";
 import { type AppPaths, crewmatePlacedDir, crewmateSessionsDir } from "../paths";
 import { errorText } from "../personal/errorText";
+import type { TaskRetentionFields } from "../storage/taskRecords";
+import type { TaskService } from "../tasks/taskService";
 import { type CallLine, PlacedLedger } from "./placedLedger";
 import type { PlacedSession } from "./placedSession";
 import { RecordCopy, type RecordCopyOptions } from "./recordCopy";
@@ -11,6 +13,15 @@ import { RecordCopy, type RecordCopyOptions } from "./recordCopy";
  * a task's place in its events, its conversation here, its ledger
  * (`PlacedLedger`) and this Mac's copy of its record (`RecordCopy`).
  */
+
+/** Each roster entry's record, by task, read for its computer and close alone. */
+export function recordedOn(
+  tasks: Pick<TaskService, "retentionFields">,
+  entries: readonly { task: string }[],
+): Map<string, TaskRetentionFields> {
+  const ids = entries.map((entry) => entry.task);
+  return new Map(tasks.retentionFields(ids).map((record) => [record.id, record]));
+}
 
 export type Roster = {
   tasksDir: string;
