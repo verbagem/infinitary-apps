@@ -19,6 +19,7 @@ function home() {
   let inReach = true;
   const events: DeviceSignInEvent[] = [];
   const feed = vi.fn();
+  const accountSignInsEnded: [string, string][] = [];
   const ask = vi.fn(
     async (_device: string, _channel: string, _args: unknown[]): Promise<unknown> => ({ ok: true }),
   );
@@ -37,12 +38,14 @@ function home() {
       if (channel === "inf:devices:sign-in") events.push(payload as DeviceSignInEvent);
     },
     broadcastEvent: feed,
+    accountSignInEnded: (deviceId, accountId) => accountSignInsEnded.push([deviceId, accountId]),
   });
   return {
     signIns,
     ask,
     events,
     feed,
+    accountSignInsEnded,
     reach: (value: boolean) => {
       inReach = value;
     },
@@ -113,6 +116,33 @@ describe("remote sign-in lifecycle guardrails", () => {
       await h.signIns.cancel(signInId);
       expect(h.events.filter((event) => event.step.kind === "ended")).toHaveLength(1);
       expect(JSON.stringify(h.signIns.view())).not.toContain("sk-or-v1-pasted-key");
+    } finally {
+      h.signIns.dispose();
+    }
+  });
+
+  // INF-8661's plan, part 4: a Claude account there that a sign-in left on
+  // its computer's Terminal login is asked again, as the home's own is.
+  it("tells the home each time a sign-in of one of its accounts ends, done or not, and never for a new account's", async () => {
+    const h = home();
+    try {
+      const fresh = await h.signIns.start(DEVICE.id, "openrouter", "api_key");
+      step(h.signIns, fresh.signInId, { kind: "ended", outcome: "signed-in", accountId: "new" });
+      const again = await h.signIns.start(DEVICE.id, "anthropic-claude", "oauth", "alex");
+      step(h.signIns, again.signInId, {
+        kind: "ended",
+        outcome: "failed",
+        error: "another account",
+      });
+      const cancelled = await h.signIns.start(DEVICE.id, "anthropic-claude", "oauth", "alex");
+      await h.signIns.cancel(cancelled.signInId);
+      const done = await h.signIns.start(DEVICE.id, "anthropic-claude", "oauth", "alex");
+      step(h.signIns, done.signInId, { kind: "ended", outcome: "signed-in", accountId: "alex" });
+      expect(h.accountSignInsEnded).toEqual([
+        [DEVICE.id, "alex"],
+        [DEVICE.id, "alex"],
+        [DEVICE.id, "alex"],
+      ]);
     } finally {
       h.signIns.dispose();
     }

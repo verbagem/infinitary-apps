@@ -215,6 +215,19 @@ export function parseAccountKey(
   return { accountId: account.slice(0, at), deviceId: account.slice(at + 1) };
 }
 
+/**
+ * How the home names an account on any computer: its own by its id, one of
+ * a computer that runs work by its key there (`accountKey`). Null is the home.
+ */
+export function accountKeyOn(deviceId: string | null, accountId: string): string {
+  return deviceId === null ? accountId : accountKey(deviceId, accountId);
+}
+
+/** The computer an account named by `accountKeyOn` lives on (null for the home), and its id there. */
+export function accountOnKey(key: string): { deviceId: string | null; accountId: string } {
+  return parseAccountKey(key) ?? { deviceId: null, accountId: key };
+}
+
 function providerWord(providerId: string | undefined): string {
   return (providerId && catalogEntry(providerId)?.name) || providerId || "its subscription";
 }

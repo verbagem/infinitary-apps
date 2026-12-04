@@ -3,8 +3,7 @@ import { isCustomApiProvider } from "@shared/customApi";
 import type { FmEvent } from "@shared/events";
 import { catalogEntry } from "@shared/providers";
 import { RUNS_ON_THIS_MAC } from "@shared/repos";
-import { claudeRunOutTarget } from "../accounts/claudeAccountCardsHost";
-import { claudeRunOutTargetThere } from "../accounts/claudeAccountCardsThere";
+import { type ClaudeComputers, claudeRunOutTarget } from "../accounts/claudeAccountCardsHost";
 import type { CredentialHealthService } from "../accounts/credentialHealthService";
 import type { openTaskChannel, startTaskBrowsers } from "../browser/homeTaskBrowsers";
 import { selectorsAttachment } from "../computers/accountChoice";
@@ -28,7 +27,6 @@ import type { cardNotifiers } from "../phonePush";
 import type { AccountVault } from "../pi/accountVault";
 import type { PiAuthService } from "../pi/piAuth";
 import type { AutomaticPlacement } from "../placed/automaticPlacement";
-import { parseAccountKey } from "../placed/placedAccounts";
 import type { PlacedSessions } from "../placed/placedSessions";
 import type { ProgramQuestions } from "../program/programQuestions";
 import type { HomeQuota } from "../quota/homeQuota";
@@ -106,7 +104,6 @@ export function startHomeCrew({
   inbox,
   router,
   auth,
-  accounts,
   selectors,
   recordReader,
   noteCutOff,
@@ -172,7 +169,6 @@ export function startHomeCrew({
   inbox: InboxStore;
   router: HomeRouting["router"];
   auth: Pick<PiAuthService, "accountless">;
-  accounts: HomeRouting["accounts"];
   /** Every computer's account selector (`HomeRouting.selectors`). */
   selectors: HomeRouting["selectors"];
   recordReader: Pick<RecordReader, "tasks">;
@@ -219,6 +215,8 @@ export function startHomeCrew({
     secrets: () => SecretsSettings;
     secretBrings: () => SecretBrings;
     fileRules: NonNullable<CrewSupervisorOptions["fileRules"]>;
+    /** The computer port (`computerPortOf`). */
+    port: () => ClaudeComputers;
   };
 }): CrewSupervisor {
   // An unsafe data reader's public web pages (docs/agents-reach.md, "Web
@@ -231,15 +229,12 @@ export function startHomeCrew({
     network: webReadNetwork(host.app.packaged),
     now: ticker.now,
   });
-  // The one run-out rule the Claude moves read too, here and on each
-  // computer that runs work (claudeAccountCardsHost.ts, claudeAccountCardsThere.ts).
-  const servedModel = (taskId: string) => router.servedChoice(taskId)?.model;
-  const runOutTarget = claudeRunOutTarget({ vault, accounts, servedModel });
-  const runOutTargetThere = claudeRunOutTargetThere({
-    saidSignIns: (deviceId) => homeDevices.signIns.lastSaid(deviceId),
+  // The one run-out rule the Claude moves read too, on every computer
+  // (claudeAccountCardsHost.ts).
+  const runOutTarget = claudeRunOutTarget({
+    computers: () => later.port(),
     selectors: () => selectors,
-    servedModel,
-    now: ticker.now,
+    servedModel: (taskId) => router.servedChoice(taskId)?.model,
   });
   const supervisor: CrewSupervisor = new CrewSupervisor({
     captainPlaces,
@@ -314,10 +309,7 @@ export function startHomeCrew({
         return (providerId && catalogEntry(providerId)?.name) || providerId || "the provider";
       },
       // An account a computer that runs work holds is named by its key there.
-      movesByItself: (taskId, accountId) =>
-        (parseAccountKey(accountId)
-          ? runOutTargetThere(taskId, accountId)
-          : runOutTarget(taskId, accountId)) !== undefined,
+      movesByItself: (taskId, accountId) => runOutTarget(taskId, accountId) !== undefined,
     },
     costLimits: {
       store: costLimitStore,

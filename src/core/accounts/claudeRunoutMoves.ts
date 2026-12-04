@@ -13,7 +13,7 @@ import type { Said } from "@shared/i18n/said";
  *
  * A task mid-turn, or mid-move, is tried again at the next sync, so it
  * moves once its turn ends. A task with no same-side account to go to is
- * left to the switch card (`ClaudeAccountCards`, `ClaudeAccountCardsThere`),
+ * left to the switch card (`ClaudeAccountCards`),
  * which asks before crossing between work and personal.
  */
 export type ClaudeRunoutMovesOptions = {
@@ -27,7 +27,7 @@ export type ClaudeRunoutMovesOptions = {
   spent: (accountId: string) => boolean;
   /** The started tasks still bound to the account. */
   tasksOn: (accountId: string) => { id: string }[];
-  /** The same-side account the task would move to (`claudeRunOutTarget`, `claudeRunOutTargetThere`). */
+  /** The same-side account the task would move to (`claudeRunOutTarget`). */
   target: (taskId: string, fromAccountId: string) => string | undefined;
   /**
    * The move itself (`TaskMoves.switchAccount`): it refuses a task mid-turn

@@ -17,7 +17,6 @@ import {
 } from "@shared/tasks";
 import type { WorkPosture } from "@shared/workPosture";
 import { startClaudeAccountCards } from "./accounts/claudeAccountCardsHost";
-import { startClaudeAccountCardsThere } from "./accounts/claudeAccountCardsThere";
 import { CredentialHealthService } from "./accounts/credentialHealthService";
 import { providerViewsOf } from "./accounts/providerViews";
 import { AntigravityHome } from "./antigravity/antigravityHome";
@@ -97,6 +96,7 @@ import { computerChooser } from "./placed/computerChoice";
 import { attachComputerNotices } from "./placed/computerNotices";
 import { startHomeFseventsd } from "./placed/homeFseventsd";
 import { startHomePlacedSessions } from "./placed/homePlacedSessions";
+import { accountKey } from "./placed/placedAccounts";
 import type { PlacedBrowsers } from "./placed/placedBrowsers";
 import { shellGroupsOf } from "./placed/shellGroups";
 import { startHomePlugins } from "./plugins/homePlugins";
@@ -106,6 +106,7 @@ import { ShellPreferencesService } from "./preferences/shellPreferences";
 import { startProgramQuestions } from "./program/programQuestions";
 import { startHomeCredits } from "./quota/homeCredits";
 import { claudeLoginFoldersOf, claudeStoreDirOf, startHomeQuota } from "./quota/homeQuota";
+import { syncSignInAgainCards } from "./quota/needsReauth";
 import { RecordReader } from "./recordReads/recordReader";
 import { DecisionKindClassifier } from "./routing/decisionKindClassifier";
 import { startHomeRouting } from "./routing/homeRouting";
@@ -1033,7 +1034,6 @@ export async function createServices(
     inbox,
     router,
     auth,
-    accounts,
     selectors: homeRouting.selectors,
     recordReader,
     noteCutOff,
@@ -1075,6 +1075,7 @@ export async function createServices(
       secrets: () => secrets,
       secretBrings: () => secretBrings,
       fileRules: (repoId) => scheduler.fileRules(repoId),
+      port: () => computerPort,
     },
   });
   runsOnOf = (record) => supervisor.placement.runsOnFact(record);
@@ -1445,10 +1446,30 @@ export async function createServices(
       ),
       taskId,
     });
+  const providerViews = () => providerViewsOf(vault, auth, [claudeBackend, antigravity.backend]);
+  const computerPort = computerPortOf(
+    {
+      providers: providerViews,
+      forges: forgeSignIns,
+      vault,
+      homeQuota,
+      upkeep: { served, settings, slots, firstmate, sessions: supervisor.sessions, emit },
+      firstRun: () => firstLaunch.firstRun,
+      now: ticker.now,
+      copies: homeCopiesOf(tasks, workspace),
+    },
+    { signIns: deviceSignIns, reachOf, versions: workDevices, copies: placed.copies },
+  );
+  const claudeCardIds = () => deviceSignIns.view().map((computer) => computer.deviceId);
   const claudeCards = startClaudeAccountCards({
-    vault,
+    computerIds: () => claudeCardIds(),
+    computers: () => computerPort,
+    selectors: () => homeRouting.selectors,
     tasks,
-    accounts,
+    boundAccount: (record) =>
+      record.deviceId
+        ? placed.accountOf(record.deviceId, record.id)
+        : (record.accountId ?? undefined),
     servedModel: (taskId) => router.servedChoice(taskId)?.model,
     switchAccount: (taskId, accountId, ranOut) =>
       supervisor.moves.switchAccount(taskId, accountId, ranOut),
@@ -1456,21 +1477,10 @@ export async function createServices(
     cards: supervisor.cards.hostCards,
     ticker,
   });
-  // The same moves and cards for each computer that runs work, from what it last said.
-  const claudeCardsThere = startClaudeAccountCardsThere({
-    computers: () => deviceSignIns.view(),
-    saidSignIns: (deviceId) => deviceSignIns.lastSaid(deviceId),
-    selectors: () => homeRouting.selectors,
-    tasks,
-    accountOf: (deviceId, taskId) => placed.accountOf(deviceId, taskId),
-    servedModel: (taskId) => router.servedChoice(taskId)?.model,
-    switchAccount: (taskId, key, ranOut) => supervisor.moves.switchAccount(taskId, key, ranOut),
-    couldNotMove: claudeMoveFailed,
-    cards: supervisor.cards.hostCards,
-    ticker,
-  });
-  tasks.onChange(claudeCardsThere.tasksChanged);
   const syncClaudeCards = claudeCards.sync;
+  // The sign-in-again card, only from proof, on every computer (needsReauth.ts).
+  const syncSignInAgain = () =>
+    syncSignInAgainCards(claudeCardIds(), computerPort, supervisor.cards);
   tasks.onChange(claudeCards.tasksChanged);
   // A cut-off recorded or cleared is heard now, not at the next tick: a
   // held lane goes on the moment its account serves again, and so does a
@@ -1490,16 +1500,20 @@ export async function createServices(
   // So is one a computer that runs work names on its own sign-ins; its
   // setup card reads them too, and a task waiting for a sign-in there
   // starts now rather than at the next tick.
-  homeDevices.attachSignIns((deviceId) => {
-    const reading = deviceSignIns.lastSaid(deviceId)?.quota;
-    if (reading) placedWork.observe(deviceId, reading);
-    onDeviceCredits(deviceId);
-    scheduleWorkPresentation();
-    supervisor.reconcileCutOffs();
-    deviceSetup.signInsChanged(deviceId);
-    supervisor.placement.deviceSignInsChanged(deviceId);
-    claudeCardsThere.sync();
-  });
+  homeDevices.attachSignIns(
+    (deviceId) => {
+      const reading = deviceSignIns.lastSaid(deviceId)?.quota;
+      if (reading) placedWork.observe(deviceId, reading);
+      onDeviceCredits(deviceId);
+      scheduleWorkPresentation();
+      supervisor.reconcileCutOffs();
+      deviceSetup.signInsChanged(deviceId);
+      supervisor.placement.deviceSignInsChanged(deviceId);
+      syncClaudeCards();
+      syncSignInAgain();
+    },
+    (deviceId, accountId) => claudeCards.signInEnded(accountKey(deviceId, accountId)),
+  );
   firstmate.pokeInbox();
   // Models a read brought in or took away, seeded and said once each (modelNews.ts).
   const reconcileActivation = () =>
@@ -1510,20 +1524,6 @@ export async function createServices(
       providerName: (providerId) => flagship.providerNameOf(providerId),
       note: (text) => broadcastEvent({ type: "firstmate_note", text }),
     });
-  const providerViews = () => providerViewsOf(vault, auth, [claudeBackend, antigravity.backend]);
-  const computerPort = computerPortOf(
-    {
-      providers: providerViews,
-      forges: forgeSignIns,
-      vault,
-      homeQuota,
-      upkeep: { served, settings, slots, firstmate, sessions: supervisor.sessions, emit },
-      firstRun: () => firstLaunch.firstRun,
-      now: ticker.now,
-      copies: homeCopiesOf(tasks, workspace),
-    },
-    { signIns: deviceSignIns, reachOf, versions: workDevices, copies: placed.copies },
-  );
   const credits = startHomeCredits({
     homeQuota,
     vault,
@@ -1544,8 +1544,7 @@ export async function createServices(
   onDeviceCredits = credits.onDeviceCredits;
   onQuotaRefreshed = () => {
     const snapshot = quota.latest();
-    // The terminal needs_reauth card, only from proof (homeQuota.ts).
-    if (snapshot) homeQuota.syncNeedsReauthCards(snapshot, supervisor.cards);
+    syncSignInAgain();
     creditsCards.readHere(snapshot);
     autoSavedResets.read();
     syncClaudeCards();

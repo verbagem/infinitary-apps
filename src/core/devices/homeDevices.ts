@@ -152,8 +152,14 @@ export type HomeDevices = {
     observe: (view: ComputerResourcesView) => void,
     disk: (sample: DiskComputerSample) => void,
   ) => void;
-  /** A computer's word on its sign-ins reaches the crew from here on. */
-  attachSignIns: (changed: (deviceId: string) => void) => void;
+  /**
+   * A computer's word on its sign-ins, and each sign-in of one of its
+   * accounts that ended, reach the crew from here on.
+   */
+  attachSignIns: (
+    changed: (deviceId: string) => void,
+    accountSignInEnded?: (deviceId: string, accountId: string) => void,
+  ) => void;
   /** Your devices and each computer's setup and update cards, once the supervisor holds the stack. */
   attachCrew: (crew: DevicesCrew) => { computers: Computers; setup: DeviceSetup };
 };
@@ -272,6 +278,7 @@ export async function startHomeDevices(options: {
   // A computer's word on its sign-ins reaches the crew once it exists: a
   // cut-off it names holds its tasks there, and its end lets them go on.
   let onDeviceSignIns: (deviceId: string) => void = () => {};
+  let onAccountSignInEnded: (deviceId: string, accountId: string) => void = () => {};
   // A development picture's addresses.
   const standInAddresses = standIns.addresses;
   const interfaces = () => (standInAddresses ? interfacesFromAddresses(standInAddresses) : {});
@@ -655,6 +662,7 @@ export async function startHomeDevices(options: {
     emit,
     broadcastEvent,
     changed: (deviceId) => onDeviceSignIns(deviceId),
+    accountSignInEnded: (deviceId, accountId) => onAccountSignInEnded(deviceId, accountId),
     unanswered: (deviceId) => deviceSetup?.refresh(deviceId),
     protectedIds: options.protectedIds,
     reachOf,
@@ -689,8 +697,9 @@ export async function startHomeDevices(options: {
       observePressure = observe;
       observeDisk = disk;
     },
-    attachSignIns: (changed) => {
+    attachSignIns: (changed, accountSignInEnded) => {
       onDeviceSignIns = changed;
+      if (accountSignInEnded) onAccountSignInEnded = accountSignInEnded;
     },
     attachCrew: ({ supervisor, placed, repos, ticker }) => {
       // Your devices, and Remove for a computer that runs work (docs/devices.md).

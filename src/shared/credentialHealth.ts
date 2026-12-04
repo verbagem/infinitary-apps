@@ -46,8 +46,12 @@ export function restoreAccountEffect(accountId: string): HostEffect {
 }
 
 /** The one sentence the card and the row both name the account with. */
-export function needsReauthCopy(providerName: string, accountLabel: string): string {
-  return `${providerName} (${accountLabel}) needs you to sign in again.`;
+export function needsReauthCopy(
+  providerName: string,
+  accountLabel: string,
+  where?: string,
+): string {
+  return `${providerName} (${accountLabel})${where ? ` ${where}` : ""} needs you to sign in again.`;
 }
 
 export const NEEDS_REAUTH_CONSEQUENCE =

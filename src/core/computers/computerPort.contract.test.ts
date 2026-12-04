@@ -149,6 +149,7 @@ computerContract("a computer that runs work's", async () => {
       reachOf: () => (inReach ? "in-reach" : "out-of-reach"),
       versions: { version: () => SAID_HELLO },
       copies: { copiesOn: () => NO_COPIES },
+      now: Date.now,
     },
     MINI.id,
   );

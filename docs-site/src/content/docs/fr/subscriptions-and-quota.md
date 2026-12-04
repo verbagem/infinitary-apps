@@ -1,5 +1,5 @@
 ---
-source: 6809b5a5ce70e3eb
+source: bcd733c004f4e975
 title: Abonnements et allocation
 description: Comment ajouter vos abonnements d’IA, voir ce qui reste de l’allocation de votre forfait, et ce que fait votre équipage quand elle est épuisée.
 ---
@@ -50,10 +50,12 @@ Le travail qui s’exécute sur cet ordinateur utilise ses propres comptes Claud
 Un poste professionnel et un forfait personnel restent aussi séparés sur cet ordinateur : le travail d’un projet démarre sur un compte du même côté que le reste du travail du projet.
 Quand un compte de cet ordinateur épuise son allocation au milieu d’une tâche, les tâches qui l’utilisent passent d’elles-mêmes, entre deux tours, à un autre compte Claude du même type sur cet ordinateur à qui il reste de l’allocation, et le travail reste sur cet ordinateur.
 Quand seul un compte de l’autre type sur cet ordinateur a de l’allocation, votre second vous propose sur une carte d’y déplacer le travail en attente.
+Cela comprend le travail qui n’a pas encore démarré parce que son côté n’a plus d’allocation.
 **Déconnecter** déconnecte le dossier de ce compte sur cet ordinateur.
 
 Un compte Claude connecté sur cet ordinateur avant cela garde la connexion du terminal, avec **connexion Claude de** et le nom de cet ordinateur sous son nom.
 Votre second vous demande une fois sur une carte de le connecter à nouveau : appuyez sur **Se connecter**, ouvrez le lien et collez le code, et le compte passe dans un dossier qui lui est propre sur cet ordinateur.
+La carte nomme l’organisation sous laquelle le compte s’est connecté la dernière fois, et redemande si une connexion laisse le compte sur la connexion du terminal.
 Voir [Un ordinateur qui exécute le travail](/fr/your-other-computers/#a-computer-that-runs-work).
 
 Chaque compte Claude doit être votre propre abonnement.
@@ -169,6 +171,7 @@ Une connexion peut expirer.
 Dans ce cas, la ligne du compte indique **à reconnecter** et affiche un bouton **Se connecter**.
 Choisissez-le et connectez-vous comme la première fois.
 Cela renouvelle le même compte, en gardant son libellé et ses choix.
+Votre second vous le demande aussi sur une carte, qui nomme l’ordinateur quand le compte est sur un autre ordinateur qui exécute le travail.
 
 ## API personnalisée {#custom-api}
 

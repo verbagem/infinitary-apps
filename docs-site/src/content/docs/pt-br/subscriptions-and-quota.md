@@ -1,5 +1,5 @@
 ---
-source: 6809b5a5ce70e3eb
+source: bcd733c004f4e975
 title: Assinaturas e franquia
 description: Como adicionar suas assinaturas de IA, ver quanto ainda resta da franquia do seu plano e o que sua tripulação faz quando ela acaba.
 ---
@@ -50,10 +50,12 @@ O trabalho que roda nesse computador usa as contas do Claude dele: primeiro a co
 Uma vaga de trabalho e um plano pessoal também ficam separados ali: o trabalho de um projeto começa em uma conta do mesmo lado que o resto do trabalho do projeto.
 Quando uma conta dali esgota a franquia no meio de uma tarefa, as tarefas nela passam sozinhas, entre turnos, para outra conta do Claude dali do mesmo tipo que ainda tem franquia, e o trabalho continua nesse computador.
 Quando só uma conta dali do outro tipo tem franquia, seu imediato oferece em um cartão mover o trabalho em espera para ela.
+Isso inclui trabalho que ainda não começou porque o lado dele está sem franquia.
 **Desconectar** faz logout da pasta dessa conta ali.
 
 Uma conta do Claude conectada ali antes disso mantém o login do terminal, com **login do Claude em** e o nome desse computador abaixo do nome.
 Seu imediato pede uma vez em um cartão que você faça login nela de novo: aperte **Entrar**, abra o link e cole o código, e a conta passa para uma pasta própria ali.
+O cartão mostra a organização em que a conta fez login pela última vez e pergunta de novo se um login deixar a conta no login do terminal.
 Veja [Um computador que roda trabalho](/pt-br/your-other-computers/#a-computer-that-runs-work).
 
 Cada conta do Claude precisa ser uma assinatura sua.
@@ -169,6 +171,7 @@ Um login pode expirar.
 Quando isso acontece, a linha da conta diz **faça login de novo** e mostra um botão **Fazer login**.
 Escolha-o e faça login do mesmo jeito que da primeira vez.
 Isso renova a mesma conta, mantendo o rótulo e as escolhas dela.
+Seu imediato também pede em um cartão, que mostra o computador quando a conta está em outro computador que roda trabalho.
 
 ## API personalizada {#custom-api}
 

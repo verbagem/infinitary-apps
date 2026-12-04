@@ -33,7 +33,11 @@ export const LISTED = (): readonly string[] => ["claude-listed"];
 /** The two accounts each world's store holds, as `ownStore` makes them. */
 export type OwnAccounts = { claude: string; second: string };
 
-/** A Claude login that reads healthy, with no keychain and no network. */
+/**
+ * A Claude login that reads healthy, with no keychain and no network, on the
+ * Terminal's login: its health says so as its binding does, as the real
+ * backend reads both from one folder (`ClaudeAuth.subscriptionHealth`).
+ */
 function claudeStandIn(): AccountBackend {
   return {
     id: "claude",
@@ -44,9 +48,11 @@ function claudeStandIn(): AccountBackend {
       state: "healthy",
       authType: "oauth",
       stamp: { login: "contract-login", written: "file:1", client: "2.1.234" },
+      claudeLogin: "terminal",
     }),
     renew: async () => ({ outcome: "renewed" }),
-    status: async () => statusFromHealth({ state: "healthy", authType: "oauth" }),
+    status: async () =>
+      statusFromHealth({ state: "healthy", authType: "oauth", claudeLogin: "terminal" }),
     binding: () => ({ via: "default-login" }),
   };
 }
@@ -104,6 +110,27 @@ export function computerContract(
       expect(said?.signIns.accounts).toEqual(await w.vault.views());
       expect(said?.signIns.custom).toEqual([]);
       expect(typeof said?.asOf).toBe("number");
+    });
+
+    // INF-8661's plan, part 4: the account cards read every computer's
+    // accounts by one rule, so each adapter states the same facts.
+    it("names each account's standing now, after it said its rows", async () => {
+      const { world: w, accounts } = await world();
+      await w.computer.signIns.fresh();
+      const now = w.computer.signIns.now();
+      const views = await w.vault.views();
+      expect([...(now?.accounts ?? [])].sort((a, b) => a.id.localeCompare(b.id))).toEqual(
+        [accounts.claude, accounts.second].sort().map((id) => ({
+          id,
+          providerId: CLAUDE_PROVIDER_ID,
+          label: views.find((row) => row.id === id)?.label,
+          enabled: true,
+          // The stand-in's login is the Terminal's (`binding` `default-login`).
+          onTerminalLogin: true,
+          onAccess: false,
+          spent: false,
+        })),
+      );
     });
 
     it("shows each change made through set in the next said, and keeps it in its own store", async () => {

@@ -1,5 +1,5 @@
 ---
-source: 6809b5a5ce70e3eb
+source: bcd733c004f4e975
 title: Abos und Kontingent
 description: Wie du deine KI-Abos hinzufügst, das Kontingent deines Tarifs ablesen kannst und was deine Crew tut, wenn es aufgebraucht ist.
 ---
@@ -50,10 +50,12 @@ Arbeit, die auf diesem Computer läuft, nutzt dessen eigene Claude-Konten, zuers
 Ein beruflicher Platz und ein privater Tarif bleiben auch dort getrennt: Die Arbeit eines Projekts startet auf einem Konto derselben Seite wie die übrige Arbeit des Projekts.
 Wenn ein Konto dort mitten in einer Aufgabe sein Kontingent aufbraucht, wechseln die Aufgaben darauf von selbst zwischen zwei Zügen zu einem anderen Claude-Konto derselben Art dort, das noch Kontingent hat, und die Arbeit bleibt auf diesem Computer.
 Hat dort nur ein Konto der anderen Art noch Kontingent, bietet dir dein erster Offizier auf einer Karte an, die wartende Arbeit dorthin zu verschieben.
+Dazu gehört auch Arbeit, die noch nicht begonnen hat, weil ihre Seite kein Kontingent mehr hat.
 **Trennen** meldet den Ordner dieses Kontos dort ab.
 
 Ein Claude-Konto, das dort schon vorher verbunden war, behält die Anmeldung des Terminals, mit **Claude-Anmeldung auf** und dem Namen dieses Computers unter seinem Namen.
 Dein erster Offizier fragt einmal auf einer Karte, es noch einmal anzumelden: Drück **Anmelden**, öffne den Link und füge den Code ein, und das Konto zieht dort in einen eigenen Ordner um.
+Die Karte nennt die Organisation, unter der sich das Konto zuletzt angemeldet hat, und fragt erneut, wenn eine Anmeldung das Konto bei der Anmeldung des Terminals lässt.
 Siehe [Ein Computer, der Arbeit ausführt](/de/your-other-computers/#a-computer-that-runs-work).
 
 Jedes Claude-Konto muss dein eigenes Abo sein.
@@ -169,6 +171,7 @@ Eine Anmeldung kann ablaufen.
 Dann sagt die Zeile des Kontos **erneut anmelden** und zeigt eine Schaltfläche **Anmelden**.
 Wähl sie und melde dich so an wie beim ersten Mal.
 Das erneuert dasselbe Konto, mit seiner Bezeichnung und seinen Einstellungen.
+Dein erster Offizier fragt auch auf einer Karte, die den Computer nennt, wenn das Konto auf einem anderen Computer ist, der Arbeit ausführt.
 
 ## Eigene API {#custom-api}
 

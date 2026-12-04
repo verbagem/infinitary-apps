@@ -106,6 +106,7 @@ function home(
   const cards = new CreditsCards({
     at: (deviceId) => ({
       signIns: {
+        now: () => null,
         said: async () => null,
         fresh: async () => null,
         set: async (change) => {

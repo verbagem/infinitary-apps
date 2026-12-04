@@ -49,10 +49,12 @@ Work that runs on that computer uses its own Claude accounts, the account set to
 A work seat and a personal plan stay apart there too: a project's work starts on an account on the same side as the project's other work.
 When an account there runs out mid-task, the tasks on it move by themselves, between turns, to another Claude account there of the same kind with allowance left, and the work stays on that computer.
 When only an account there of the other kind has allowance, your first mate offers on a card to move the waiting work to it.
+That includes work that has not started yet because its side has no allowance left.
 **Disconnect** signs that account's folder out there.
 
 A Claude account connected there before this keeps the terminal's sign-in, with **Claude sign-in on** and that computer's name under its name.
 Your first mate asks once on a card to sign it in once more: press **Sign in**, open the link and paste the code, and the account moves into a folder of its own there.
+The card names the organization the account last signed in under, and asks again if a sign-in leaves the account on the terminal's sign-in.
 See [A computer that runs work](/your-other-computers/#a-computer-that-runs-work).
 
 Each Claude account must be your own subscription.
@@ -168,6 +170,7 @@ A sign-in can lapse.
 When it does, the account's row says **sign in again** and shows a **Sign in** button.
 Choose it and sign in the way you did the first time.
 This renews the same account, with its label and choices kept.
+Your first mate also asks on a card, which names the computer when the account is on another computer that runs work.
 
 ## Custom API
 

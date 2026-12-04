@@ -6,7 +6,7 @@ import type { Said } from "@shared/i18n/said";
 import { CLAUDE_PROVIDER_ID } from "@shared/providers";
 import type { QuotaSnapshotView } from "@shared/quota";
 import { describe, expect, it } from "vitest";
-import type { AccountVault } from "../pi/accountVault";
+import { computerSelectors } from "../../../tests/helpers/accountSelectors";
 import { AccountSelector } from "../routing/accountRouter";
 import { openInMemoryDatabase } from "../storage/db";
 import { DecisionStore } from "../storage/decisionStore";
@@ -34,20 +34,28 @@ function world(accounts: Account[], tasks: Task[]) {
   const moves: Move[] = [];
   const cards = new Map<string, { id: string; body?: string }>();
   const byId = (id: string) => accounts.find((account) => account.id === id);
-  const vault = {
-    list: () =>
-      accounts.map((account) => ({
-        id: account.id,
-        providerId: CLAUDE_PROVIDER_ID,
-        label: account.label,
-        enabled: true,
-      })),
-    organizationSync: () => undefined,
-    binding: () => ({ via: "own-folder" }),
-    accessSync: () => undefined,
-    cutOff: (id: string) => (byId(id)?.spent ? { class: "no_headroom" } : undefined),
-    planSideSync: (id: string) => byId(id)?.side,
-  } as unknown as AccountVault;
+  // This Mac's own accounts as the computer port reads them (`ComputerSignInsSide.now`).
+  const computers = {
+    at: () => ({
+      id: null,
+      place: null,
+      signIns: {
+        now: () => ({
+          accounts: accounts.map((account) => ({
+            id: account.id,
+            providerId: CLAUDE_PROVIDER_ID,
+            label: account.label,
+            enabled: true,
+            onTerminalLogin: false,
+            onAccess: false,
+            spent: account.spent ?? false,
+            ...(account.side ? { planSide: account.side } : {}),
+          })),
+          allowance: null,
+        }),
+      },
+    }),
+  };
   const quota = {
     latest: (): QuotaSnapshotView => ({
       generatedAt: "2026-12-03T12:00:00Z",
@@ -67,7 +75,13 @@ function world(accounts: Account[], tasks: Task[]) {
   };
   const selector = new AccountSelector({
     pool: {
-      list: vault.list as never,
+      list: () =>
+        accounts.map((account) => ({
+          id: account.id,
+          providerId: CLAUDE_PROVIDER_ID,
+          label: account.label,
+          enabled: true,
+        })) as never,
       pinnedAccount: () => undefined,
       connectedSync: () => true,
       withheldReason: () => undefined,
@@ -92,13 +106,11 @@ function world(accounts: Account[], tasks: Task[]) {
         }) as unknown as TaskRecord,
     );
   const host = startClaudeAccountCards({
-    vault,
+    computerIds: () => [],
+    computers: () => computers,
+    selectors: () => computerSelectors(() => null, { home: selector }),
     tasks: { listActive: records, listOpen: () => [] },
-    accounts: {
-      waitsApartOn: () => false,
-      roomElsewhere: (provider, from) => selector.roomElsewhere(provider, from),
-      runOutTarget: (...args) => selector.runOutTarget(...args),
-    },
+    boundAccount: (record) => record.accountId ?? undefined,
     servedModel: () => OPUS,
     // The move as `TaskMoves.switchAccount` makes it: a task mid-turn is refused.
     switchAccount: async (taskId, to): Promise<{ ok: boolean; said: Said }> => {

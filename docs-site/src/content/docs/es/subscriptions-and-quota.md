@@ -1,5 +1,5 @@
 ---
-source: 6809b5a5ce70e3eb
+source: bcd733c004f4e975
 title: Suscripciones y asignación
 description: Cómo agregar tus suscripciones de IA, leer cuánto queda de la asignación de tu plan y qué hace tu tripulación cuando se agota.
 ---
@@ -50,10 +50,12 @@ El trabajo que se ejecuta en esa computadora usa sus propias cuentas de Claude: 
 Un puesto de trabajo y un plan personal también se mantienen separados ahí: el trabajo de un proyecto empieza en una cuenta del mismo lado que el resto del trabajo del proyecto.
 Cuando una cuenta de ahí agota su asignación a mitad de una tarea, las tareas que tiene se mueven solas, entre turnos, a otra cuenta de Claude de ahí del mismo tipo que aún tenga asignación, y el trabajo se queda en esa computadora.
 Cuando solo una cuenta de ahí del otro tipo tiene asignación, tu primer oficial te ofrece en una tarjeta mover allí el trabajo en espera.
+Eso incluye el trabajo que aún no ha empezado porque a su lado no le queda asignación.
 **Desconectar** cierra la sesión de la carpeta de esa cuenta ahí.
 
 Una cuenta de Claude conectada ahí antes de esto conserva el inicio de sesión de la terminal, con **inicio de sesión de Claude de** y el nombre de esa computadora bajo su nombre.
 Tu primer oficial te pide una vez en una tarjeta que vuelvas a iniciar sesión con ella: pulsa **Iniciar sesión**, abre el enlace y pega el código, y la cuenta pasa a una carpeta propia ahí.
+La tarjeta nombra la organización con la que la cuenta inició sesión por última vez, y vuelve a preguntar si un inicio de sesión deja la cuenta con el inicio de sesión de la terminal.
 Consulta [Una computadora que hace trabajo](/es/your-other-computers/#a-computer-that-runs-work).
 
 Cada cuenta de Claude debe ser tu propia suscripción.
@@ -169,6 +171,7 @@ Un inicio de sesión puede caducar.
 Cuando pasa, la fila de la cuenta dice **vuelve a iniciar sesión** y muestra un botón **Iniciar sesión**.
 Elígelo e inicia sesión como lo hiciste la primera vez.
 Esto renueva la misma cuenta, conservando su etiqueta y sus opciones.
+Tu primer oficial también te lo pide en una tarjeta, que nombra la computadora cuando la cuenta está en otra computadora que hace trabajo.
 
 ## API personalizada {#custom-api}
 

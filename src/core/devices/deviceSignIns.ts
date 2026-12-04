@@ -93,6 +93,12 @@ export type DeviceSignInsOptions = {
   /** The setup card follows a refusal without waking routing as if a report came in. */
   unanswered?: (deviceId: string) => void;
   /**
+   * A sign-in of one of a computer's accounts ended, done or not: a Claude
+   * account it left on the Terminal's login is asked again
+   * (`ClaudeAccountCards.signInEnded`).
+   */
+  accountSignInEnded?: (deviceId: string, accountId: string) => void;
+  /**
    * The ids of one provider a computer's account list may never be trusted
    * to take away: the rail this Mac narrows its own accounts behind, read
    * whenever a computer's list is (`narrowServedThere`). Absent, a
@@ -1064,6 +1070,8 @@ export class DeviceSignIns {
     this.switching.delete(signInId);
     use?.(step);
     turned?.(step);
+    if (running.accountId && !use && !turned)
+      this.options.accountSignInEnded?.(running.deviceId, running.accountId);
     // A saved reset used, or the switch turned on, there signed nothing new in; each says what it came to.
     if (step.outcome === "signed-in" && !use && !turned)
       this.options.broadcastEvent({

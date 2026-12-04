@@ -32,10 +32,20 @@ type PlanSide = "work" | "personal";
  * exception is the sign-in card: the card is the only way to that sign-in,
  * so a sign-in that leaves the account on the Terminal's login raises it
  * again (`signInEnded`).
+ *
+ * One runs for each computer, the home and each computer that runs work, by
+ * this one rule over that computer's own accounts (`startClaudeAccountCards`):
+ * a computer's account is named by its key there (`accountKey`), its cards
+ * say where it is, and work never moves to another computer's account.
  */
 export type ClaudeAccountCardsOptions = {
-  /** This Mac's own Claude accounts. */
-  accounts: () => { id: string; label: string; enabled: boolean }[];
+  /** That computer's own Claude accounts, each by its id on the home or its key there. */
+  accounts: () => readonly { id: string; label: string; enabled: boolean }[];
+  /**
+   * Where the computer is in a card's words ("on Mac mini"); absent for the
+   * home, whose cards name no place.
+   */
+  where?: () => string | undefined;
   /** The organization the account's client last named (`AccountVault.organizationSync`). */
   organization: (accountId: string) => string | undefined;
   /** Whether the account still runs on the Terminal's login (`AccountBinding` `default-login`). */
@@ -44,10 +54,10 @@ export type ClaudeAccountCardsOptions = {
   onAccess: (accountId: string) => boolean;
   /** Whether a spent allowance cut the account off (`AccountVault.cutOff` `no_headroom`). */
   spent: (accountId: string) => boolean;
-  /** The titles of this Mac's started tasks still bound to the account that do not move by themselves. */
+  /** The titles of that computer's started tasks still bound to the account that do not move by themselves. */
   waitingOn: (accountId: string) => string[];
   /**
-   * The titles of this Mac's work waiting to start because its project's
+   * The titles of that computer's work waiting to start because its project's
    * plan side, last run on the account, has no room (`waitingApart`).
    */
   waitingApart: (accountId: string) => string[];
@@ -69,6 +79,7 @@ export class ClaudeAccountCards {
   /** Raise or withdraw each card as the accounts stand now. */
   sync(): void {
     const accounts = this.options.accounts();
+    const where = this.options.where?.();
     const label = (id: string) => accounts.find((account) => account.id === id)?.label ?? id;
     for (const account of accounts) {
       const legacy = this.asksToMove(account);
@@ -80,6 +91,7 @@ export class ClaudeAccountCards {
             accountId: account.id,
             label: account.label,
             ...(organization ? { organization } : {}),
+            ...(where !== undefined ? { where } : {}),
           }),
         );
       } else if (!legacy && this.askedToMove.delete(account.id)) {
@@ -88,7 +100,7 @@ export class ClaudeAccountCards {
           m.cardClaudeOwnFolderMoved(),
         );
       }
-      this.syncSwitch(account.id, account.enabled, label);
+      this.syncSwitch(account.id, account.enabled, label, where);
     }
     // An account removed since takes its cards with it.
     for (const id of [...this.askedToMove]) {
@@ -101,6 +113,16 @@ export class ClaudeAccountCards {
       this.offered.delete(id);
       this.options.cards.withdrawHostCard(claudeSwitchCardId(id), m.cardClaudeAccountRemoved());
     }
+  }
+
+  /** The computer left the home: every card it raised goes with it. */
+  withdrawAll(): void {
+    for (const id of this.askedToMove)
+      this.options.cards.withdrawHostCard(claudeOwnFolderCardId(id), m.cardClaudeAccountRemoved());
+    for (const id of this.offered)
+      this.options.cards.withdrawHostCard(claudeSwitchCardId(id), m.cardClaudeAccountRemoved());
+    this.askedToMove.clear();
+    this.offered.clear();
   }
 
   /**
@@ -123,7 +145,12 @@ export class ClaudeAccountCards {
     );
   }
 
-  private syncSwitch(from: string, enabled: boolean, label: (id: string) => string): void {
+  private syncSwitch(
+    from: string,
+    enabled: boolean,
+    label: (id: string) => string,
+    where: string | undefined,
+  ): void {
     const waiting = enabled && this.options.spent(from) ? this.options.waitingOn(from) : [];
     const starting = enabled ? this.options.waitingApart(from) : [];
     if (waiting.length === 0 && starting.length === 0) {
@@ -146,6 +173,7 @@ export class ClaudeAccountCards {
         tasks: waiting,
         starting,
         across: side !== undefined && room.side !== undefined && side !== room.side,
+        ...(where !== undefined ? { where } : {}),
       }),
     );
   }

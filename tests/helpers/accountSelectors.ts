@@ -1,10 +1,12 @@
-import type { ComputerSignIns } from "@shared/signIns";
+import { type ComputerSignIns, signInPlace } from "@shared/signIns";
+import type { ClaudeComputers } from "../../src/core/accounts/claudeAccountCardsHost";
 import {
   AccountSelectors,
   choiceThere,
   SelectionMarks,
   selectorsAttachment,
 } from "../../src/core/computers/accountChoice";
+import { signInsNowOf } from "../../src/core/computers/deviceComputer";
 import type { AccountAttachment } from "../../src/core/orchestrator/crewSupervisorOptions";
 import { AccountSelector, type AccountSelectorOptions } from "../../src/core/routing/accountRouter";
 import type { PoolChoice } from "../../src/core/routing/computerPool";
@@ -80,4 +82,31 @@ export function choiceOver(
  */
 export function homeAttachment(selectors: AccountSelectors): AccountAttachment {
   return selectorsAttachment(selectors);
+}
+
+/**
+ * The computer port as the Claude account rules read it, for a harness
+ * with no home accounts of its own: each computer that runs work stands as
+ * it last said (`said`), read by the port's own adapter (`signInsNowOf`),
+ * and is named by `names` (its id when absent).
+ */
+export function computersSaying(
+  said: (deviceId: string) => ComputerSignIns | null | undefined,
+  options: { now: () => number; names?: Record<string, string> },
+): ClaudeComputers {
+  return {
+    at: (deviceId) =>
+      deviceId === null
+        ? { id: null, place: null, signIns: { now: () => ({ accounts: [], allowance: null }) } }
+        : {
+            id: deviceId,
+            place: signInPlace({ name: options.names?.[deviceId] ?? deviceId, onThisMac: false }),
+            signIns: {
+              now: () => {
+                const last = said(deviceId);
+                return last ? signInsNowOf(last, options.now()) : null;
+              },
+            },
+          },
+  };
 }

@@ -1,9 +1,9 @@
 import type { AccountView } from "@shared/accounts";
 import type { ComputerSignIns } from "@shared/signIns";
 import { describe, expect, it } from "vitest";
-import { computerSelectors } from "../../../tests/helpers/accountSelectors";
+import { computerSelectors, computersSaying } from "../../../tests/helpers/accountSelectors";
 import type { TaskRecord } from "../storage/taskRecords";
-import { claudeRunOutTargetThere, startClaudeAccountCardsThere } from "./claudeAccountCardsThere";
+import { claudeRunOutTarget, startClaudeAccountCards } from "./claudeAccountCardsHost";
 
 /**
  * Work on a computer that runs work, on a Claude account there that ran
@@ -68,23 +68,21 @@ function world(computers: Record<string, AccountView[]>, model = CLAUDE_MODEL, r
   const said = (deviceId: string) =>
     state.computers[deviceId] ? signIns(state.computers[deviceId], room) : null;
   let tick = () => {};
-  const host = startClaudeAccountCardsThere({
+  const host = startClaudeAccountCards({
+    computerIds: () => Object.keys(state.computers),
     computers: () =>
-      Object.keys(state.computers).map((deviceId) => ({
-        deviceId,
-        name: deviceId === MINI ? "Mac mini" : "Mac Studio",
-        onThisMac: false,
-        signIns: said(deviceId),
-      })),
-    saidSignIns: said,
+      computersSaying(said, {
+        now: () => NOW,
+        names: { [MINI]: "Mac mini", [STUDIO]: "Mac Studio" },
+      }),
     selectors: () => computerSelectors(said, { now: () => NOW }),
     tasks: {
       listActive: () => [
         { id: "t1", title: "Fix the login page", deviceId: MINI } as unknown as TaskRecord,
       ],
+      listOpen: () => [],
     },
-    accountOf: (deviceId, taskId) =>
-      deviceId === MINI && taskId === "t1" ? state.bound : undefined,
+    boundAccount: (record) => (record.id === "t1" ? state.bound : undefined),
     servedModel: () => model,
     switchAccount: async (taskId, to, ranOut) => {
       state.moves.push({ taskId, to, from: ranOut.fromLabel });
@@ -107,7 +105,6 @@ function world(computers: Record<string, AccountView[]>, model = CLAUDE_MODEL, r
         tick = () => run(NOW);
         return () => {};
       },
-      now: () => NOW,
     },
   });
   return { state, host, sync: () => tick() };
@@ -200,16 +197,14 @@ describe("work on a spent Claude account on a computer that runs work", () => {
 });
 
 describe("the account the first mate's cut-off wake reads as moving there", () => {
-  const target = (accounts: AccountView[]) =>
-    claudeRunOutTargetThere({
-      saidSignIns: (deviceId) => (deviceId === MINI ? signIns(accounts) : null),
-      selectors: () =>
-        computerSelectors((deviceId) => (deviceId === MINI ? signIns(accounts) : null), {
-          now: () => NOW,
-        }),
+  const target = (accounts: AccountView[]) => {
+    const said = (deviceId: string) => (deviceId === MINI ? signIns(accounts) : null);
+    return claudeRunOutTarget({
+      computers: () => computersSaying(said, { now: () => NOW }),
+      selectors: () => computerSelectors(said, { now: () => NOW }),
       servedModel: () => CLAUDE_MODEL,
-      now: () => NOW,
     });
+  };
 
   it("names the same-side account there by its key, and nothing for an account that serves", () => {
     const accounts = [
@@ -231,11 +226,10 @@ describe("the account the first mate's cut-off wake reads as moving there", () =
         { accountId: "pro", models: [CLAUDE_MODEL] },
       ],
     };
-    const target = claudeRunOutTargetThere({
-      saidSignIns: () => said,
+    const target = claudeRunOutTarget({
+      computers: () => computersSaying(() => said, { now: () => NOW }),
       selectors: () => computerSelectors(() => said, { now: () => NOW }),
       servedModel: () => CLAUDE_MODEL,
-      now: () => NOW,
     });
     expect(target("t1", `max@${MINI}`)).toBe(`pro@${MINI}`);
   });

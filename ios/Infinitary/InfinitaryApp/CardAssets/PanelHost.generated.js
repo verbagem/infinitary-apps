@@ -160753,6 +160753,12 @@ ${FRAME_KEYBOARD_SCRIPT}
     /** The plan the provider reports ("Max", "Pro"), when it reports one. */
     plan: string().optional(),
     /**
+     * The organization a Claude subscription's own client last said its login
+     * signs in under, which the card asking it to sign in once more names
+     * (docs/claude-client.md). Absent while it has not said, and for other accounts.
+     */
+    organization: string().optional(),
+    /**
      * Which login a Claude subscription on this computer uses: its own Claude
      * Code folder, signed in for Infinitary only, or the Terminal's login an
      * account connected before each kept its own folder still uses

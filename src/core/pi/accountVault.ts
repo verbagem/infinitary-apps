@@ -292,6 +292,7 @@ export class AccountVault {
           ...(account.lastConnectedAt ? { lastConnectedAt: account.lastConnectedAt } : {}),
           ...(status.identity?.label ? { identity: status.identity.label } : {}),
           ...(status.identity?.plan ? { plan: status.identity.plan } : {}),
+          ...(status.identity?.organization ? { organization: status.identity.organization } : {}),
           ...(status.claudeLogin ? { claudeLogin: status.claudeLogin } : {}),
           ...(status.identity?.side ? { planSide: status.identity.side } : {}),
           ...(status.access ? { access: status.access } : {}),

@@ -1,5 +1,6 @@
 import type { ComputerReach } from "@shared/devices";
 import type { KnownForgeHost } from "@shared/forge";
+import type { QuotaSnapshotView } from "@shared/quota";
 import type { NamingRule } from "@shared/runbooks";
 import type { ComputerSignIns, SignInPlace } from "@shared/signIns";
 import type { ContractChangeName } from "../connection/contractChanges";
@@ -38,8 +39,44 @@ export type AccountChange =
   /** Signs the computer out of the account; its row goes. */
   | { kind: "remove"; accountId: string };
 
+/**
+ * One of a computer's own accounts as the home's card rules read it now
+ * (`ClaudeAccountCards`, `syncSignInAgainCards`), the same facts whether the
+ * home holds the account or another computer last said them.
+ */
+export type AccountNow = {
+  id: string;
+  providerId: string;
+  label: string;
+  enabled: boolean;
+  /** A Claude account still on its computer's Terminal login, not a folder of its own. */
+  onTerminalLogin: boolean;
+  /** A Claude account on access set up for Claude Code, which has no sign-in to ask for. */
+  onAccess: boolean;
+  /** A spent allowance cut it off (`no_headroom`) and its reset has not come. */
+  spent: boolean;
+  /** The organization a Claude account's client last named. */
+  organization?: string;
+  /** A Claude account's plan side, work or personal, as its client last said. */
+  planSide?: "work" | "personal";
+};
+
+/** A computer's own accounts and allowance reading as they stand now, read without asking it. */
+export type SignInsNow = {
+  accounts: readonly AccountNow[];
+  /** Its newest allowance reading; null while it has none. */
+  allowance: QuotaSnapshotView | null;
+};
+
 /** A computer's own sign-ins, read and changed from the home. */
 export type ComputerSignInsSide = {
+  /**
+   * What it holds now, read in place and never asked for, as the home's
+   * cards read it each tick: the home's own from its store, another
+   * computer's from what it last said. Null while that computer has said
+   * nothing since the home started, so what was raised from it stays.
+   */
+  now: () => SignInsNow | null;
   /**
    * What it last said, with its age; null when it has said nothing since
    * the home started. The home's own is read now, so its age is now.
@@ -103,7 +140,15 @@ export function homeCopiesOf(
   return homeCopies(workspace, recordedCopy(tasks, workspace));
 }
 
-/** The port over the home's own adapter and one for each computer that runs work. */
-export function computerPortOf(home: HomeComputerOptions, there: DeviceComputerOptions) {
-  return new ComputerPort(homeComputer(home), (deviceId) => deviceComputer(there, deviceId));
+/**
+ * The port over the home's own adapter and one for each computer that runs
+ * work, every one reading the home's clock.
+ */
+export function computerPortOf(
+  home: HomeComputerOptions,
+  there: Omit<DeviceComputerOptions, "now">,
+) {
+  return new ComputerPort(homeComputer(home), (deviceId) =>
+    deviceComputer({ ...there, now: home.now }, deviceId),
+  );
 }

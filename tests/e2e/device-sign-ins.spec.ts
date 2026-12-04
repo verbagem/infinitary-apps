@@ -29,8 +29,10 @@ import {
 } from "../../src/shared/forges";
 import * as m from "../../src/shared/i18n/messages.generated";
 import { INTEGRATIONS_WORDS } from "../../src/shared/integrations";
+import { CLAUDE_PROVIDER_ID } from "../../src/shared/providers";
 import { type DeviceSignIns, signInPlace } from "../../src/shared/signIns";
 import { scratchDir } from "../helpers/scratchDirs";
+import { seedAccountRegistry, seedAccountRoot, seedAccountStore } from "./accountFixtures";
 import {
   addCustomHeader,
   customApiBlock,
@@ -59,7 +61,7 @@ import { heroShot, regionShot } from "./pictures";
 import { promptInput } from "./prompt";
 import { feedLineOf } from "./rails";
 import { savedText } from "./savedText";
-import { expectNoCard, shownCard } from "./stack";
+import { expectNoCard, showCard, shownCard, shownCardFrame } from "./stack";
 import { focusOn, pressKey, typeInto, untilFocused } from "./windowKeys";
 
 /**
@@ -158,6 +160,10 @@ function standInProviders(): () => void {
 const COMPUTER_ENTERPRISE = "ghp_e2e_enterprise_7731";
 /** The access in the Claude login Claude Code keeps on the computer. */
 const COMPUTER_CLAUDE = "e2e-claude-access-7731";
+/** The organization Claude Code there says its login signs in under. */
+const ORGANIZATION = "Builder's Studio";
+/** A Claude account connected there before each account kept its own folder. */
+const TERMINAL_ACCOUNT = "acct_claude_terminal";
 
 /** The share of Codex's session the stand-in reads as used; its row shows the rest left. */
 const CODEX_USED = 12;
@@ -278,7 +284,7 @@ async function ask(page: Page, action: string, value: unknown) {
  * Each folder keeps its own login: the terminal's (`terminal`), signed in or
  * not from the start, and each account's own folder a sign-in made.
  */
-function scriptedClaude(terminalSignedIn = false) {
+function scriptedClaude(terminalSignedIn = false, organization?: string) {
   const seen = { browser: [] as unknown[], pasted: [] as unknown[], logouts: [] as string[] };
   // Nested, so each account's own folder beside it stays in this scratch folder.
   const terminal = join(scratchDir("infinitary-e2e-computer-claude-"), "terminal");
@@ -289,7 +295,11 @@ function scriptedClaude(terminalSignedIn = false) {
       join(folder, ".config.json"),
       // As Claude Code keeps it: which account the login is, never the login itself.
       JSON.stringify({
-        oauthAccount: { emailAddress: "builder@example.com", accountUuid: "e2e-builder-account" },
+        oauthAccount: {
+          emailAddress: "builder@example.com",
+          accountUuid: "e2e-builder-account",
+          ...(organization ? { organizationName: organization } : {}),
+        },
       }),
     );
   who(terminal);
@@ -371,6 +381,8 @@ async function homeAndComputer(
     githubCli?: string;
     /** That computer runs the built app's own version, as a move of the first mate needs. */
     sameVersion?: true;
+    /** Lays out that computer's data folder before it starts, such as its saved accounts. */
+    prepare?: (dataDir: string) => void;
   } = {},
 ) {
   process.env.PI_OFFLINE = "1";
@@ -400,6 +412,7 @@ async function homeAndComputer(
     timeoutMs: 5_000,
   });
   if (!joined.ok) throw new Error(joined.reason);
+  options.prepare?.(dataDir);
   const started = startHelper({
     dataDir,
     say: () => {},
@@ -657,6 +670,59 @@ test("a computer already signed in to Claude signs a new account in with a code 
   await expect(claudeRow).toHaveCount(0);
   expect(claude.seen.logouts).toEqual(["own folder"]);
   expect(claude.terminalSignedIn()).toBe(true);
+});
+
+// INF-8661's approved plan, part 4: the home asks a computer's Claude account
+// still on that computer's Terminal login for its one sign-in by the rule it
+// asks its own by, naming the organization its client signs in under, and
+// asks again once a sign-in there ends with the account still on that login.
+test("a computer's Claude account still on its Terminal login is asked once, naming its organization, and asked again after a sign-in there that left it", async () => {
+  const claude = scriptedClaude(true, ORGANIZATION);
+  const saved = savedPasswords(true, claude.holds);
+  const { page, deviceId } = await homeAndComputer({
+    claude: claude.options,
+    keychain: saved.keychain,
+    // Connected there before each account kept its own folder: no folder of its own.
+    prepare: (dataDir) => {
+      seedAccountRoot(dataDir);
+      seedAccountStore(dataDir, CLAUDE_PROVIDER_ID, TERMINAL_ACCOUNT);
+      seedAccountRegistry(dataDir, [
+        {
+          id: TERMINAL_ACCOUNT,
+          providerId: CLAUDE_PROVIDER_ID,
+          kind: "subscription_oauth",
+          label: "builder@example.com",
+          enabled: true,
+          createdAt: 1,
+        },
+      ]);
+    },
+  });
+  const account = "builder@example.com";
+  const title = m.cardClaudeOwnFolderTitleThere({ account, where: PLACE.where });
+  await showCard(page, title);
+  const card = shownCard(page, title);
+  await expect(
+    shownCardFrame(page).getByText(
+      m.cardClaudeOwnFolderWho({ account, organization: ORGANIZATION }),
+    ),
+  ).toBeVisible();
+  await regionShot(card, test.info().outputPath("own-folder-card-there.png"));
+
+  await test.step("its Sign in starts that computer's own sign-in, and one left on the Terminal login asks again", async () => {
+    await card.getByRole("button", { name: m.cardClaudeOwnFolderSignIn(), exact: true }).click();
+    const aside = page
+      .locator(`[data-device-sign-ins="${deviceId}"]`)
+      .locator('[data-device-sign-in-provider="anthropic-claude"]');
+    await expect(aside.getByLabel(`The code for ${PLACE.who}`)).toBeVisible();
+    await expectNoCard(page, title);
+    await aside.getByRole("button", { name: "Cancel", exact: true }).click();
+    await expect(aside).toHaveCount(0);
+    await leaveSettings(page);
+    await showCard(page, title);
+    expect(claude.seen.pasted).toEqual([]);
+    expect(claude.ownLogins()).toBe(0);
+  });
 });
 
 test("a computer's own Claude account keeps going on credits, turned on by keys from its row here", async () => {
