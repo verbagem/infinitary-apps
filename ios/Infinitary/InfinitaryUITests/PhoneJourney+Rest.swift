@@ -303,11 +303,13 @@ extension PhoneJourney {
     /// INF-8776: the native pinch fits the scene without shrinking touch targets or taking over the iPad sidebar.
     private func verifyNativeCameraEdges(_ scene: XCUIElement, character: XCUIElement, mark: XCUIElement,
                                          programWords: String) {
+        print("camera before pinch: \(mark.value ?? "missing")")
         let full = character.frame.width
         scene.pinch(withScale: 0.5, velocity: -1)
         XCTAssertEqual(waitForPhonePredicate(NSPredicate { _, _ in character.frame.width < full - 10 }, object: nil, timeout: 10),
                        .completed, "The corner tap runs at a reduced scale")
-        revealCrew(mark, in: scene)
+        print("camera after pinch: \(mark.value ?? "missing")")
+        revealCrew(mark, in: scene, compareIdleDrag: true)
         XCTAssertGreaterThanOrEqual(mark.frame.width + 0.001, 44)
         XCTAssertGreaterThanOrEqual(mark.frame.height + 0.001, 44)
         tapOnPhone(mark.coordinate(withNormalizedOffset: CGVector(dx: 0.1, dy: 0.1)))
@@ -591,16 +593,25 @@ extension PhoneJourney {
     /// turn of the slowest orbit together: watched that long with the scene unmoved, it passes every place on its orbit.
     /// Every look at an orbiting crewmate follows its own wait for pace, a tap's last look included, so `tapOrbitingCrew`
     /// taps where the latest look found it whole in view: see that function for the run that read it before the wait.
-    private func revealCrew(_ element: XCUIElement, in scene: XCUIElement, orbits: CrewOrbits? = nil) {
+    private func revealCrew(_ element: XCUIElement, in scene: XCUIElement, orbits: CrewOrbits? = nil,
+                            compareIdleDrag: Bool = false) {
         func look() -> (step: CrewRevealStep, viewport: CGRect, target: CGRect) {
             let viewport = scene.frame, target = element.frame
             return (crewRevealStep(element.isHittable, frame: target, in: viewport, orbits: orbits != nil), viewport, target)
         }
+        func cameraRevealDiagnosticDrag(_ by: CGVector) {
+            let start = scene.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+            start.press(forDuration: 0.05, thenDragTo: start.withOffset(by), withVelocity: .slow, thenHoldForDuration: 0.3)
+        }
+        func cameraRevealDiagnosticReading() -> String { element.value as? String ?? "missing" }
+        func cameraRevealDiagnosticGeometry(_ reading: String) -> Substring? { reading.range(of: " scale=").map { reading[$0.lowerBound...] } }
+        var firstDrag: (by: CGVector, reading: String)?
         var tries = 0, watched: TimeInterval = 0
         while tries < 8 {
             if let orbits { awaitOrbitPace(element, in: scene, orbits: orbits, before: "look at") }
             let seen = look()
             print("INF-3631 reveal \(element.identifier): \(seen.step), scene=\(seen.viewport), target=\(seen.target)")
+            if element.identifier.hasSuffix("-program") { print("camera reveal: \(element.value ?? "missing")") }
             switch seen.step {
             case .tap:
                 print("INF-1399 fully revealed crew: scene=\(seen.viewport), target=\(seen.target)")
@@ -626,13 +637,33 @@ extension PhoneJourney {
                                    + "at \(element.frame) in \(scene.frame): a drag moves the first mate along with it")
                 }
             case .drag(let by):
-                let start = scene.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
-                start.press(forDuration: 0.05, thenDragTo: start.withOffset(by), withVelocity: .slow, thenHoldForDuration: 0.3)
+                if compareIdleDrag {
+                    let before = cameraRevealDiagnosticReading()
+                    if firstDrag == nil { firstDrag = (by, before) }
+                    NSLog("camera marker: original drag \(tries + 1) begins requested=(\(seen.viewport.midX), \(seen.viewport.midY)) delta=\(by) \(before)")
+                }
+                cameraRevealDiagnosticDrag(by)
+                if compareIdleDrag { NSLog("camera marker: original drag \(tries + 1) returns \(cameraRevealDiagnosticReading())") }
                 tries += 1
                 watched = 0
             }
         }
-        XCTAssertTrue(crewReadyToTap(element.isHittable, frame: element.frame, in: scene.frame), "Continuous panning must bring the whole crewmate inside the scene before tapping")
+        let revealed = crewReadyToTap(element.isHittable, frame: element.frame, in: scene.frame)
+        if !revealed, let firstDrag, let startingGeometry = cameraRevealDiagnosticGeometry(firstDrag.reading) {
+            NSLog("camera marker: original reveal failed \(cameraRevealDiagnosticReading())")
+            let idleAtStart = waitForPhonePredicate(NSPredicate { _, _ in
+                let current = cameraRevealDiagnosticReading()
+                return current.hasPrefix("idle=true attached=true ") && cameraRevealDiagnosticGeometry(current) == startingGeometry
+            }, object: nil, timeout: 10)
+            if idleAtStart == .completed {
+                NSLog("camera marker: idle comparison begins \(cameraRevealDiagnosticReading())")
+                cameraRevealDiagnosticDrag(firstDrag.by)
+                NSLog("camera marker: idle comparison returns \(cameraRevealDiagnosticReading())")
+            } else {
+                NSLog("camera marker: idle comparison skipped because starting geometry was not observed again \(cameraRevealDiagnosticReading())")
+            }
+        }
+        XCTAssertTrue(revealed, "Continuous panning must bring the whole crewmate inside the scene before tapping")
     }
 
     /// A tap opens the crewmate under the finger where the tap itself landed, never where a drag before it started.

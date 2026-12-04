@@ -1,6 +1,9 @@
 import InfinitaryKit
+import os
 import SwiftUI
 import UIKit
+
+private let cameraTrace = Logger(subsystem: "com.getinfinitary.app", category: "camera-trace")
 
 /// The empty card stage keeps the desktop's formations, its orbits scaled so eight crewmates fit an upright iPhone. Touch pans the scene instead of paging computers.
 struct PhoneCrewScene: View {
@@ -50,13 +53,19 @@ struct PhoneCrewScene: View {
                     let (next, offset) = start.zooming(value.magnification, point: point, at: anchor)
                     setZoom(next, at: offset)
                 })
-            .onChange(of: pinching) { _, active in if !active { pinch = nil } }
+            .onChange(of: pinching) { _, active in
+                if !active {
+                    cameraTrace.notice("camera trace: pinch ended at \(String(describing: pan.point), privacy: .public)")
+                    pinch = nil
+                }
+            }
             .scrollPosition($position).defaultScrollAnchor(.topLeading)
             // The captain pans the scene by touch; scroll bars at its edges say nothing (INF-1328).
             .scrollIndicators(.hidden)
             .onScrollGeometryChange(for: CGPoint.self) { $0.contentOffset } action: { old, point in
                 // A fresh scroller reports its zero once as it appears, before the scene's opening placement; that is no
                 // place the captain left, so only a move is read (INF-7472).
+                if viewport.scale < 1 { cameraTrace.notice("camera trace: scroll geometry \(String(describing: old), privacy: .public) -> \(String(describing: point), privacy: .public)") }
                 guard point != old, pan.viewport?.scale == viewport.scale else { return }
                 pan.point = point; pan.viewport = viewport; renderer.pan(to: point)
             }
@@ -86,7 +95,10 @@ struct PhoneCrewScene: View {
             // from the place the scene last read or asked for and its own viewport, never from the new scroller's zero (INF-7472).
             .onChange(of: viewport) { old, new in
                 let next = new.placing(pan.point, readIn: pan.viewport)
-                if next != pan.point || old.scale != new.scale { position.scrollTo(point: next) }
+                if next != pan.point || old.scale != new.scale {
+                    cameraTrace.notice("camera trace: viewport writes \(String(describing: next), privacy: .public) from \(String(describing: pan.point), privacy: .public); size \(String(describing: old.size), privacy: .public) -> \(String(describing: new.size), privacy: .public); scale \(String(describing: old.scale), privacy: .public) -> \(String(describing: new.scale), privacy: .public)")
+                    position.scrollTo(point: next)
+                }
                 pan.point = next; pan.viewport = new; renderer.pan(to: next)
                 if old.generation != new.generation { scale = 1; pinch = nil; preview = nil; computerPreview = nil; previewComputer = nil; stopBrowsing() }
             }
@@ -143,6 +155,7 @@ struct PhoneCrewScene: View {
     }
     /// Asks the scroller for `point` and keeps it as the scene's place in `viewport` until the scroller reads where it landed.
     private func place(_ point: CGPoint, in viewport: PhoneSceneViewport) {
+        cameraTrace.notice("camera trace: place writes \(String(describing: point), privacy: .public) from \(String(describing: pan.point), privacy: .public); scale \(String(describing: viewport.scale), privacy: .public)")
         position.scrollTo(point: point); pan.point = point; pan.viewport = viewport
     }
 
@@ -226,7 +239,9 @@ struct PhoneCrewScene: View {
         setZoom(next, at: offset)
     }
     private func panBy(x: CGFloat, y: CGFloat, viewport: PhoneSceneViewport) {
-        position.scrollTo(point: viewport.clamped(CGPoint(x: pan.point.x + x, y: pan.point.y + y)))
+        let point = viewport.clamped(CGPoint(x: pan.point.x + x, y: pan.point.y + y))
+        cameraTrace.notice("camera trace: keyboard pan writes \(String(describing: point), privacy: .public)")
+        position.scrollTo(point: point)
     }
     private func browseNext(roster: PhoneSceneRoster, viewport: PhoneSceneViewport) {
         let targets = keyboardTargets(roster: roster)
@@ -234,8 +249,10 @@ struct PhoneCrewScene: View {
         let index = selectedCrew.flatMap { selected in targets.firstIndex { $0.id == selected } }
         let target = targets[((index ?? -1) + 1) % targets.count]
         selectedCrew = target.id
-        position.scrollTo(point: viewport.clamped(CGPoint(x: target.point.x * viewport.scale + viewport.offset.width - viewport.size.width / 2,
-                                                         y: target.point.y * viewport.scale + viewport.offset.height - viewport.size.height / 2)))
+        let point = viewport.clamped(CGPoint(x: target.point.x * viewport.scale + viewport.offset.width - viewport.size.width / 2,
+                                              y: target.point.y * viewport.scale + viewport.offset.height - viewport.size.height / 2))
+        cameraTrace.notice("camera trace: keyboard focus writes \(String(describing: point), privacy: .public)")
+        position.scrollTo(point: point)
     }
     private func openSelected(roster: PhoneSceneRoster) {
         guard let target = keyboardTargets(roster: roster).first(where: { $0.id == selectedCrew }) else { return }

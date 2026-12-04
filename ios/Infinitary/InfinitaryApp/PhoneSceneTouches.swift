@@ -1,6 +1,61 @@
 import InfinitaryKit
+import os
 import SwiftUI
 import UIKit
+
+private let cameraTrace = Logger(subsystem: "com.getinfinitary.app", category: "camera-trace")
+
+#if targetEnvironment(simulator)
+// SwiftUI owns the application and window classes. Observe the event UIKit actually dispatches without asking it to hit-test again.
+@MainActor private enum CameraEventProbe {
+    static weak var sceneTouchView: PhoneSceneTouchView?
+    static let install: Void = {
+        guard let dispatch = class_getInstanceMethod(UIApplication.self, #selector(UIApplication.sendEvent(_:))),
+              let observer = class_getInstanceMethod(UIApplication.self, #selector(UIApplication.cameraObserveEvent(_:))) else {
+            cameraTrace.error("camera dispatch observer unavailable")
+            return
+        }
+        method_exchangeImplementations(dispatch, observer)
+        cameraTrace.notice("camera dispatch observer installed")
+    }()
+
+    static func reading(_ touch: UITouch, scroll: UIScrollView) -> String {
+        let window = touch.window
+        var parent = touch.view
+        var ancestry: [String] = []
+        var reachesScroll = false
+        while let view = parent {
+            reachesScroll = reachesScroll || view === scroll
+            ancestry.append("\(type(of: view))@\(ObjectIdentifier(view))")
+            parent = view.superview
+        }
+        let scene = window?.windowScene
+        let active = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+            .filter { $0.activationState == .foregroundActive }.map { String(describing: ObjectIdentifier($0)) }
+        let recipient = window.map { "\(type(of: $0))@\(ObjectIdentifier($0))" } ?? "none"
+        let sceneID = scene.map { String(describing: ObjectIdentifier($0)) } ?? "none"
+        return "touch=\(ObjectIdentifier(touch)) phase=\(touch.phase.rawValue) window=\(recipient) windowScene=\(sceneID) activeScenes=\(active) point=\(touch.location(in: window)) scroll=\(ObjectIdentifier(scroll)) reachesScroll=\(reachesScroll) ancestry=\(ancestry.joined(separator: "/"))"
+    }
+}
+
+extension UIApplication {
+    @objc fileprivate dynamic func cameraObserveEvent(_ event: UIEvent) {
+        // Calling the exchanged selector forwards to UIKit exactly once, including events outside the probe.
+        guard event.type == .touches, let scene = CameraEventProbe.sceneTouchView, scene.scale < 1,
+              let scroll = scene.observedScroll, let touches = event.allTouches else {
+            cameraObserveEvent(event)
+            return
+        }
+        let before = touches.map { ($0, CameraEventProbe.reading($0, scroll: scroll)) }
+        cameraObserveEvent(event)
+        for (touch, prior) in before {
+            let after = CameraEventProbe.reading(touch, scroll: scroll)
+            cameraTrace.notice("camera dispatch: \(prior, privacy: .public)")
+            if after != prior { cameraTrace.notice("camera dispatch after UIKit: \(after, privacy: .public)") }
+        }
+    }
+}
+#endif
 
 /// INF-2566: the crew answer touch and accessibility from the frame the render thread last drew, read only when a
 /// touch or an accessibility query arrives, so the main thread no longer lays out a button per crewmate every frame.
@@ -15,7 +70,7 @@ struct PhoneSceneTouches: UIViewRepresentable {
 
     func makeUIView(context: Context) -> PhoneSceneTouchView { PhoneSceneTouchView(crew: crew) }
     func updateUIView(_ view: PhoneSceneTouchView, context: Context) {
-        view.roster = roster; view.offset = offset; view.scale = scale; view.selection = selection; view.open = open; view.latestRead = nil
+        view.roster = roster; view.offset = offset; view.scale = scale; view.selection = selection; view.open = open; view.latestRead = nil; view.observePan()
     }
 }
 
@@ -41,6 +96,34 @@ final class PhoneSceneTouchView: UIView, UIGestureRecognizerDelegate {
         addGestureRecognizer(tap)
     }
     required init?(coder: NSCoder) { fatalError("init(coder:) is not used") }
+
+    fileprivate weak var observedScroll: UIScrollView?
+    override func didMoveToWindow() {
+        super.didMoveToWindow()
+        observePan()
+    }
+    func observePan() {
+        var parent = superview
+        while let current = parent, !(current is UIScrollView) { parent = current.superview }
+        let scroll = window == nil ? nil : parent as? UIScrollView
+        guard scroll !== observedScroll else { return }
+        observedScroll?.panGestureRecognizer.removeTarget(self, action: #selector(tracePan(_:)))
+        let from = observedScroll.map { String(describing: ObjectIdentifier($0)) } ?? "none"
+        let to = scroll.map { String(describing: ObjectIdentifier($0)) } ?? "none"
+        cameraTrace.notice("camera trace: observer changes \(from, privacy: .public) -> \(to, privacy: .public)")
+        observedScroll = scroll
+        #if targetEnvironment(simulator)
+        if scroll != nil {
+            CameraEventProbe.sceneTouchView = self
+            _ = CameraEventProbe.install
+        }
+        #endif
+        scroll?.panGestureRecognizer.addTarget(self, action: #selector(tracePan(_:)))
+    }
+    @objc private func tracePan(_ pan: UIPanGestureRecognizer) {
+        guard scale < 1, let scroll = observedScroll else { return }
+        cameraTrace.notice("camera trace: native pan scroll=\(String(describing: ObjectIdentifier(scroll)), privacy: .public) state=\(pan.state.rawValue, privacy: .public) touches=\(pan.numberOfTouches, privacy: .public) translation=\(String(describing: pan.translation(in: scroll)), privacy: .public) offset=\(String(describing: scroll.contentOffset), privacy: .public)")
+    }
 
     /// Every crewmate and program `frame` drew (the last frame by default), in content coordinates, in the roster's order.
     func targets(in drawn: PhoneSceneMotion.Frame? = nil) -> [Target] {
@@ -86,6 +169,9 @@ final class PhoneSceneTouchView: UIView, UIGestureRecognizerDelegate {
     /// The next tap then opened the crewmate where that drag had started, not the one under the finger.
     private var landed: (point: CGPoint, at: Double)?
     func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldReceive touch: UITouch) -> Bool {
+        if scale < 1, let scroll = observedScroll {
+            cameraTrace.notice("camera trace: touch scroll=\(String(describing: ObjectIdentifier(scroll)), privacy: .public) at \(String(describing: touch.location(in: scroll)), privacy: .public) offset=\(String(describing: scroll.contentOffset), privacy: .public) panEnabled=\(String(describing: scroll.panGestureRecognizer.isEnabled), privacy: .public) scrollEnabled=\(String(describing: scroll.isScrollEnabled), privacy: .public)")
+        }
         landed = (touch.location(in: self), touch.timestamp)
         return true
     }
@@ -125,12 +211,30 @@ final class PhoneSceneTouchView: UIView, UIGestureRecognizerDelegate {
         override var accessibilityIdentifier: String? { get { "crew-task-" + id } set {} }
         override var accessibilityLabel: String? { get { target?.label } set {} }
         override var accessibilityValue: String? {
-            get { target.map { view?.selection == id ? PhoneMessages.phoneSceneSelected(words: $0.words) : $0.words } }
+            get {
+                if let view, view.scale < 1, id.contains(":"), view.selection != id, let scrollReading { return scrollReading }
+                return target.map { view?.selection == id ? PhoneMessages.phoneSceneSelected(words: $0.words) : $0.words }
+            }
             set {}
         }
         override var accessibilityTraits: UIAccessibilityTraits {
             get { view?.selection == id ? [.button, .selected] : .button }
             set {}
+        }
+        private var scrollReading: String? {
+            get {
+                guard let view, let target else { return nil }
+                var parent: UIView? = view
+                while let current = parent {
+                    if let scroll = current as? UIScrollView {
+                        let idle = !scroll.isTracking && !scroll.isDragging && !scroll.isDecelerating
+                            && scroll.panGestureRecognizer.state == .possible
+                        return "idle=\(idle) attached=\(view.observedScroll === scroll) scroll=\(ObjectIdentifier(scroll)) scale=\(view.scale) content=\(scroll.contentSize) offset=\(scroll.contentOffset) bounds=\(scroll.bounds.size) inset=\(scroll.adjustedContentInset) targetInContent=\(PhoneSceneTouchView.square(target.point)) targetOnScreen=\(accessibilityFrame)"
+                    }
+                    parent = current.superview
+                }
+                return "No ancestor UIScrollView; scale=\(view.scale) targetOnScreen=\(accessibilityFrame)"
+            }
         }
         override var accessibilityFrameInContainerSpace: CGRect {
             get { target.map { PhoneSceneTouchView.square($0.point) } ?? .zero }
