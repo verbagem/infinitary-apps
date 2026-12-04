@@ -352,9 +352,9 @@ Picking a provider's model, after the consent dialog when the provider is not ye
 Its question and state are fixed English words that carry nothing of the person's; it proves only that the model answers a choice, never how well, so no answer is scored.
 `DecisionModels.setSettings` saves the pick only when the answer is a choice among the options with a finite confidence in [0, 1], the test every provider answer already meets.
 So a provider's decision model becomes the answerer only after its test question came back a choice; a write that keeps the pick already saved asks nothing.
-A refusal leaves everything as it was: a 4xx other than 401, 402, 403 or 429 (reason `refused`), or a 200 whose answer is not a choice (`schema`).
+A refusal leaves everything as it was: a 4xx other than 401, 402, 403, 408 or 429 (reason `refused`), or a 200 whose answer is not a choice (`schema`).
 The model is then marked "can't answer Infinitary's questions" in the picker on this home, in the settings row `decision-refusals`, a row of its own so an older build reading the `decisions` row never meets a field it does not know; a later test question that comes back a choice clears the mark, and picking a marked model asks again.
-A model that cannot be reached also leaves everything as it was and is never marked: a timeout, a refused sign-in (401), no credit (402), 403, a rate limit (429), an overload (529) or a network failure.
+A model that cannot be reached also leaves everything as it was and is never marked: a timeout, OpenRouter's 408 request timeout included, a refused sign-in (401), no credit (402), 403, a rate limit (429), an overload (529) or a network failure.
 The picker stays open and says why in one line (`decisionCheckLine`), and says "Asking … one test question" while the question is out.
 A later write the person makes while the question is out wins, and a pick that passes saves only the answerer and its provider's approval onto the row as it then stands.
 The call's burn lands in `usage_events` under the purpose `decision-check`, at the cost the reply states.
