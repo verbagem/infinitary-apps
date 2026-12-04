@@ -1,5 +1,9 @@
 import type { AccountView } from "@shared/accounts";
-import { ANTIGRAVITY_PROVIDER_ID } from "@shared/antigravity";
+import {
+  ANTIGRAVITY_PROVIDER_ID,
+  ANTIGRAVITY_SIGN_IN_WORDS,
+  antigravityMissingText,
+} from "@shared/antigravity";
 import * as m from "@shared/i18n/messages.generated";
 import type { AuthNotice, AuthPromptView, ProviderView, SignInWarning } from "@shared/providers";
 import {
@@ -168,6 +172,7 @@ export type ProviderChipsProps = {
    * sign-ins"). A computer's Custom API chip is `custom`, drawn by its group.
    */
   place?: "here" | "there";
+  placeName?: string;
   /**
    * A computer's Custom API chip. `onOpen` absent keeps it disabled, with
    * `note` (an older Firstmate there).
@@ -183,6 +188,7 @@ export function ProviderChips({
   onConnect,
   variant,
   place = "here",
+  placeName,
   custom,
 }: ProviderChipsProps) {
   const [customOpen, setCustomOpen] = useState(false);
@@ -268,7 +274,9 @@ export function ProviderChips({
         : undefined;
     const reason =
       provider.authTypes.length === 0
-        ? (unavailable?.detail ?? name)
+        ? unavailable && provider.id === ANTIGRAVITY_PROVIDER_ID && placeName
+          ? antigravityMissingText(placeName)
+          : (unavailable?.detail ?? name)
         : loginTaken
           ? (claudeRest ?? name)
           : undefined;
@@ -397,13 +405,19 @@ export function AuthMethodChoice({
   onPick,
   onCancel,
   framed = false,
+  placeName,
 }: {
   provider: ProviderView;
   onPick: (type: "oauth" | "api_key") => void;
   onCancel: () => void;
   framed?: boolean;
+  placeName?: string;
 }) {
-  const warning = catalogEntry(provider.id)?.signInWarning;
+  const catalogWarning = catalogEntry(provider.id)?.signInWarning;
+  const warning =
+    catalogWarning && provider.id === ANTIGRAVITY_PROVIDER_ID && placeName
+      ? { ...catalogWarning, sentences: ANTIGRAVITY_SIGN_IN_WORDS.sentencesAt(placeName) }
+      : catalogWarning;
   const methods = connectMethods(provider);
   const body = warning ? (
     <SignInWarningStep

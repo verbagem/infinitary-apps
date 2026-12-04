@@ -15497,14 +15497,17 @@ ${events}` : prompt;
     get title() {
       return accountsAntigravityWarningTitle();
     },
-    get sentences() {
+    sentencesAt(here = HERE.this) {
       return [
-        accountsAntigravityWarningRuns({ here: HERE.this }),
+        accountsAntigravityWarningRuns({ here }),
         accountsAntigravityWarningSignIn(),
         accountsAntigravityWarningAllowed(),
         accountsAntigravityWarningSuspend(),
         accountsAntigravityWarningFaq()
       ];
+    },
+    get sentences() {
+      return this.sentencesAt();
     },
     get terms() {
       return accountsAntigravityLinkTerms();

@@ -1434,6 +1434,8 @@ Nothing moves on its own, and a move between two computers in reach is unchanged
 
 ## Its own sign-ins
 
+When both computers list `antigravity-on-computers`, a work computer offers its own Antigravity sign-in and runs Gemini crewmates on it (see [On a computer that runs work](antigravity-client.md#on-a-computer-that-runs-work)).
+
 A computer that runs work signs in to its own subscriptions, and a task it runs uses only those (design skill `components/devices/SignInOnAMac`).
 A computer also signs in to GitHub for its own clones and pushes, with a code or through its own GitHub CLI's sign-in, to GitHub Enterprise and GitLab with a key or GitLab's browser code, and to Bitbucket Cloud with an API token and Bitbucket Data Center with an HTTP access token (`docs/forge.md`, "A computer's own sign-in").
 Nothing of the home's sign-ins is sent here, and nothing of these goes to the home but the account rows, the allowance read here, and who GitHub says it is.
@@ -1441,7 +1443,8 @@ Nothing of the home's sign-ins is sent here, and nothing of these goes to the ho
 - **The stores.**
   `startComputerAccounts` (`src/core/helper/accounts.ts`) keeps an `AccountVault` over `work/accounts/`, with Pi's accounts and each Claude account in a folder of its own, and `startComputerForges` (`src/core/helper/forges.ts`) a `ForgeSignIns` over `work/forges/`.
   The accounts are built by `createOwnAccounts` (`src/core/accounts/ownAccounts.ts`), the one function the home's `createServices` calls for its own: the vault and its model lists, credential health, the allowance reads with their plan watch and deferred list retry, cut-off recording and Keep going on credits.
-  The only option that differs is `mayAsk`, false here because nobody may sit at this screen (below, "Claude's allowance, never asking").
+  Claude’s `mayAsk` is false here because nobody may sit at this screen (below, "Claude's allowance, never asking").
+  The same build supplies the Antigravity backend, allowance reader, and background model-offer check; the work computer publishes their results alongside its own account rows.
   They are loaded with the first order about sign-ins, the first conversation, or at start when either store already holds a sign-in, so a computer that signs in to nothing never loads them, and a short-lived GitHub sign-in keeps renewing with nobody asking.
 - **The flow runs here, and is drawn at the home.**
   The home asks the orders in `src/shared/signIns.ts`: `inf:sign-ins:list`, `start`, `answer`, `cancel` and `remove`, and for GitHub `forge` and `forge-out`, from `computer-forge-servers` `forge-key` and `forge-browser`, and from `CUSTOM_API_SIGN_INS_SINCE` the `custom-*` orders (`SignInHost`, `src/core/helper/signIns.ts`).

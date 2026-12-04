@@ -1,5 +1,5 @@
 ---
-source: 6809b5a5ce70e3eb
+source: 03e251933a8f08aa
 title: Assinaturas e franquia
 description: Como adicionar suas assinaturas de IA, ver quanto ainda resta da franquia do seu plano e o que sua tripulação faz quando ela acaba.
 ---
@@ -62,6 +62,10 @@ Os termos da Anthropic não permitem compartilhar um login, e os limites dos pla
 ## Seu plano do Google AI pelo Antigravity {#your-google-ai-plan-through-antigravity}
 
 Se o Antigravity do Google estiver instalado no seu computador, **Adicionar conta** também oferece **Antigravity**, para que seus tripulantes trabalhem com os modelos Gemini do seu plano do Google AI.
+
+Um computador de trabalho emparelhado também pode usar sua própria instalação do Antigravity e seu próprio login do Google.
+Atualize os dois computadores e escolha **Antigravity** nas opções para adicionar uma conta desse computador.
+O Infinitary usa o login existente quando possível; caso contrário, abra o link do Google e cole o código nos ajustes.
 Seu imediato também pode usá-lo: escolha um modelo Gemini em **Modelo do imediato**.
 Enquanto roda no Antigravity, seu imediato não lê Gmail, Agenda nem outro conteúdo do Google por conta própria, porque o Antigravity guarda a própria cópia da conversa, que **Excluir conteúdo do Google** não alcança; seus tripulantes continuam lendo.
 Antes de você entrar, o Infinitary mostra o que dizem os termos do Google: eles permitem que outro app execute o Antigravity sem alterações, e se o Google decidir que um uso viola os termos, pode suspender seu acesso ao Antigravity, e você pode recorrer.

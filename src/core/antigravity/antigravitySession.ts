@@ -1411,7 +1411,10 @@ export class AntigravitySession implements ModelSession {
     }
     const projectSkills = projectSkillFolders(this.spec.cwd);
     const personal = this.spec.personalResources
-      ? personalResources(this.deps.home, new Set(projectSkills.map((skill) => skill.name)))
+      ? personalResources(
+          this.spec.personalRoot ?? this.deps.home,
+          new Set(projectSkills.map((skill) => skill.name)),
+        )
       : undefined;
     if (personal) {
       parts.push(

@@ -1,5 +1,5 @@
 ---
-source: 6809b5a5ce70e3eb
+source: 03e251933a8f08aa
 title: 구독과 사용 한도
 description: AI 구독을 추가하는 방법, 요금제의 사용 한도가 얼마나 남았는지 읽는 방법, 그리고 다 썼을 때 선원들이 하는 일이에요.
 ---
@@ -62,6 +62,10 @@ Anthropic 약관은 로그인 공유를 허용하지 않고, 요금제 한도는
 ## Antigravity를 통한 Google AI 요금제 {#your-google-ai-plan-through-antigravity}
 
 컴퓨터에 Google의 Antigravity가 설치되어 있으면 **계정 추가**에 **Antigravity**도 나타나서, 선원이 Google AI 요금제의 Gemini 모델로 일할 수 있어요.
+
+페어링한 작업 컴퓨터도 자체 Antigravity 설치와 Google 로그인을 사용할 수 있습니다.
+두 컴퓨터를 업데이트한 뒤 해당 컴퓨터의 계정 추가 항목에서 **Antigravity**를 선택하세요.
+Infinitary는 가능한 경우 기존 로그인을 사용합니다. 그렇지 않으면 Google 링크를 열고 설정에 코드를 붙여 넣으세요.
 일등항해사도 이것으로 일할 수 있어요. **일등항해사 모델**에서 Gemini 모델을 고르세요.
 Antigravity로 일하는 동안 일등항해사는 Gmail, 캘린더 같은 Google 내용을 직접 읽지 않아요. Antigravity가 대화의 자체 사본을 보관하는데, **Google 내용 삭제**가 거기까지 닿지 않기 때문이에요. 선원은 계속 읽을 수 있어요.
 로그인하기 전에 Infinitary가 Google 약관의 내용을 보여 줘요: 약관은 다른 앱이 Antigravity를 바꾸지 않고 실행하는 것을 허용하고, Google이 어떤 사용이 약관을 어긴다고 판단하면 Antigravity 접근을 정지할 수 있으며, 이에 이의를 제기할 수 있어요.

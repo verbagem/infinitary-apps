@@ -2,9 +2,11 @@ import { appendFileSync } from "node:fs";
 import { rm } from "node:fs/promises";
 import { homedir } from "node:os";
 import { dirname, join } from "node:path";
+import { ANTIGRAVITY_PROVIDER_ID } from "@shared/antigravity";
 import type { WorkInvokeChannel } from "@shared/ipc";
 import { CLAUDE_PROVIDER_ID } from "@shared/providers";
 import type { PlacedSpec } from "@shared/work";
+import { ANTIGRAVITY_CONTROL_PROFILE } from "../antigravity/session";
 import {
   accessFlagSettings,
   readClaudeAccess,
@@ -80,6 +82,19 @@ export async function bindHere(
   model?: { provider: string; id: string },
 ): Promise<SessionBinding> {
   const vault = accounts?.vault;
+  if (binding.backend === "antigravity") {
+    const account = vault
+      ?.list(ANTIGRAVITY_PROVIDER_ID)
+      .find(
+        ({ id, enabled }) =>
+          enabled &&
+          vault.backendIdOf(id) === "antigravity" &&
+          vault.connectedSync(id) !== false &&
+          vault.cutOff(id)?.class !== "signed_out",
+      );
+    if (!account) throw new Error(noSignInHere(ANTIGRAVITY_PROVIDER_ID));
+    return { backend: "antigravity", accountId: account.id };
+  }
   const provider =
     binding.backend === "claude"
       ? CLAUDE_PROVIDER_ID
@@ -312,6 +327,15 @@ export async function startConversations(options: {
     ...(options.source ? { source: options.source } : {}),
     ask: options.ask,
     factories: {
+      antigravity: {
+        backend: "antigravity",
+        controlProfile: ANTIGRAVITY_CONTROL_PROFILE,
+        open: async (spec) => {
+          const factory = (await options.accounts?.())?.antigravitySessions;
+          if (!factory) throw new Error(noSignInHere(ANTIGRAVITY_PROVIDER_ID));
+          return factory.open(spec);
+        },
+      },
       pi: createPiSessionFactory({
         agentDir: join(options.dataDir, "pi-agent"),
         runBash: (input) => jobs.run(input),
@@ -346,7 +370,7 @@ export async function startConversations(options: {
     bind: async (binding, model) =>
       bindHere(
         binding,
-        binding.backend === "pi" ? await options.accounts?.() : await options.signedIn?.(),
+        binding.backend === "claude" ? await options.signedIn?.() : await options.accounts?.(),
         model,
       ),
     // Bound to an account of its own, a conversation's sign-ins are loaded.

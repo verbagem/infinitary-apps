@@ -1,5 +1,5 @@
 ---
-source: 6809b5a5ce70e3eb
+source: 03e251933a8f08aa
 title: Abos und Kontingent
 description: Wie du deine KI-Abos hinzufügst, das Kontingent deines Tarifs ablesen kannst und was deine Crew tut, wenn es aufgebraucht ist.
 ---
@@ -62,6 +62,10 @@ Die Bedingungen von Anthropic erlauben nicht, eine Anmeldung zu teilen, und sein
 ## Dein Google-AI-Tarif über Antigravity {#your-google-ai-plan-through-antigravity}
 
 Wenn Googles Antigravity auf deinem Computer installiert ist, bietet **Konto hinzufügen** auch **Antigravity** an, damit deine Crewmitglieder mit den Gemini-Modellen deines Google-AI-Tarifs arbeiten können.
+
+Ein gekoppelter Arbeitscomputer kann auch seine eigene Antigravity-Installation und Google-Anmeldung verwenden.
+Aktualisiere beide Computer und wähle dann **Antigravity** unter den Optionen zum Hinzufügen eines Kontos für diesen Computer.
+Infinitary nutzt nach Möglichkeit die bestehende Anmeldung; andernfalls öffne den Google-Link und füge den Code in den Einstellungen ein.
 Auch dein erster Offizier kann damit arbeiten: Wähle unter **Modell des ersten Offiziers** ein Gemini-Modell.
 Solange er über Antigravity läuft, liest dein erster Offizier Gmail, Kalender und andere Google-Inhalte nicht selbst, weil Antigravity eine eigene Kopie des Gesprächs behält, die **Google-Inhalte löschen** nicht erreicht; deine Crewmitglieder lesen sie weiterhin.
 Bevor du dich anmeldest, zeigt Infinitary, was Googles Bedingungen sagen: Sie erlauben einer anderen App, Antigravity unverändert auszuführen, und wenn Google entscheidet, dass eine Nutzung gegen die Bedingungen verstößt, kann es deinen Zugang zu Antigravity sperren, wogegen du Einspruch einlegen kannst.

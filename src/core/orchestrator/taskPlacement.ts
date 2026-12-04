@@ -31,6 +31,7 @@ import type { WorkShape } from "@shared/routingPolicy";
 import { RUNS_ON_SOURCE_WORDS, type TaskRunsOn } from "@shared/taskPolicies";
 import type { TaskPlace } from "@shared/tasks";
 import { resolveWorkComputer } from "@shared/workComputer";
+import { ANTIGRAVITY_ON_COMPUTERS } from "../antigravity/placedContract";
 import type { RouteOptions, RouteResult, Router } from "../routing/router";
 import type { PiModelRef } from "../routing/routingEngine";
 import { LOCAL_MACHINE_ID, type SessionBinding } from "../session/session";
@@ -250,9 +251,11 @@ export class TaskPlacement {
     taskId?: string,
   ): Promise<SessionBinding> {
     if (!provider) return this.options.bind(undefined, undefined);
-    const pool = selectedAccount
-      ? undefined
-      : await this.options.machines?.served(machine, false, taskId);
+    const antigravity = backendForProvider(provider) === "antigravity";
+    const pool =
+      selectedAccount && !antigravity
+        ? undefined
+        : await this.options.machines?.served(machine, false, taskId);
     const there =
       selectedAccount ??
       (model?.provider === provider ? pool?.modelAccounts?.get(offeringKey(model)) : undefined) ??
@@ -263,10 +266,13 @@ export class TaskPlacement {
       );
     if (backendForProvider(provider) === "claude")
       return { backend: "claude", accountId: there ?? "claude" };
-    // Antigravity runs only on the computer it is signed in on
-    // (docs/antigravity-client.md); a computer that runs work holds none.
-    if (backendForProvider(provider) === "antigravity")
-      throw new Error("This computer cannot run Antigravity conversations.");
+    if (antigravity) {
+      if (!this.options.machines?.listsChange?.(machine, ANTIGRAVITY_ON_COMPUTERS))
+        throw new Error("Update this computer before running Antigravity conversations there.");
+      const own = pool?.accounts.get(provider);
+      if (!own) throw new Error("This computer has no enabled Antigravity sign-in of its own.");
+      return { backend: "antigravity", accountId: own };
+    }
     // Only the control-plane runtime is needed here. The provider's checked
     // connection belongs to that computer, and is resolved by bindHere there.
     const binding = await this.options.bind(undefined, undefined);

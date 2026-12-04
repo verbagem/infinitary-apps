@@ -443,6 +443,7 @@ export function DeviceSignInGroups({
                     onConnect={(provider) => connect(device.deviceId, provider)}
                     variant="foot"
                     place="there"
+                    placeName={place.who}
                     custom={
                       device.reach === "in-reach"
                         ? device.customApi
@@ -457,6 +458,7 @@ export function DeviceSignInGroups({
               {device.flows && choice?.deviceId === device.deviceId && (
                 <AuthMethodChoice
                   provider={choice.provider}
+                  placeName={place.who}
                   onPick={(type) => start(device.deviceId, choice.provider.id, type)}
                   onCancel={() => setChoice(null)}
                 />

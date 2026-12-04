@@ -1,4 +1,5 @@
 import type { AccountView } from "@shared/accounts";
+import { ANTIGRAVITY_PROVIDER_ID } from "@shared/antigravity";
 import type { AuthPromptView } from "@shared/providers";
 import {
   type ComputerSignIns,
@@ -8,6 +9,7 @@ import {
   type SignInStep,
   signInOrders,
 } from "@shared/signIns";
+import { ANTIGRAVITY_ON_COMPUTERS } from "../antigravity/placedContract";
 import type { SavedResetReach } from "../codex/savedReset";
 import {
   redeemOwnSavedReset,
@@ -74,12 +76,15 @@ export function rowsForHome(
   const login = listsChange(homeChanges, CLAUDE_LOGIN_ROWS);
   const side = listsChange(homeChanges, CLAUDE_PLAN_SIDE_ROWS);
   const holds = listsChange(homeChanges, MODEL_HOLD_ROWS);
-  return views.map(({ claudeLogin, planSide, modelHolds, ...view }) => ({
-    ...view,
-    ...(login && claudeLogin ? { claudeLogin } : {}),
-    ...(side && planSide ? { planSide } : {}),
-    ...(holds && modelHolds ? { modelHolds } : {}),
-  }));
+  const antigravity = listsChange(homeChanges, ANTIGRAVITY_ON_COMPUTERS);
+  return views
+    .filter((view) => antigravity || view.providerId !== ANTIGRAVITY_PROVIDER_ID)
+    .map(({ claudeLogin, planSide, modelHolds, ...view }) => ({
+      ...view,
+      ...(login && claudeLogin ? { claudeLogin } : {}),
+      ...(side && planSide ? { planSide } : {}),
+      ...(holds && modelHolds ? { modelHolds } : {}),
+    }));
 }
 
 export type SignInHostOptions = {
@@ -117,13 +122,22 @@ export class SignInHost {
   /** What this computer can sign in to and is signed in to, with its allowance. */
   list(): Promise<ComputerSignIns> {
     const { accounts, forges } = this.options;
+    const changes = this.options.homeChanges?.();
+    const showsAntigravity = listsChange(changes, ANTIGRAVITY_ON_COMPUTERS);
+    const canRead = (providerId: string) =>
+      showsAntigravity || providerId !== ANTIGRAVITY_PROVIDER_ID;
     return signInsReport({
       ...accounts,
       forges: forges.view,
-      // Which login a Claude account uses (`AccountView.claudeLogin`) goes
-      // only to a home that reads it; that it is there at all tells the
-      // home this computer keeps each Claude account in a folder of its own.
-      rows: (views) => rowsForHome(views, this.options.homeChanges?.()),
+      rows: (views) => rowsForHome(views, changes),
+      providers: () => accounts.providers().filter((provider) => canRead(provider.id)),
+      allowance: () => {
+        const quota = accounts.allowance();
+        return quota && !showsAntigravity
+          ? { ...quota, providers: quota.providers.filter((row) => row.provider !== "antigravity") }
+          : quota;
+      },
+      servedProvider: canRead,
     });
   }
 
@@ -395,6 +409,12 @@ export class SignInHost {
       start.signInId,
       async (bridge) => {
         let accountId = start.accountId;
+        const provider = accountId ? vault.get(accountId)?.providerId : start.providerId;
+        if (
+          provider === ANTIGRAVITY_PROVIDER_ID &&
+          !listsChange(this.options.homeChanges?.(), ANTIGRAVITY_ON_COMPUTERS)
+        )
+          throw new Error("The home must be updated before signing in to Antigravity here.");
         if (accountId) {
           if (!vault.get(accountId)) throw new Error("This computer has no account with that id.");
           await vault.signIn(accountId, bridge);
@@ -541,6 +561,7 @@ export async function startSignIns(options: {
   const accounts = await (options.accounts ?? startComputerAccounts)({
     dataDir: options.dataDir,
     packaged: options.packaged,
+    clientVersion: version,
     // A new reading is news to the home.
     onAllowance: () => void host?.report(),
     // A settled model list is news too: OpenRouter's models arrive with it.

@@ -33,14 +33,17 @@ export const ANTIGRAVITY_SIGN_IN_WORDS = {
   get title() {
     return m.accountsAntigravityWarningTitle();
   },
-  get sentences(): readonly string[] {
+  sentencesAt(here: string = HERE.this): readonly string[] {
     return [
-      m.accountsAntigravityWarningRuns({ here: HERE.this }),
+      m.accountsAntigravityWarningRuns({ here }),
       m.accountsAntigravityWarningSignIn(),
       m.accountsAntigravityWarningAllowed(),
       m.accountsAntigravityWarningSuspend(),
       m.accountsAntigravityWarningFaq(),
     ];
+  },
+  get sentences(): readonly string[] {
+    return this.sentencesAt();
   },
   get terms() {
     return m.accountsAntigravityLinkTerms();
@@ -84,6 +87,6 @@ export function antigravityChipInstallNote(): string {
 }
 
 /** The one sentence a computer with no Antigravity program shows. */
-export function antigravityMissingText(): string {
-  return m.accountsAntigravityMissing({ here: HERE.this });
+export function antigravityMissingText(here: string = HERE.this): string {
+  return m.accountsAntigravityMissing({ here });
 }

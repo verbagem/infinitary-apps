@@ -135,7 +135,13 @@ export async function placedContractWorld<T extends Pick<ContractWorld, "factory
     tasks,
     paths: appPathsFor(homeRoot),
     devices,
-    profiles: { pi: inner.factory.controlProfile, claude: inner.factory.controlProfile },
+    profiles: {
+      pi: inner.factory.controlProfile,
+      claude: inner.factory.controlProfile,
+      ...(inner.factory.backend === "antigravity"
+        ? { antigravity: inner.factory.controlProfile }
+        : {}),
+    },
     deviceName: () => "Mac mini",
     projectName: () => undefined,
     broadcastEvent: () => {},

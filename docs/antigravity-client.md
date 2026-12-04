@@ -165,7 +165,12 @@ A report whose groups or limits are not lists reads as nothing, so the last read
 A running session is never asked: the report is a separate run of the program.
 A spent plan stops work through the typed `refusal` stop, above.
 
-## What is not here yet
+## On a computer that runs work
 
-The one-shot roles are refused, so they stay on the backends that serve them, and a computer that runs work for another neither signs in to Antigravity nor runs an Antigravity conversation.
+A paired computer that runs work offers Antigravity under its own Add account controls when both computers support it.
+It uses its own installed Antigravity and Google sign-in, never the home’s sign-in.
+After the terms, the computer checks for an existing sign-in first; otherwise the Google link appears at the home and the pasted code goes back to the work computer.
+Its tier, weekly allowance, and Gemini model offers are read on that computer.
+A crewmate there resumes on the same computer; a signed-out account cannot take new work until it is signed in again.
+The first mate’s seat remains at the home, and one-shot roles and fenced readers do not use Antigravity.
 A crewmate still runs in the person's own Antigravity home; the seat's own-folder shape could keep their rules, hooks and servers out of a crewmate too.

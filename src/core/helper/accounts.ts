@@ -1,10 +1,12 @@
 import { join } from "node:path";
+import { ANTIGRAVITY_PROVIDER_ID } from "@shared/antigravity";
 import type { CutOff } from "@shared/authFailure";
 import type { CrewSpeed } from "@shared/crewSpeed";
 import type { ProviderView } from "@shared/providers";
 import type { QuotaSnapshotView } from "@shared/quota";
 import { createOwnAccounts } from "../accounts/ownAccounts";
 import { providerViewsOf } from "../accounts/providerViews";
+import type { AntigravityHome } from "../antigravity/antigravityHome";
 import { readClaudeBedrockSetup } from "../claude/claudeAccess";
 import { ClaudeAuthBackend } from "../claude/claudeAuth";
 import { defaultClaudeConfigDir } from "../claude/claudeQuota";
@@ -15,8 +17,10 @@ import { appPathsFor } from "../paths";
 import type { AccountVault } from "../pi/accountVault";
 import { PiAccountBackend } from "../pi/piAccountBackend";
 import { PiAuthService } from "../pi/piAuth";
+import { quotaEntryForPiProvider } from "../quota/auth";
 import { stampSnapshot } from "../quota/creditsSwitch";
 import { createQuotaHttp, type QuotaHttp } from "../quota/http";
+import { PushedQuotaStore, pushedProviderViews } from "../quota/pushedQuota";
 import { mergeStaleProviders } from "../quota/quotaService";
 
 /**
@@ -52,6 +56,7 @@ const MODEL_LISTS_EVERY_MS = 24 * 60 * 60 * 1000;
 
 export type ComputerAccounts = {
   vault: AccountVault;
+  antigravitySessions?: ReturnType<AntigravityHome["sessions"]>;
   speedCapabilities?: (accountId: string, id: string) => readonly CrewSpeed[] | undefined;
   speedExpiresAt?: (accountId: string, id: string) => number | undefined;
   /** What this computer can sign in to, with why it cannot (Claude Code not installed). */
@@ -92,6 +97,8 @@ export type ComputerAccounts = {
 
 export type ComputerAccountsOptions = {
   dataDir: string;
+  clientVersion?: string;
+  antigravity?: ConstructorParameters<typeof AntigravityHome>[0];
   onAllowance: (snapshot: QuotaSnapshotView) => void;
   /** The allowance's requests; the providers' own endpoints unless a test stands in its own. */
   http?: QuotaHttp;
@@ -160,6 +167,8 @@ export async function startComputerAccounts(
   // again: with no Retry here, a refusal is never held.
   const own = createOwnAccounts({
     paths: { accountsDir },
+    ...(options.clientVersion ? { clientVersion: options.clientVersion } : {}),
+    ...(options.antigravity ? { antigravity: options.antigravity } : {}),
     store: {
       pi,
       backends: [claude],
@@ -175,9 +184,41 @@ export async function startComputerAccounts(
     claude: { access: () => claude.access(), keychain, mayAsk: false },
     now,
   });
-  const { vault, served, refreshCatalogs, readAccount, readStale, health, allowance: sensor } = own;
-  const providers = () => providerViewsOf(vault, base, [claude]);
-  const fetch = sensor.reading(sensor.sensor({ http: options.http ?? createQuotaHttp() }));
+  const {
+    vault,
+    served,
+    refreshCatalogs,
+    readAccount,
+    readStale,
+    health,
+    allowance: sensor,
+    antigravity,
+  } = own;
+  const providers = () => providerViewsOf(vault, base, [claude, antigravity.backend]);
+  const pushed = new PushedQuotaStore();
+  const fetch = sensor.reading(
+    sensor.sensor({
+      http: options.http ?? createQuotaHttp(),
+      pushed: (at) =>
+        pushedProviderViews(
+          vault.list(ANTIGRAVITY_PROVIDER_ID).flatMap((account) => {
+            const entry = quotaEntryForPiProvider(account.providerId);
+            return entry
+              ? [
+                  {
+                    accountId: account.id,
+                    accountLabel: account.label,
+                    quotaId: entry.quotaId,
+                    providerLabel: entry.label,
+                  },
+                ]
+              : [];
+          }),
+          (id) => pushed.windowsFor(id),
+          at,
+        ),
+    }),
+  );
   let latest: QuotaSnapshotView | null = null;
   // Keep going on credits (docs/quota.md), saved on this computer's own
   // accounts: laid over each reading as the home lays its own, so the home
@@ -211,10 +252,30 @@ export async function startComputerAccounts(
     return reading;
   };
 
+  const noteCutOff: ComputerAccounts["noteCutOff"] = (id, cutOff) =>
+    sensor.noteCutOff(id, cutOff, stamped());
+  antigravity.connect(
+    vault,
+    pushed,
+    {
+      latest: () => stamped() ?? undefined,
+      refresh: async (reason) => (await readAllowance(reason)) ?? undefined,
+    },
+    noteCutOff,
+    { served, accountsDir },
+  );
+  const readAntigravity = async (reason: string) => {
+    if (reason !== "pushed") {
+      void antigravity.checkOffers({ staleOnly: true });
+      if (reason === "startup" || reason === "sign-in" || reason === "demand")
+        await antigravity.press();
+    }
+    return readAllowance(reason);
+  };
   let timers: NodeJS.Timeout[] = [];
   if (options.clock !== false) {
     timers = [
-      setInterval(() => void readAllowance("interval"), ALLOWANCE_EVERY_MS),
+      setInterval(() => void readAntigravity("interval"), ALLOWANCE_EVERY_MS),
       setInterval(() => void health.tick().catch(() => undefined), 60_000),
       // As the home's own: a model published since reaches these lists too.
       setInterval(() => void refreshCatalogs(), CATALOG_REFRESH_EVERY_MS),
@@ -222,17 +283,18 @@ export async function startComputerAccounts(
     for (const timer of timers) timer.unref();
   }
   await vault.warm().catch(() => undefined);
-  if (vault.list().length > 0) void readAllowance("startup");
+  if (vault.list().length > 0) void readAntigravity("startup");
   return {
     vault,
+    antigravitySessions: antigravity.sessions(options.clientVersion ?? "0.0.0", served),
     readModels: readAccount,
     setKeepGoingOnCredits: (accountId, on) =>
       sensor.setKeepGoingOnCredits(accountId, on, stamped()),
-    noteCutOff: (accountId, cutOff) => sensor.noteCutOff(accountId, cutOff, stamped()),
+    noteCutOff,
     ...servedLists(served),
     providers,
     allowance: stamped,
-    readAllowance,
+    readAllowance: readAntigravity,
     close: () => {
       for (const timer of timers) clearInterval(timer);
       timers = [];

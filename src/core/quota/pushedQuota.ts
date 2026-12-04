@@ -66,7 +66,8 @@ function windowLabel(windowId: string): string {
 export class PushedQuotaStore {
   private readonly readings = new Map<string, Map<string, PushedWindow>>();
 
-  constructor(private readonly db: AppDatabase) {
+  /** A work computer has no quota database; its next read rebuilds the windows. */
+  constructor(private readonly db?: AppDatabase) {
     this.load();
   }
 
@@ -75,7 +76,7 @@ export class PushedQuotaStore {
     windows.set(window.windowId, window);
     this.readings.set(accountId, windows);
     this.db
-      .prepare(
+      ?.prepare(
         "INSERT INTO pushed_quota (account_id, window_id, status, utilization, resets_at," +
           " overage_status, overage_reason, using_overage, at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)" +
           " ON CONFLICT(account_id, window_id) DO UPDATE SET status = excluded.status," +
@@ -98,7 +99,7 @@ export class PushedQuotaStore {
 
   forget(accountId: string): void {
     this.readings.delete(accountId);
-    this.db.prepare("DELETE FROM pushed_quota WHERE account_id = ?").run(accountId);
+    this.db?.prepare("DELETE FROM pushed_quota WHERE account_id = ?").run(accountId);
   }
 
   windowsFor(accountId: string): PushedWindow[] {
@@ -106,6 +107,7 @@ export class PushedQuotaStore {
   }
 
   private load(): void {
+    if (!this.db) return;
     const rows = this.db
       .prepare(
         "SELECT account_id, window_id, status, utilization, resets_at, overage_status," +

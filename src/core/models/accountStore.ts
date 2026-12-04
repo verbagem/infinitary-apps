@@ -42,8 +42,7 @@ export type AccountStoreOptions = Omit<
   claudeList?: Pick<Parameters<typeof claudeListReader>[0], "read" | "clientVersion">;
   /**
    * The models this computer's Antigravity sessions found the program
-   * offering (`AntigravityOffers`); absent where no Antigravity account
-   * signs in, such as a computer that runs work.
+   * offering (`AntigravityOffers`), handed in by the shared account build.
    */
   antigravityOffers?: AntigravityOffers;
   /** The Codex and Grok list requests; the providers' own transport unless a test stands in its own. */

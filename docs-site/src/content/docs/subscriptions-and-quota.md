@@ -61,6 +61,10 @@ Anthropic's terms don't allow sharing a sign-in, and its plan limits assume ordi
 ## Your Google AI plan through Antigravity
 
 If Google's Antigravity is installed on your computer, **Add account** also offers **Antigravity**, so your crewmates can work on the Gemini models in your Google AI plan.
+
+A paired computer that runs work can also use its own Antigravity installation and Google sign-in.
+Choose **Antigravity** under that computer’s **Add account** controls after updating both computers.
+Infinitary uses the sign-in already on the work computer when it can; otherwise open the Google link and paste the code back in Settings.
 Your first mate can run on it too: pick a Gemini model under **First mate model**.
 While it runs on Antigravity, your first mate does not read Gmail, Calendar or other Google content itself, because Antigravity keeps its own copy of the conversation, which **Delete Google content** cannot reach; your crewmates still read it.
 Before you sign in, Infinitary shows what Google's terms say: they let another app run Antigravity unchanged, and if Google decides a use breaks its terms, it can suspend your Antigravity access, which you can appeal.

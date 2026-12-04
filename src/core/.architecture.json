@@ -2089,6 +2089,16 @@
       "why": "runs crewmate and first mate conversations, serves them the app's tools, and asks what models it offers with no conversation"
     },
     {
+      "from": "helper",
+      "to": "antigravity",
+      "why": "opens Gemini crewmate sessions on its own sign-in"
+    },
+    {
+      "from": "accounts",
+      "to": "antigravity",
+      "why": "builds each computer’s sign-in, allowance and offer check"
+    },
+    {
       "from": "antigravity",
       "to": "accounts",
       "why": "signs in as an account backend"

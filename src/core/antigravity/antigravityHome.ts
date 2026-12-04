@@ -24,7 +24,7 @@ import { createAntigravitySessionFactory } from "./session";
 export const OFFERS_FRESH_MS = 10 * 60_000;
 
 /**
- * This Mac's Google AI plan through the installed Antigravity
+ * This computer's Google AI plan through the installed Antigravity
  * (docs/antigravity-client.md): the program signs in and holds the sign-in
  * (`backend`), its sessions name the models it offers (`offers`, kept for
  * the served list), and its allowance is read every five minutes while
@@ -38,7 +38,12 @@ export class AntigravityHome {
   /** A sign-in check that opened a session hands over its models, as a session does. */
   readonly backend: AntigravityAuthBackend;
   private allowance: AntigravityAllowance | undefined;
-  private quota: Pick<QuotaService, "latest" | "refresh"> | undefined;
+  private quota:
+    | {
+        latest: () => QuotaSnapshotView | undefined;
+        refresh: Pick<QuotaService, "refresh">["refresh"];
+      }
+    | undefined;
   private noteCutOff: ((accountId: string, cutOff: CutOff) => void) | undefined;
   private kept: Pick<IntegrationsService, "kept"> | undefined;
   private vault: Pick<AccountVault, "list" | "get" | "cutOff" | "health"> | undefined;
@@ -86,7 +91,10 @@ export class AntigravityHome {
   connect(
     vault: AccountVault,
     pushed: Pick<PushedQuotaStore, "record">,
-    quota: Pick<QuotaService, "latest" | "refresh">,
+    quota: {
+      latest: () => QuotaSnapshotView | undefined;
+      refresh: Pick<QuotaService, "refresh">["refresh"];
+    },
     noteCutOff: (accountId: string, cutOff: CutOff) => void,
     offers: { served: Pick<ServedModels, "refresh">; accountsDir: string },
   ): void {
@@ -114,11 +122,11 @@ export class AntigravityHome {
   sessions(
     clientVersion: string,
     served: Pick<ServedModels, "refresh">,
-    paths: Pick<AppPaths, "firstmateAntigravityDir">,
+    paths?: Pick<AppPaths, "firstmateAntigravityDir">,
   ): SessionFactory {
     return createAntigravitySessionFactory({
       clientVersion,
-      seatHome: paths.firstmateAntigravityDir,
+      ...(paths ? { seatHome: paths.firstmateAntigravityDir } : {}),
       ...(this.standIns.launch ? { launch: this.standIns.launch } : {}),
       ...(this.standIns.home ? { home: this.standIns.home } : {}),
       log: (line) => console.warn(`[antigravity-session] ${line}`),

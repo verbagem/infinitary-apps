@@ -115231,7 +115231,8 @@
                                       "type": "string",
                                       "enum": [
                                         "pi",
-                                        "claude"
+                                        "claude",
+                                        "antigravity"
                                       ]
                                     },
                                     "controlProfile": {
@@ -137274,7 +137275,8 @@
                         "type": "string",
                         "enum": [
                           "pi",
-                          "claude"
+                          "claude",
+                          "antigravity"
                         ]
                       },
                       "controlProfile": {
@@ -137688,7 +137690,8 @@
                           "type": "string",
                           "enum": [
                             "pi",
-                            "claude"
+                            "claude",
+                            "antigravity"
                           ]
                         },
                         "accountId": {
@@ -137881,7 +137884,8 @@
                   "type": "string",
                   "enum": [
                     "pi",
-                    "claude"
+                    "claude",
+                    "antigravity"
                   ]
                 },
                 "controlProfile": {
@@ -138837,7 +138841,8 @@
                   "type": "string",
                   "enum": [
                     "pi",
-                    "claude"
+                    "claude",
+                    "antigravity"
                   ]
                 },
                 "controlProfile": {

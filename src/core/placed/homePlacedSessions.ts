@@ -32,7 +32,7 @@ export function startHomePlacedSessions({
 }: Pick<PlacedSessionsOptions, "tasks" | "paths" | "browsers" | "now" | "selectors"> & {
   beforeAct: NonNullable<PlacedSessionsOptions["beforeKept"]>;
   homeDevices: PlacementDevices;
-  sessionFactories: Pick<SessionFactories, "pi" | "claude">;
+  sessionFactories: SessionFactories;
   repos: Pick<RepoRegistry, "get" | "list">;
   workspace: Pick<WorkspaceService, "ensureDefaultRepo" | "dispatchBase">;
   folderMissing: NonNullable<PlacedSessionsOptions["folderMissing"]>;
@@ -62,6 +62,9 @@ export function startHomePlacedSessions({
     browsers,
     profiles: {
       pi: sessionFactories.pi.controlProfile,
+      ...(sessionFactories.antigravity
+        ? { antigravity: sessionFactories.antigravity.controlProfile }
+        : {}),
       ...(sessionFactories.claude ? { claude: sessionFactories.claude.controlProfile } : {}),
     },
     deviceName: (deviceId) => deviceById(deviceId)?.name,

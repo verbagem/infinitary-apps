@@ -1,5 +1,5 @@
 ---
-source: 6809b5a5ce70e3eb
+source: 03e251933a8f08aa
 title: Suscripciones y asignación
 description: Cómo agregar tus suscripciones de IA, leer cuánto queda de la asignación de tu plan y qué hace tu tripulación cuando se agota.
 ---
@@ -62,6 +62,10 @@ Los términos de Anthropic no permiten compartir un inicio de sesión, y los lí
 ## Tu plan de Google AI con Antigravity {#your-google-ai-plan-through-antigravity}
 
 Si Antigravity de Google está instalado en tu computadora, **Agregar cuenta** también ofrece **Antigravity**, para que tus tripulantes trabajen con los modelos Gemini de tu plan de Google AI.
+
+Un ordenador de trabajo emparejado también puede usar su propia instalación de Antigravity y su propio inicio de sesión de Google.
+Actualiza ambos ordenadores y elige **Antigravity** en las opciones para añadir una cuenta de ese ordenador.
+Infinitary usa la sesión existente cuando puede; si no, abre el enlace de Google y pega el código en Ajustes.
 Tu primer oficial también puede usarlo: elige un modelo Gemini en **Modelo del primer oficial**.
 Mientras funciona con Antigravity, tu primer oficial no lee Gmail, Calendar ni otro contenido de Google por sí mismo, porque Antigravity guarda su propia copia de la conversación, a la que **Eliminar el contenido de Google** no llega; tus tripulantes sí lo siguen leyendo.
 Antes de iniciar sesión, Infinitary muestra lo que dicen los términos de Google: permiten que otra app ejecute Antigravity sin cambios, y si Google decide que un uso incumple sus términos, puede suspender tu acceso a Antigravity, y puedes apelar.

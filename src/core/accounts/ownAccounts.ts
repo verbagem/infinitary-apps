@@ -1,6 +1,7 @@
 import type { CutOff } from "@shared/authFailure";
 import { REFRESH_TOKEN_LAPSED } from "@shared/credentialHealth";
 import { KEYCHAIN_VALUE_FAILURE_THERE, type QuotaSnapshotView } from "@shared/quota";
+import { AntigravityHome } from "../antigravity/antigravityHome";
 import type { ClaudeAccess } from "../claude/claudeAccess";
 import { claudeCredentialStamp, clearKeychainLock, readClaudeStore } from "../claude/claudeQuota";
 import type { HostKeychain } from "../host";
@@ -37,6 +38,8 @@ export type OwnAccountsOptions = {
   /** Its terminal folder is the store's `claudeConfigDir`, so allowance and model lists read one folder. */
   claude: Omit<OwnClaude, "configDir">;
   now?: () => number;
+  antigravity?: ConstructorParameters<typeof AntigravityHome>[0];
+  clientVersion?: string;
 };
 
 /** This computer's Claude Code, which an account's allowance is read through. */
@@ -57,6 +60,7 @@ export type OwnClaude = {
 };
 
 export type OwnAccounts = AccountStore & {
+  antigravity: AntigravityHome;
   health: CredentialHealthService;
   allowance: OwnAllowance;
 };
@@ -118,7 +122,15 @@ export type OwnAllowance = {
 
 export function createOwnAccounts(options: OwnAccountsOptions): OwnAccounts {
   const now = options.now ?? Date.now;
-  const store = createAccountStore(options.paths, { ...options.store, now });
+  const antigravity = new AntigravityHome(options.antigravity, {
+    ...(options.clientVersion ? { clientVersion: options.clientVersion } : {}),
+  });
+  const store = createAccountStore(options.paths, {
+    ...options.store,
+    backends: [...(options.store.backends ?? []), antigravity.backend],
+    antigravityOffers: antigravity.offers,
+    now,
+  });
   const { vault } = store;
   const health = new CredentialHealthService({
     host: {
@@ -131,6 +143,7 @@ export function createOwnAccounts(options: OwnAccountsOptions): OwnAccounts {
   });
   return {
     ...store,
+    antigravity,
     health,
     allowance: ownAllowance(
       store,

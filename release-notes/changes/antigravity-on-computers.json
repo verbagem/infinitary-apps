@@ -1,0 +1,23 @@
+{
+  "entries": [
+    {
+      "id": "antigravity-on-computers",
+      "kind": "feature",
+      "area": "subscriptions",
+      "title": "Antigravity crewmates can run on paired work computers",
+      "body": "Add Antigravity under a paired work computer in Settings. It uses that computer’s own Google sign-in, shows its Gemini allowance, and resumes crewmate conversations there.",
+      "docsSite": [
+        "subscriptions-and-quota"
+      ],
+      "provenance": {
+        "origin": "change"
+      },
+      "picture": {
+        "dark": "antigravity-on-computers-dark.webp",
+        "light": "antigravity-on-computers-light.webp",
+        "alt": "The paired work computer’s Antigravity row in Settings shows Google AI Pro and 98 percent of the weekly allowance remaining."
+      }
+    }
+  ],
+  "exclusions": []
+}

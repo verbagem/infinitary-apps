@@ -1,5 +1,5 @@
 ---
-source: 6809b5a5ce70e3eb
+source: 03e251933a8f08aa
 title: サブスクリプションと利用枠
 description: AI サブスクリプションの追加方法、プランの利用枠の残りの見方、そして利用枠がなくなったときに乗組員がどうするかを説明します。
 ---
@@ -62,6 +62,10 @@ Anthropic の規約はサインインの共有を認めておらず、プラン�
 ## Antigravity を通じた Google AI プラン {#your-google-ai-plan-through-antigravity}
 
 コンピューターに Google の Antigravity がインストールされていると、**アカウントを追加** に **Antigravity** も表示され、乗組員が Google AI プランの Gemini モデルで作業できます。
+
+ペアリングした作業用コンピュータも、自分の Antigravity と Google ログインを使用できます。
+両方のコンピュータを更新し、そのコンピュータのアカウント追加欄で **Antigravity** を選びます。
+既存のログインがあれば Infinitary はそれを使用します。なければ Google のリンクを開き、設定にコードを貼り付けます。
 一等航海士もこれで動かせます。**一等航海士のモデル** で Gemini モデルを選んでください。
 Antigravity で動いている間、一等航海士は Gmail、カレンダー、その他の Google の内容を自分では読みません。Antigravity は会話の独自のコピーを保持しており、**Google の内容を削除** がそこまで届かないためです。乗組員は引き続き読めます。
 サインインの前に、Infinitary は Google の規約の内容を表示します。規約では、ほかのアプリが Antigravity を改変せずに動かすことが認められています。Google がある使い方を規約違反と判断した場合、Antigravity へのアクセスが停止されることがあり、異議を申し立てることができます。
