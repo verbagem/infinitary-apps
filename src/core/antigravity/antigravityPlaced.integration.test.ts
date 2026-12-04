@@ -28,6 +28,7 @@ describeSessionContract({
   backend: "antigravity",
   roles: ["crewmate"],
   stopsSafely: false,
+  advancesSessionClock: false,
   cleanup: placedContractCleanup,
   world: async () => {
     const dir = scratchDir("infinitary-placed-agy-contract-");

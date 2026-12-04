@@ -155,6 +155,8 @@ export type SessionContractHarness = {
    * the turn instead.
    */
   stopsSafely?: boolean;
+  /** Whether this world can advance the clock that bounds its turns. */
+  advancesSessionClock?: boolean;
   /** Called after every case. */
   cleanup?: () => Promise<void>;
 };
@@ -1045,19 +1047,22 @@ export function describeSessionContract(harness: SessionContractHarness): void {
           expect(failures(events)).toEqual([]);
         });
 
-        it("holds a crewmate to no time bound: its turns are long by design", async () => {
-          world.answer("hang");
-          const session = await open(crewmateOn(world));
-          const events = recorder(session);
-          const asking = session.prompt(QUESTION);
-          await world.reached();
-          ticks(FIRSTMATE_TURN_TIMEOUT_MS / TICK_PERIOD_MS + 10);
-          expect(failures(events)).toEqual([]);
-          expect(session.isStreaming()).toBe(true);
-          await session.abort();
-          await settled(asking);
-          expect(failures(events)).toEqual([]);
-        });
+        (harness.advancesSessionClock === false ? it.skip : it)(
+          "holds a crewmate to no time bound: its turns are long by design",
+          async () => {
+            world.answer("hang");
+            const session = await open(crewmateOn(world));
+            const events = recorder(session);
+            const asking = session.prompt(QUESTION);
+            await world.reached();
+            ticks(FIRSTMATE_TURN_TIMEOUT_MS / TICK_PERIOD_MS + 10);
+            expect(failures(events)).toEqual([]);
+            expect(session.isStreaming()).toBe(true);
+            await session.abort();
+            await settled(asking);
+            expect(failures(events)).toEqual([]);
+          },
+        );
 
         it("reports an abort's failure as its task's turn failing", async () => {
           world.answer("hang");

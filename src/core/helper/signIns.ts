@@ -415,7 +415,7 @@ export class SignInHost {
           provider === ANTIGRAVITY_PROVIDER_ID &&
           !listsChange(this.options.homeChanges?.(), ANTIGRAVITY_ON_COMPUTERS)
         )
-          throw new Error(m.accountsConnectUpdateThere());
+          throw new Error(m.commandHomeUpdate());
         if (accountId) {
           if (!vault.get(accountId)) throw new Error("This computer has no account with that id.");
           await vault.signIn(accountId, bridge);

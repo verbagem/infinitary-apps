@@ -27,7 +27,11 @@ import {
   placedSecretUseAnswerSchema,
 } from "@shared/workSecrets";
 import { WORK_RELEASE_ORDER, WORK_SAVE_ORDER } from "@shared/workUpdate";
-import { ANTIGRAVITY_ON_COMPUTERS, compatiblePlacedEvents } from "../antigravity/placedContract";
+import {
+  ANTIGRAVITY_ON_COMPUTERS,
+  checkAntigravitySave,
+  placedEventBatch,
+} from "../antigravity/placedContract";
 import type { CrewmateBrowser } from "../browser/taskBrowsers";
 import { contractChange, listsChange } from "../connection/contractChanges";
 import { HomeLinkStoppedError, WorkRequestAbortedError } from "../devices/homeLink";
@@ -630,8 +634,10 @@ export class SessionHost {
     request: WorkOrderRequest<C>,
   ): Promise<WorkOrderResponse<C>> {
     if (channel === "inf:session:roster") return this.roster() as WorkOrderResponse<C>;
-    if (channel === WORK_SAVE_ORDER)
+    if (channel === WORK_SAVE_ORDER) {
+      if (!this.homeTakesAntigravity()) checkAntigravitySave(this.held.values());
       return this.updates.saveForUpdate() as Promise<WorkOrderResponse<C>>;
+    }
     if (channel === WORK_RELEASE_ORDER)
       return this.updates.releaseUpdate() as Promise<WorkOrderResponse<C>>;
     if (channel === "inf:session:personal")
@@ -862,7 +868,7 @@ export class SessionHost {
       !this.homeTakesAntigravity()
     ) {
       if (reattach) return undefined;
-      throw new Error(m.accountsConnectUpdateThere());
+      throw new Error(m.commandHomeUpdate());
     }
     const sourceFacts = sourceContext(await this.options.source?.(), spec.homeSource);
     if (this.stopped) throw new Error("This computer is stopping.");
@@ -1689,8 +1695,7 @@ export class SessionHost {
   /** Sends the next events the home does not have, one request at a time. */
   private pump(held: Held): void {
     if (held.sending || held.refused || held.removed || this.stopped || !this.live) return;
-    const from = Math.max(held.through, held.state.kept);
-    const batch = compatiblePlacedEvents(held.outbox, from, this.homeTakesAntigravity());
+    const batch = placedEventBatch(held, this.homeTakesAntigravity());
     if (batch.length === 0) {
       this.settleFlushes(held);
       return;
