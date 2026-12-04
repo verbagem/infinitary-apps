@@ -676,7 +676,7 @@ test("a computer already signed in to Claude signs a new account in with a code 
 // still on that computer's Terminal login for its one sign-in by the rule it
 // asks its own by, naming the organization its client signs in under, and
 // asks again once a sign-in there ends with the account still on that login.
-test("a computer's Claude account still on its Terminal login is asked once, naming its organization, and asked again after a sign-in there that left it", async () => {
+test("a computer's Claude account still on its Terminal login is asked once, naming its organization, asked again after a sign-in there that left it, and not after one that moved it", async () => {
   const claude = scriptedClaude(true, ORGANIZATION);
   const saved = savedPasswords(true, claude.holds);
   const { page, deviceId } = await homeAndComputer({
@@ -722,6 +722,20 @@ test("a computer's Claude account still on its Terminal login is asked once, nam
     await showCard(page, title);
     expect(claude.seen.pasted).toEqual([]);
     expect(claude.ownLogins()).toBe(0);
+  });
+
+  await test.step("a sign-in there that gives it a folder of its own takes the card down, and it stays down", async () => {
+    await card.getByRole("button", { name: m.cardClaudeOwnFolderSignIn(), exact: true }).click();
+    const aside = page
+      .locator(`[data-device-sign-ins="${deviceId}"]`)
+      .locator('[data-device-sign-in-provider="anthropic-claude"]');
+    await aside.getByLabel(`The code for ${PLACE.who}`).fill(CLAUDE_CODE);
+    await aside.getByRole("button", { name: `Send to ${PLACE.who}`, exact: true }).click();
+    await expect(aside).toHaveCount(0);
+    expect(claude.seen.pasted).toEqual([CLAUDE_CODE]);
+    expect(claude.ownLogins()).toBe(1);
+    await leaveSettings(page);
+    await expectNoCard(page, title);
   });
 });
 

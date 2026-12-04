@@ -123,7 +123,9 @@ describe("remote sign-in lifecycle guardrails", () => {
 
   // INF-8661's plan, part 4: a Claude account there that a sign-in left on
   // its computer's Terminal login is asked again, as the home's own is.
-  it("tells the home each time a sign-in of one of its accounts ends, done or not, and never for a new account's", async () => {
+  // A sign-in that worked is told with the report after it, which says what
+  // it changed: the review of the Claude account cards on every computer.
+  it("tells the home each time a sign-in of one of its accounts ends, done or not, a done one once its next report comes, and never for a new account's", async () => {
     const h = home();
     try {
       const fresh = await h.signIns.start(DEVICE.id, "openrouter", "api_key");
@@ -138,6 +140,12 @@ describe("remote sign-in lifecycle guardrails", () => {
       await h.signIns.cancel(cancelled.signInId);
       const done = await h.signIns.start(DEVICE.id, "anthropic-claude", "oauth", "alex");
       step(h.signIns, done.signInId, { kind: "ended", outcome: "signed-in", accountId: "alex" });
+      expect(h.accountSignInsEnded).toEqual([
+        [DEVICE.id, "alex"],
+        [DEVICE.id, "alex"],
+      ]);
+      h.signIns.changed(DEVICE.id, { providers: [], accounts: [], quota: null });
+      h.signIns.changed(DEVICE.id, { providers: [], accounts: [], quota: null });
       expect(h.accountSignInsEnded).toEqual([
         [DEVICE.id, "alex"],
         [DEVICE.id, "alex"],

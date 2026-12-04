@@ -166,7 +166,7 @@ describe("the card asking an older Claude account on a computer to sign in once 
 
   // The card is the only way to that sign-in, so a sign-in there that leaves
   // the account on the computer's Terminal login asks again.
-  it("asks again after a sign-in there that left it on the Terminal's login, and goes once it moved", () => {
+  it("asks again after a sign-in there that left it on the Terminal's login, keeps it while the computer is silent, and goes once it moved", () => {
     const { state, cards } = world([claude("alex", { claudeLogin: "terminal" })]);
     const id = `card-claude-own-folder-alex@${MINI}`;
     cards.sync();
@@ -175,6 +175,11 @@ describe("the card asking an older Claude account on a computer to sign in once 
     expect(state.up.size).toBe(0);
     cards.signInEnded(`alex@${MINI}`);
     expect([...state.up.keys()]).toEqual([id]);
+    // A computer that has said nothing since keeps its card.
+    state.signIns = null;
+    cards.signInEnded(`alex@${MINI}`);
+    expect([...state.up.keys()]).toEqual([id]);
+    expect(state.withdrawn).toEqual([]);
     state.signIns = { providers: [], accounts: [claude("alex")], quota: null };
     cards.signInEnded(`alex@${MINI}`);
     expect(state.withdrawn).toEqual([id]);

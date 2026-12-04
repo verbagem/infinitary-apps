@@ -199,7 +199,10 @@ export function startClaudeAccountCards(deps: {
     signInEnded: (key) =>
       guarded(() => {
         const computer = accountOnKey(key).deviceId;
-        if (listed().includes(computer)) at(computer).cards.signInEnded(key);
+        if (!listed().includes(computer)) return;
+        // A computer that has said nothing keeps what it had, as on the tick.
+        if (deps.computers().at(computer).signIns.now() === null) return;
+        at(computer).cards.signInEnded(key);
       }),
     tasksChanged,
   };
