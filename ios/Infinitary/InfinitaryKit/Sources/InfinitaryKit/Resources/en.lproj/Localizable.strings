@@ -884,6 +884,7 @@
 "commandCardsDoneWords" = "card, note, answer, done, got it";
 "commandCardsFind" = "Find in this card";
 "commandCardsFindNext" = "Find next match";
+"commandCardsFindOrTask" = "Find in this card or a task";
 "commandCardsFindPrevious" = "Find previous match";
 "commandCardsFindWords" = "search, look for, words, text, match, highlight";
 "commandCardsGoTo" = "Go to a card";

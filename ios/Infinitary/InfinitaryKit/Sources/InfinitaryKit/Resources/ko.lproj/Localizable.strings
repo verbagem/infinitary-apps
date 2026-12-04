@@ -884,6 +884,7 @@
 "commandCardsDoneWords" = "카드, 알림, 답변, 완료, 확인";
 "commandCardsFind" = "이 카드에서 찾기";
 "commandCardsFindNext" = "다음 일치 항목 찾기";
+"commandCardsFindOrTask" = "이 카드에서 찾기 또는 작업 찾기";
 "commandCardsFindPrevious" = "이전 일치 항목 찾기";
 "commandCardsFindWords" = "검색, 찾기, 단어, 텍스트, 일치, 강조";
 "commandCardsGoTo" = "카드로 이동";

@@ -884,6 +884,7 @@
 "commandCardsDoneWords" = "cartão, nota, resposta, concluído, entendi";
 "commandCardsFind" = "Buscar neste cartão";
 "commandCardsFindNext" = "Buscar o próximo resultado";
+"commandCardsFindOrTask" = "Buscar neste cartão ou uma tarefa";
 "commandCardsFindPrevious" = "Buscar o resultado anterior";
 "commandCardsFindWords" = "buscar, procurar, palavras, texto, resultado, destacar";
 "commandCardsGoTo" = "Ir para um cartão";

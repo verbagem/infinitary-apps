@@ -1,9 +1,12 @@
 import { formatNumber } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
+import { keysOf } from "@shared/keyboard";
 import { useEffect, useRef } from "react";
 import { useCommandKeys } from "../app/keyHints";
+import { enterCard } from "../app/regions";
 import { FIND_ICON } from "../design/cards/CardFind";
 import { IconButton } from "../design/core/IconButton";
+import { useInstalledKeymap } from "../design/core/installedKeys";
 import { closeCardFind, setCardFindWords, stepCardFind, useCardFind } from "./cardFind";
 import "./cardFind.css";
 
@@ -55,11 +58,22 @@ const CLOSE = (
 );
 
 /**
+ * The shown card holding the field, whole and ringed, never one of its
+ * buttons, so a second Enter cannot answer it.
+ */
+function leaveForCard(field: HTMLElement): void {
+  const card = field.closest<HTMLElement>('[data-window-region="card"]');
+  if (card) enterCard(card);
+}
+
+/**
  * The find field (design skill `components/cards/ResponseCard.prompt.md`,
  * "Find in this card"): drawn in the shown card's head in place of its meta
  * line while finding, with the count, Previous, Next and Close. Enter goes
  * to the next match and Shift+Enter to the previous one; Esc closes it back
- * into the magnifying glass and nothing else.
+ * into the magnifying glass and nothing else. Where Find next match has a
+ * key used when not typing, as Vim's n, Enter instead leaves the field for
+ * the shown card, its matches still lit, so that key steps (INF-8998's plan).
  */
 export function CardFindField() {
   const words = useCardFind((s) => s.words);
@@ -71,6 +85,10 @@ export function CardFindField() {
   const field = useRef<HTMLInputElement>(null);
   const previousKeys = useCommandKeys("cards.find-previous");
   const nextKeys = useCommandKeys("cards.find-next");
+  const { bindings } = useInstalledKeymap();
+  const leavesOnEnter = keysOf(bindings, "cards.find-next").some(
+    (key) => key.when === "not-typing",
+  );
   // Each ⌘F or press of the magnifying glass puts the caret in the field with its words selected.
   useEffect(() => {
     if (focus === 0) return;
@@ -113,7 +131,10 @@ export function CardFindField() {
         onChange={(event) => setCardFindWords(event.target.value)}
         onKeyDown={(event) => {
           if (event.nativeEvent.isComposing) return;
-          if (event.key === "Enter") {
+          if (event.key === "Enter" && leavesOnEnter && !event.shiftKey) {
+            event.preventDefault();
+            leaveForCard(event.currentTarget);
+          } else if (event.key === "Enter") {
             event.preventDefault();
             stepCardFind(event.shiftKey ? -1 : 1);
           } else if (event.key === "Escape") {

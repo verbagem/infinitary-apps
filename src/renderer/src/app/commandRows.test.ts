@@ -176,6 +176,13 @@ describe("command search's list", () => {
       },
       { id: "cards.maximize", label: "Maximize or restore card", keys: undefined, refusal: null },
       { id: "cards.find", label: "Find in this card", keys: "⌘F", refusal: null },
+      // INF-8998's plan: Vim's / is a command of its own, with no key in Legacy.
+      {
+        id: "cards.find-or-task",
+        label: "Find in this card or a task",
+        keys: undefined,
+        refusal: null,
+      },
       // The approved desktop annotation plan makes Point at a searchable keyboard command.
       {
         id: "cards.point-at",
@@ -229,6 +236,7 @@ describe("command search's list", () => {
       ["cards.decline", undefined],
       ["cards.maximize", undefined],
       ["cards.find", "⌘F"],
+      ["cards.find-or-task", undefined],
       ["cards.point-at", keyHint("cards.point-at", bindings)],
       ["cards.thread", "⌘\\"],
       ["cards.sound", undefined],

@@ -1,5 +1,5 @@
 ---
-source: 6f4237402f2fd3ab
+source: 4cf4afa0e0a4da4b
 title: Cartes et décisions
 description: Comment votre second et votre équipage vous apportent réponses et décisions sous forme de cartes, et comment y répondre.
 ---
@@ -134,6 +134,8 @@ Un compteur comme « 2 sur 7 » dit sur quel résultat vous êtes.
 - **Résultat suivant** : Entrée ou ⌘G (Ctrl+G sous Linux et Windows).
 - **Résultat précédent** : Maj+Entrée ou ⇧⌘G (Ctrl+Shift+G sous Linux et Windows).
 - **Fermer la recherche** : Échap.
+
+Avec les touches Vim ou Tmux, / ouvre la recherche dans la carte affichée, Entrée quitte le champ pour la carte en gardant les résultats surlignés, et N et Maj+N vont au résultat suivant et au précédent.
 
 La recherche parcourt toute la carte : son titre, son corps, ses sections repliées et son fil.
 Une section repliée s’ouvre quand le résultat s’y trouve.

@@ -1,5 +1,5 @@
 ---
-source: 6f4237402f2fd3ab
+source: 4cf4afa0e0a4da4b
 title: Tarjetas y decisiones
 description: Cómo tu primer oficial y tu tripulación te traen respuestas y decisiones como tarjetas, y cómo responderlas.
 ---
@@ -134,6 +134,8 @@ Un contador como «2 de 7» dice en qué coincidencia estás.
 - **Siguiente coincidencia**: Enter o ⌘G (Ctrl+G en Linux y Windows).
 - **Coincidencia anterior**: Shift+Enter o ⇧⌘G (Ctrl+Shift+G en Linux y Windows).
 - **Cerrar la búsqueda**: Escape.
+
+Con las teclas de Vim o Tmux, / abre la búsqueda en la tarjeta en pantalla, Enter sale del campo hacia la tarjeta con las coincidencias aún resaltadas, y N y Shift+N van a la coincidencia siguiente y a la anterior.
 
 Busca en toda la tarjeta: su título, su cuerpo, sus secciones plegadas y su hilo.
 Una sección plegada se abre cuando la coincidencia está dentro.

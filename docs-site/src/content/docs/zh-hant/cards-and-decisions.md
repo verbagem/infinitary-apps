@@ -1,5 +1,5 @@
 ---
-source: 6f4237402f2fd3ab
+source: 4cf4afa0e0a4da4b
 title: 卡片與決定
 description: 你的大副和船員如何用卡片帶給你答案和決定，以及你要怎麼回覆。
 ---
@@ -134,6 +134,8 @@ description: 你的大副和船員如何用卡片帶給你答案和決定，以�
 - **下一個相符項目**：Enter 或 ⌘G（Linux 和 Windows 上是 Ctrl+G）。
 - **上一個相符項目**：Shift+Enter 或 ⇧⌘G（Linux 和 Windows 上是 Ctrl+Shift+G）。
 - **關閉尋找**：Escape。
+
+使用 Vim 或 Tmux 按鍵時，/ 在畫面上的卡片中開啟尋找，Enter 離開輸入框回到卡片，相符項目仍保持醒目標示，N 和 Shift+N 跳到下一個和上一個相符項目。
 
 它會找遍整張卡片：標題、內文、收合的段落和討論串。
 相符項目在收合的段落裡時，那個段落會展開。

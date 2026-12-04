@@ -154,6 +154,9 @@ function findRefusal(s: RefusalState): string | null {
   return entry && cardFindable(entry) ? null : m.refuseThisCardCannotBeFound();
 }
 
+/** The Tasks panel's Find a task, which `cards.find-or-task` runs where no card can be found. */
+export const FIND_A_TASK = "panel:now/find" satisfies PanelCommandId;
+
 /** The next or previous match: only while the find field is open. */
 function findStepRefusal(s: RefusalState, facts: WindowFacts): string | null {
   return findRefusal(s) ?? (facts.cardFinding ? null : m.refuseNothingIsBeingFound());
@@ -278,6 +281,7 @@ const WAITS_FOR_CARD = new Set<ShellCommandId>([
   "cards.find",
   "cards.find-next",
   "cards.find-previous",
+  "cards.find-or-task",
   "focus.card-reply",
 ]);
 
@@ -388,6 +392,9 @@ const REFUSALS: Readonly<
   "cards.find": findRefusal,
   "cards.find-next": (s, facts) => findStepRefusal(s, facts),
   "cards.find-previous": (s, facts) => findStepRefusal(s, facts),
+  // The shown card where it can be found, otherwise a task: refused only when neither can run.
+  "cards.find-or-task": (s, facts) =>
+    findRefusal(s) === null ? null : (facts.panelCommand?.(FIND_A_TASK, s.recording) ?? null),
   // A thread exists once its first message is sent; a recording keeps focus
   // where its words will go.
   "cards.next-revision": (s) => {

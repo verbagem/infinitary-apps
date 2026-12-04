@@ -1,5 +1,5 @@
 ---
-source: 6f4237402f2fd3ab
+source: 4cf4afa0e0a4da4b
 title: 卡片和决定
 description: 你的大副和船员们如何以卡片的形式给你带来回答和决定，以及如何回应它们。
 ---
@@ -134,6 +134,8 @@ description: 你的大副和船员们如何以卡片的形式给你带来回答�
 - **下一个匹配**：Enter 或 ⌘G（Linux 和 Windows 上为 Ctrl+G）。
 - **上一个匹配**：Shift+Enter 或 ⇧⌘G（Linux 和 Windows 上为 Ctrl+Shift+G）。
 - **关闭查找**：Escape。
+
+使用 Vim 或 Tmux 按键时，/ 在屏幕上的卡片中打开查找，Enter 离开输入框回到卡片，匹配仍保持高亮，N 和 Shift+N 跳到下一个和上一个匹配。
 
 它会查找整张卡片：标题、正文、折叠的部分和讨论。
 匹配位于折叠的部分中时，那个部分会展开。

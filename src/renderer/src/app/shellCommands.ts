@@ -31,7 +31,7 @@ import { checkModels, offersModelCheck } from "../settings/modelChecks";
 import { startSecretsMove } from "../settings/secretsMove";
 import { signInsInSecrets } from "../settings/WebsiteSignInsSection";
 import { cardReadyForCommands, cardStage } from "./cardStage";
-import { commandRefusal, type WindowFacts } from "./commandRefusals";
+import { commandRefusal, FIND_A_TASK, type WindowFacts } from "./commandRefusals";
 import { mainMessageRefusal } from "./composer";
 import { landLostFocus, typingWhereFocusRested } from "./focusLanding";
 import { available, modalOpen } from "./focusRecovery";
@@ -442,6 +442,10 @@ const SHELL_COMMANDS: Readonly<Record<ShellCommandId, (via: CommandVia) => void>
   "cards.find": () => openCardFind(false),
   "cards.find-next": () => stepCardFind(1),
   "cards.find-previous": () => stepCardFind(-1),
+  "cards.find-or-task": (via) => {
+    if (windowCommandRefusal("cards.find") === null) openCardFind(false);
+    else runWindowCommand(FIND_A_TASK, via);
+  },
   "cards.next-revision": () =>
     toShownPart(cardBody, (body) =>
       body.dispatchEvent(new Event("fm-next-revision", { bubbles: true })),

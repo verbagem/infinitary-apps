@@ -884,6 +884,7 @@
 "commandCardsDoneWords" = "بطاقة, ملاحظة, إجابة, تم, فهمت";
 "commandCardsFind" = "البحث في هذه البطاقة";
 "commandCardsFindNext" = "إيجاد التطابق التالي";
+"commandCardsFindOrTask" = "البحث في هذه البطاقة أو عن مهمة";
 "commandCardsFindPrevious" = "إيجاد التطابق السابق";
 "commandCardsFindWords" = "بحث, إيجاد, كلمات, نص, تطابق, تمييز";
 "commandCardsGoTo" = "الانتقال إلى بطاقة";

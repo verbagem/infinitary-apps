@@ -641,6 +641,22 @@ export const KEYBOARD_COMMANDS = {
     risk: "navigate",
     keys: [{ key: "g", meta: true, shift: true }],
   },
+  // INF-8998's plan: Vim's / searches what is in front of the person, the
+  // shown card, or the tasks when no card is shown. One key runs one
+  // command, so this is its own command, with no key outside Vim and tmux.
+  "cards.find-or-task": {
+    get label() {
+      return m.commandCardsFindOrTask();
+    },
+    get searchWords() {
+      return searchWords(m.commandCardsFindWords());
+    },
+    scope: "window",
+    runs: "shell",
+    repeat: false,
+    risk: "navigate",
+    keys: [],
+  },
   "cards.next-revision": {
     get label() {
       return m.commandCardsNextRevision();

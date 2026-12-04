@@ -92,8 +92,9 @@ import { TabItem, Tabs } from '@astrojs/starlight/components';
 | رفض كل خيارات البطاقة | — | — |
 | تكبير البطاقة أو استعادتها | <kbd>⌃W O</kbd> في غير أثناء الكتابة | — |
 | البحث في هذه البطاقة | <kbd>⌘F</kbd> | <kbd>Ctrl+F</kbd> |
-| إيجاد التطابق التالي | <kbd>⌘G</kbd> | <kbd>Ctrl+G</kbd> |
-| إيجاد التطابق السابق | <kbd>⇧⌘G</kbd> | <kbd>Ctrl+Shift+G</kbd> |
+| إيجاد التطابق التالي | <kbd>N</kbd> في غير أثناء الكتابة, <kbd>⌘G</kbd> | <kbd>N</kbd> في غير أثناء الكتابة, <kbd>Ctrl+G</kbd> |
+| إيجاد التطابق السابق | <kbd>⇧N</kbd> في غير أثناء الكتابة, <kbd>⇧⌘G</kbd> | <kbd>Shift+N</kbd> في غير أثناء الكتابة, <kbd>Ctrl+Shift+G</kbd> |
+| البحث في هذه البطاقة أو عن مهمة | <kbd>&#47;</kbd> في غير أثناء الكتابة | <kbd>&#47;</kbd> في غير أثناء الكتابة |
 | الانتقال إلى المنطقة المعد&#1617;لة التالية | <kbd>&#93; C</kbd> في غير أثناء الكتابة | <kbd>&#93; C</kbd> في غير أثناء الكتابة |
 | الانتقال إلى السؤال التالي | <kbd>&#125;</kbd> في غير أثناء الكتابة, <kbd>⌘J</kbd> | <kbd>&#125;</kbd> في غير أثناء الكتابة, <kbd>Ctrl+J</kbd> |
 | الانتقال إلى السؤال السابق | <kbd>&#123;</kbd> في غير أثناء الكتابة, <kbd>⇧⌘J</kbd> | <kbd>&#123;</kbd> في غير أثناء الكتابة, <kbd>Ctrl+Shift+J</kbd> |
@@ -117,7 +118,7 @@ import { TabItem, Tabs } from '@astrojs/starlight/components';
 | عرض المتصفح | — | — |
 | علامة التبويب التالية | <kbd>G T</kbd> في غير أثناء الكتابة, <kbd>⌃⇥</kbd> | <kbd>G T</kbd> في غير أثناء الكتابة |
 | علامة التبويب السابقة | <kbd>G ⇧T</kbd> في غير أثناء الكتابة, <kbd>⌃⇧⇥</kbd> | <kbd>G Shift+T</kbd> في غير أثناء الكتابة |
-| البحث عن مهمة | <kbd>&#47;</kbd> في غير أثناء الكتابة, <kbd>⇧⌘F</kbd> | <kbd>&#47;</kbd> في غير أثناء الكتابة, <kbd>Ctrl+Shift+F</kbd> |
+| البحث عن مهمة | <kbd>⇧⌘F</kbd> | <kbd>Ctrl+Shift+F</kbd> |
 | فتح لوح المهام | <kbd>G B</kbd> في غير أثناء الكتابة, <kbd>⌘B</kbd> | <kbd>G B</kbd> في غير أثناء الكتابة, <kbd>Ctrl+B</kbd> |
 | البحث في لوح المهام | — | — |
 | عرض قائمة المهام المؤجلة | — | — |
@@ -223,6 +224,7 @@ import { TabItem, Tabs } from '@astrojs/starlight/components';
 | البحث في هذه البطاقة | <kbd>⌘F</kbd> | <kbd>Alt+S</kbd> |
 | إيجاد التطابق التالي | <kbd>⌘G</kbd> | <kbd>F3</kbd> |
 | إيجاد التطابق السابق | <kbd>⇧⌘G</kbd> | <kbd>Shift+F3</kbd>, <kbd>Ctrl+Shift+G</kbd> |
+| البحث في هذه البطاقة أو عن مهمة | — | — |
 | الانتقال إلى المنطقة المعد&#1617;لة التالية | — | — |
 | الانتقال إلى السؤال التالي | <kbd>⌃X ↓</kbd>, <kbd>⌘J</kbd> | <kbd>Ctrl+X ↓</kbd> في غير أثناء الكتابة, <kbd>Ctrl+J</kbd> |
 | الانتقال إلى السؤال السابق | <kbd>⌃X ↑</kbd>, <kbd>⇧⌘J</kbd> | <kbd>Ctrl+X ↑</kbd> في غير أثناء الكتابة, <kbd>Ctrl+Shift+J</kbd> |
@@ -352,6 +354,7 @@ import { TabItem, Tabs } from '@astrojs/starlight/components';
 | البحث في هذه البطاقة | <kbd>⌘F</kbd> | <kbd>Ctrl+F</kbd> |
 | إيجاد التطابق التالي | <kbd>⌘G</kbd> | <kbd>Ctrl+G</kbd> |
 | إيجاد التطابق السابق | <kbd>⇧⌘G</kbd> | <kbd>Ctrl+Shift+G</kbd> |
+| البحث في هذه البطاقة أو عن مهمة | — | — |
 | الانتقال إلى المنطقة المعد&#1617;لة التالية | <kbd>F7</kbd> | <kbd>F7</kbd> |
 | الانتقال إلى السؤال التالي | <kbd>F8</kbd>, <kbd>⌘J</kbd> | <kbd>F8</kbd>, <kbd>Ctrl+J</kbd> |
 | الانتقال إلى السؤال السابق | <kbd>⇧F8</kbd>, <kbd>⇧⌘J</kbd> | <kbd>Shift+F8</kbd>, <kbd>Ctrl+Shift+J</kbd> |
@@ -479,8 +482,9 @@ import { TabItem, Tabs } from '@astrojs/starlight/components';
 | رفض كل خيارات البطاقة | — | — |
 | تكبير البطاقة أو استعادتها | <kbd>⌃W O</kbd> في غير أثناء الكتابة, <kbd>⌃B Z</kbd> | <kbd>Ctrl+B Z</kbd> |
 | البحث في هذه البطاقة | <kbd>⌘F</kbd> | <kbd>Ctrl+F</kbd> |
-| إيجاد التطابق التالي | <kbd>⌘G</kbd> | <kbd>Ctrl+G</kbd> |
-| إيجاد التطابق السابق | <kbd>⇧⌘G</kbd> | <kbd>Ctrl+Shift+G</kbd> |
+| إيجاد التطابق التالي | <kbd>N</kbd> في غير أثناء الكتابة, <kbd>⌘G</kbd> | <kbd>N</kbd> في غير أثناء الكتابة, <kbd>Ctrl+G</kbd> |
+| إيجاد التطابق السابق | <kbd>⇧N</kbd> في غير أثناء الكتابة, <kbd>⇧⌘G</kbd> | <kbd>Shift+N</kbd> في غير أثناء الكتابة, <kbd>Ctrl+Shift+G</kbd> |
+| البحث في هذه البطاقة أو عن مهمة | <kbd>&#47;</kbd> في غير أثناء الكتابة | <kbd>&#47;</kbd> في غير أثناء الكتابة |
 | الانتقال إلى المنطقة المعد&#1617;لة التالية | <kbd>&#93; C</kbd> في غير أثناء الكتابة | <kbd>&#93; C</kbd> في غير أثناء الكتابة |
 | الانتقال إلى السؤال التالي | <kbd>&#125;</kbd> في غير أثناء الكتابة, <kbd>⌘J</kbd> | <kbd>&#125;</kbd> في غير أثناء الكتابة, <kbd>Ctrl+J</kbd> |
 | الانتقال إلى السؤال السابق | <kbd>&#123;</kbd> في غير أثناء الكتابة, <kbd>⇧⌘J</kbd> | <kbd>&#123;</kbd> في غير أثناء الكتابة, <kbd>Ctrl+Shift+J</kbd> |
@@ -504,7 +508,7 @@ import { TabItem, Tabs } from '@astrojs/starlight/components';
 | عرض المتصفح | — | — |
 | علامة التبويب التالية | <kbd>G T</kbd> في غير أثناء الكتابة, <kbd>⌃⇥</kbd> | <kbd>G T</kbd> في غير أثناء الكتابة |
 | علامة التبويب السابقة | <kbd>G ⇧T</kbd> في غير أثناء الكتابة, <kbd>⌃⇧⇥</kbd> | <kbd>G Shift+T</kbd> في غير أثناء الكتابة |
-| البحث عن مهمة | <kbd>&#47;</kbd> في غير أثناء الكتابة, <kbd>⇧⌘F</kbd>, <kbd>⌃B W</kbd>, <kbd>⌃B F</kbd> | <kbd>&#47;</kbd> في غير أثناء الكتابة, <kbd>Ctrl+Shift+F</kbd>, <kbd>Ctrl+B W</kbd>, <kbd>Ctrl+B F</kbd> |
+| البحث عن مهمة | <kbd>⌃B W</kbd>, <kbd>⌃B F</kbd>, <kbd>⇧⌘F</kbd> | <kbd>Ctrl+B W</kbd>, <kbd>Ctrl+B F</kbd>, <kbd>Ctrl+Shift+F</kbd> |
 | فتح لوح المهام | <kbd>G B</kbd> في غير أثناء الكتابة, <kbd>⌘B</kbd> | <kbd>G B</kbd> في غير أثناء الكتابة |
 | البحث في لوح المهام | — | — |
 | عرض قائمة المهام المؤجلة | — | — |
@@ -610,6 +614,7 @@ import { TabItem, Tabs } from '@astrojs/starlight/components';
 | البحث في هذه البطاقة | <kbd>⌘F</kbd> | <kbd>Ctrl+F</kbd> |
 | إيجاد التطابق التالي | <kbd>⌘G</kbd> | <kbd>Ctrl+G</kbd> |
 | إيجاد التطابق السابق | <kbd>⇧⌘G</kbd> | <kbd>Ctrl+Shift+G</kbd> |
+| البحث في هذه البطاقة أو عن مهمة | — | — |
 | الانتقال إلى المنطقة المعد&#1617;لة التالية | — | — |
 | الانتقال إلى السؤال التالي | <kbd>⌘J</kbd> | <kbd>Ctrl+J</kbd> |
 | الانتقال إلى السؤال السابق | <kbd>⇧⌘J</kbd> | <kbd>Ctrl+Shift+J</kbd> |

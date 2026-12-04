@@ -940,6 +940,7 @@ public enum PhoneMessages {
     public static func `commandCardsDoneWords`() -> String { PhoneWords.format("commandCardsDoneWords", []) }
     public static func `commandCardsFind`() -> String { PhoneWords.format("commandCardsFind", []) }
     public static func `commandCardsFindNext`() -> String { PhoneWords.format("commandCardsFindNext", []) }
+    public static func `commandCardsFindOrTask`() -> String { PhoneWords.format("commandCardsFindOrTask", []) }
     public static func `commandCardsFindPrevious`() -> String { PhoneWords.format("commandCardsFindPrevious", []) }
     public static func `commandCardsFindWords`() -> String { PhoneWords.format("commandCardsFindWords", []) }
     public static func `commandCardsGoTo`() -> String { PhoneWords.format("commandCardsGoTo", []) }
@@ -6818,6 +6819,7 @@ extension PhoneWords {
         "commandCardsDoneWords": [],
         "commandCardsFind": [],
         "commandCardsFindNext": [],
+        "commandCardsFindOrTask": [],
         "commandCardsFindPrevious": [],
         "commandCardsFindWords": [],
         "commandCardsGoTo": [],

@@ -1,5 +1,5 @@
 ---
-source: 6f4237402f2fd3ab
+source: 4cf4afa0e0a4da4b
 title: 카드와 결정
 description: 일등항해사와 선원들이 답과 결정을 카드로 가져오는 방식과, 카드에 답하는 방법이에요.
 ---
@@ -134,6 +134,8 @@ Infinitary 기본 윈도우에서 선택한 글을 오른쪽 클릭하면 **복�
 - **다음 일치 항목**: Enter 또는 ⌘G(Linux와 Windows에서는 Ctrl+G).
 - **이전 일치 항목**: Shift+Enter 또는 ⇧⌘G(Linux와 Windows에서는 Ctrl+Shift+G).
 - **찾기 닫기**: Escape.
+
+Vim 또는 Tmux 키에서는 /로 화면의 카드에서 찾기를 열고, Enter로 일치 항목을 강조한 채 필드에서 카드로 나가며, N과 Shift+N으로 다음과 이전 일치 항목으로 이동합니다.
 
 카드 전체를 찾아요: 제목, 본문, 접힌 섹션, 스레드까지요.
 일치 항목이 접힌 섹션 안에 있으면 그 섹션이 열려요.

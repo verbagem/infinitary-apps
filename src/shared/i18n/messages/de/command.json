@@ -31,6 +31,7 @@
   "commandCardsDoneWords": "Karte, Notiz, Antwort, fertig, verstanden",
   "commandCardsFind": "In dieser Karte suchen",
   "commandCardsFindNext": "Nächsten Treffer suchen",
+  "commandCardsFindOrTask": "In dieser Karte oder nach einer Aufgabe suchen",
   "commandCardsFindPrevious": "Vorherigen Treffer suchen",
   "commandCardsFindWords": "suchen, finden, Wörter, Text, Treffer, hervorheben",
   "commandCardsGoTo": "Zu einer Karte wechseln",

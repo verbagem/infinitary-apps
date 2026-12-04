@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "vim-keys-find-in-card",
+      "kind": "improvement",
+      "area": "cards",
+      "title": "Vim keys step through the words you find in a card",
+      "body": "With the Vim or Tmux keys, / opens find on the card you are looking at, or finds a task when no card is shown. Press Enter to leave the find field for the card with its matches still lit, then N and Shift+N go to the next and the previous match. ⌘F or / takes you back to the field.",
+      "noPicture": "Only the keys change: the find field and its lit matches look as they did.",
+      "docsSite": ["cards-and-decisions"],
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

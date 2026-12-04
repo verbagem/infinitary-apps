@@ -31,6 +31,7 @@
   "commandCardsDoneWords": "カード, お知らせ, 回答, 完了, 了解",
   "commandCardsFind": "このカード内を検索",
   "commandCardsFindNext": "次の一致を検索",
+  "commandCardsFindOrTask": "このカード内またはタスクを検索",
   "commandCardsFindPrevious": "前の一致を検索",
   "commandCardsFindWords": "検索, 探す, 言葉, テキスト, 一致, ハイライト",
   "commandCardsGoTo": "カードに移動",

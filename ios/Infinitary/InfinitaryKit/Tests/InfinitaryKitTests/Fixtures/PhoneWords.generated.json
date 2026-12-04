@@ -934,6 +934,7 @@
   {"said":{"m":"commandCardsDoneWords"},"words":"card, note, answer, done, got it"},
   {"said":{"m":"commandCardsFind"},"words":"Find in this card"},
   {"said":{"m":"commandCardsFindNext"},"words":"Find next match"},
+  {"said":{"m":"commandCardsFindOrTask"},"words":"Find in this card or a task"},
   {"said":{"m":"commandCardsFindPrevious"},"words":"Find previous match"},
   {"said":{"m":"commandCardsFindWords"},"words":"search, look for, words, text, match, highlight"},
   {"said":{"m":"commandCardsGoTo"},"words":"Go to a card"},

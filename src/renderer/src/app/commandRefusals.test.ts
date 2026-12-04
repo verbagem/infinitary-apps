@@ -58,6 +58,22 @@ const HOME: RefusalState = {
 const CLEAR: WindowFacts = { dialogOpen: false };
 
 describe("why a window command cannot run now", () => {
+  // INF-8998's plan, the captain's answer "Search the shown card; Find a task
+  // keeps ⇧⌘F": Vim's / finds in the shown card, or a task where none is shown.
+  it("refuses Find in this card or a task only when neither can run", () => {
+    const findATask = panelCommandId("now", "find");
+    const tasks = (refusal: string | null): WindowFacts => ({
+      ...CLEAR,
+      panelCommand: (id) => (id === findATask ? refusal : "another panel's command"),
+    });
+    const noCard = { ...HOME, cards: [] };
+    expect(commandRefusal("cards.find-or-task", HOME, tasks("The Tasks panel is off"))).toBeNull();
+    expect(commandRefusal("cards.find-or-task", noCard, tasks(null))).toBeNull();
+    expect(commandRefusal("cards.find-or-task", noCard, tasks("The Tasks panel is off"))).toBe(
+      "The Tasks panel is off",
+    );
+  });
+
   // INF-7928, approved part 2: the selection does not take per-card commands before it arrives.
   it("refuses commands on the arriving card but keeps stack navigation available", () => {
     const arriving = { ...CLEAR, cardArriving: true };
@@ -83,6 +99,7 @@ describe("why a window command cannot run now", () => {
       "cards.find",
       "cards.find-next",
       "cards.find-previous",
+      "cards.find-or-task",
       "focus.card-reply",
     ] as const) {
       expect(commandRefusal(command, state, arriving)).toBe("The card is still coming up");

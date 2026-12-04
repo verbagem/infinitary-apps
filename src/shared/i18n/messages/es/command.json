@@ -31,6 +31,7 @@
   "commandCardsDoneWords": "tarjeta, nota, respuesta, hecho, entendido",
   "commandCardsFind": "Buscar en esta tarjeta",
   "commandCardsFindNext": "Buscar la siguiente coincidencia",
+  "commandCardsFindOrTask": "Buscar en esta tarjeta o una tarea",
   "commandCardsFindPrevious": "Buscar la coincidencia anterior",
   "commandCardsFindWords": "buscar, encontrar, palabras, texto, coincidencia, resaltar",
   "commandCardsGoTo": "Ir a una tarjeta",

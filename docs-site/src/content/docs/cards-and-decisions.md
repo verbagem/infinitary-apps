@@ -134,6 +134,8 @@ A count such as "2 of 7" says which match you are on.
 - **Previous match**: Shift+Enter or ⇧⌘G (Ctrl+Shift+G on Linux and Windows).
 - **Close find**: Escape.
 
+With the Vim or Tmux keys, / opens find on the card on screen, Enter leaves the field for the card with the matches still lit, and N and Shift+N go to the next and the previous match.
+
 It looks through the whole card: its title, its body, its folded sections and its thread.
 A folded section opens when the match is inside it.
 It works the same in a past card, in [the whole conversation](/the-first-mate/#the-whole-conversation) and on a task's card, except on its Browser tab.

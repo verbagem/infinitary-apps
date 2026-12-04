@@ -1,5 +1,5 @@
 ---
-source: 6f4237402f2fd3ab
+source: 4cf4afa0e0a4da4b
 title: Cartões e decisões
 description: Como o seu imediato e a sua tripulação trazem respostas e decisões para você em cartões, e como respondê-los.
 ---
@@ -134,6 +134,8 @@ Um contador como “2 de 7” diz em qual resultado você está.
 - **Próximo resultado**: Enter ou ⌘G (Ctrl+G no Linux e no Windows).
 - **Resultado anterior**: Shift+Enter ou ⇧⌘G (Ctrl+Shift+G no Linux e no Windows).
 - **Fechar a busca**: Escape.
+
+Com as teclas do Vim ou do Tmux, / abre a busca no cartão na tela, Enter sai do campo para o cartão com os resultados ainda destacados, e N e Shift+N vão para o próximo resultado e para o anterior.
 
 A busca percorre o cartão inteiro: o título, o corpo, as seções recolhidas e a conversa do cartão.
 Uma seção recolhida se abre quando o resultado está dentro dela.

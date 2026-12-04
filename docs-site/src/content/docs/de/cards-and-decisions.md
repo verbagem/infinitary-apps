@@ -1,5 +1,5 @@
 ---
-source: 6f4237402f2fd3ab
+source: 4cf4afa0e0a4da4b
 title: Karten und Entscheidungen
 description: Wie dein erster Offizier und deine Crew dir Antworten und Entscheidungen als Karten bringen und wie du sie beantwortest.
 ---
@@ -134,6 +134,8 @@ Ein Zähler wie „2 von 7“ sagt, bei welchem Treffer du bist.
 - **Nächster Treffer**: Enter oder ⌘G (Ctrl+G unter Linux und Windows).
 - **Vorheriger Treffer**: Shift+Enter oder ⇧⌘G (Ctrl+Shift+G unter Linux und Windows).
 - **Suche schließen**: Esc.
+
+Mit den Vim- oder Tmux-Tasten öffnet / die Suche in der angezeigten Karte, Enter verlässt das Feld zur Karte, die Treffer bleiben hervorgehoben, und N und Shift+N springen zum nächsten und vorherigen Treffer.
 
 Die Suche geht durch die ganze Karte: ihren Titel, ihren Text, ihre eingeklappten Abschnitte und ihren Verlauf.
 Ein eingeklappter Abschnitt öffnet sich, wenn der Treffer darin liegt.

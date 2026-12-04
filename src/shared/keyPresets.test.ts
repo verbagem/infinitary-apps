@@ -102,6 +102,33 @@ describe("each preset", () => {
       });
     }
 
+  // INF-8998's plan: in Vim and tmux, n and ⇧N step through a card's matches
+  // outside a text field, beside ⌘G and ⇧⌘G, and / finds in the shown card or
+  // a task while Find a task keeps ⇧⌘F; the other presets keep their keys.
+  it("gives Vim and tmux n, ⇧N and / for finding, and no other preset", () => {
+    const n = { key: "n", when: "not-typing" } as const;
+    const shiftN = { key: "n", shift: true, when: "not-typing" } as const;
+    const slash = { key: "/", when: "not-typing" } as const;
+    for (const preset of ["vim", "tmux"] as const) {
+      const bindings = resolveBindings(presetKeymap(preset), panels);
+      expect(keysOf(bindings, "cards.find-next")).toEqual([n, { key: "g", meta: true }]);
+      expect(keysOf(bindings, "cards.find-previous")).toEqual([
+        shiftN,
+        { key: "g", meta: true, shift: true },
+      ]);
+      expect(keysOf(bindings, "cards.find-or-task")).toEqual([slash]);
+      expect(keysOf(bindings, panelCommandId("now", "find"))).toContainEqual({
+        key: "f",
+        meta: true,
+        shift: true,
+      });
+      expect(keysOf(bindings, panelCommandId("now", "find"))).not.toContainEqual(slash);
+    }
+    for (const preset of ["emacs", "vscode", "legacy"] as const)
+      for (const id of ["cards.find-next", "cards.find-previous", "cards.find-or-task"] as const)
+        expect(presetKeys(preset, id)).toEqual(DEFAULT_BINDINGS[id]);
+  });
+
   it("Legacy is the catalog's own keys", () => {
     for (const id of COMMAND_IDS) expect(presetKeys("legacy", id)).toEqual(DEFAULT_BINDINGS[id]);
   });

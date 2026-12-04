@@ -884,6 +884,7 @@
 "commandCardsDoneWords" = "卡片, 筆記, 回答, 完成, 知道了";
 "commandCardsFind" = "在這張卡片中尋找";
 "commandCardsFindNext" = "尋找下一個相符項目";
+"commandCardsFindOrTask" = "在這張卡片中尋找或搜尋任務";
 "commandCardsFindPrevious" = "尋找上一個相符項目";
 "commandCardsFindWords" = "搜尋, 尋找, 文字, 文本, 相符, 醒目標示";
 "commandCardsGoTo" = "前往卡片";

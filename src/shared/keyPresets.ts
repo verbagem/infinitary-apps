@@ -80,7 +80,8 @@ const cmdK = (second: KeyChord): KeyBinding => pair(cmd("k"), second);
 /**
  * Vim: every ⌘ key of today stays, listed after Vim's own so a hint names
  * Vim's, and while the person is not typing h j k
- * l move, g starts a "go to", : searches commands, / finds a task and Ctrl+W
+ * l move, g starts a "go to", : searches commands, / finds in the shown card
+ * or, with none shown, a task, n and N step through its matches, and Ctrl+W
  * moves between the window's parts. Anywhere, Ctrl+N and Ctrl+P move down
  * and up, Ctrl+[ cancels and Ctrl+Tab steps through a card's tabs. While
  * typing, Ctrl+W, U, K and Y keep editing text.
@@ -117,10 +118,15 @@ const VIM: PresetTable = {
   "cards.thread": withLegacy("cards.thread", bare("z", {}, { key: "a" })),
   "cards.next-tab": [go("t"), ctrl("Tab")],
   "cards.previous-tab": [go("t", true), ctrl("Tab", true)],
+  // Vim's search: / finds in the shown card, and Find a task where none is
+  // shown; n and ⇧N step through the matches once Enter leaves the field.
+  "cards.find-or-task": [bare("/")],
+  "cards.find-next": withLegacy("cards.find-next", bare("n")),
+  "cards.find-previous": withLegacy("cards.find-previous", bare("n", { shift: true })),
   "settings.open": withLegacy("settings.open", go("s")),
   "settings.keyboard": [bare("?")],
   "project-focus.open": withLegacy("project-focus.open", go("p")),
-  "panel:now/find": [bare("/"), cmd("f", true)],
+  "panel:now/find": [cmd("f", true)],
   "panel:now/board": [go("b"), cmd("b")],
   // Ctrl+P moves up anywhere, which in the main message brings back the last one.
   "message.recall": [{ key: "ArrowUp" }],
@@ -354,14 +360,19 @@ function sameKeys(a: KeyBinding, b: KeyBinding): boolean {
 /**
  * A command's tmux keys on a system: Vim's, less any that the prefix takes
  * (⌃B pages up in Vim, so with tmux's own prefix it does not), with the
- * prefix layer's listed after Vim's own and before the catalog's keys Vim
- * keeps (a panel's suggested key Vim keeps is not split out), so a hint names a key of tmux's own (the captain's pick "Show each
- * preset's own keys first"). The prefix is pressed as it is, on every system.
+ * prefix layer's listed after Vim's own and before the catalog's keys, or a
+ * panel's suggested key, that Vim keeps, so a hint names a key of tmux's own
+ * (the captain's pick "Show each preset's own keys first"). The prefix is
+ * pressed as it is, on every system.
  */
 function tmuxKeys(id: AnyCommandId, system: KeySystem, prefix: KeyChord): readonly KeyBinding[] {
   const vim = presetKeys("vim", id, system).filter((binding) => !sameChord(binding, prefix));
-  const legacy = isCatalogCommand(id) ? systemKeys(KEYBOARD_COMMANDS[id].keys, system) : [];
-  const isKept = (binding: KeyBinding) => legacy.some((old) => sameKeys(old, binding));
+  const catalog = isCatalogCommand(id);
+  const legacy = catalog ? systemKeys(KEYBOARD_COMMANDS[id].keys, system) : [];
+  // A panel's command in Vim's table keeps the key its panel suggests, which
+  // works anywhere, beside Vim's plain keys: that key is kept, not Vim's own.
+  const isKept = (binding: KeyBinding) =>
+    catalog ? legacy.some((old) => sameKeys(old, binding)) : binding.when !== "not-typing";
   return [
     ...vim.filter((binding) => !isKept(binding)),
     ...(TMUX_LAYER[id] ?? []).map((second) => prefixed(prefix, second)),
