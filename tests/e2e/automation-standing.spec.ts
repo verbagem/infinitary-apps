@@ -346,7 +346,7 @@ test("a rule's run files its reader's reproduce step with no card on Start it, i
       .poll(
         () =>
           filedOnStanding(app, reader?.key ?? "").some((raw) =>
-            raw.includes(`as ${after?.key}, kept for later`),
+            raw.includes(`as ${after?.key}, offer plan with choice later, kept for later`),
           ),
         { timeout: 45_000 },
       )
