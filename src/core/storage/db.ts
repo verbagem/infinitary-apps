@@ -17,7 +17,6 @@ import { migrateChanges } from "./migrateChanges";
 import {
   addHousekeepingIndexes,
   addPluginKind,
-  addTaskPin,
   guardStableWriteAsks,
   MIGRATIONS,
 } from "./migrations";
@@ -30,6 +29,7 @@ import {
   recordPersistedFormat,
   UnsupportedSavedDataError,
 } from "./savedDataCompatibility";
+import { addTaskPin } from "./taskPinMigration";
 import {
   migrateTaskDeliveryRecords,
   migrateTaskExecution,
