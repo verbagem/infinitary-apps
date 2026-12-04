@@ -1,6 +1,7 @@
 /** What the home asks a computer that runs work to open, how a conversation there opens again, and what it confirmed it opened against what the home asked. */
+import { ANTIGRAVITY_PROVIDER_ID } from "@shared/antigravity";
 import { offeringKey } from "@shared/modelSlots";
-import { backendForProvider } from "@shared/providers";
+import { backendForProvider, catalogEntry } from "@shared/providers";
 import { type PlacedSpec, placedSpecSchema } from "@shared/work";
 import { type ContractChangeName, contractChange } from "../connection/contractChanges";
 import { compactionNow } from "../session/compaction";
@@ -13,6 +14,40 @@ const REASONING_ABOVE_XHIGH = contractChange("reasoning-max");
 
 /** A session spec for a rolling session, the only shape a conversation held on another computer serves. */
 export type HeldSpec = SessionSpec & { shape: Extract<SessionShape, { turns: "rolling" }> };
+
+/**
+ * Refuses a session a conversation held on another computer cannot serve:
+ * one for another computer or backend, one that is not rolling, and one
+ * that is not a crewmate's conversation.
+ */
+export function refuseUnheld(
+  deviceId: string,
+  backend: SessionBackend,
+  spec: SessionSpec,
+): asserts spec is HeldSpec {
+  const name =
+    backend === "pi"
+      ? "A Pi session"
+      : backend === "claude"
+        ? "A Claude session"
+        : (catalogEntry(ANTIGRAVITY_PROVIDER_ID)?.name ?? backend);
+  if (spec.machine !== deviceId)
+    throw new Error(`${name} held on another computer cannot run on machine ${spec.machine}.`);
+  if (spec.binding.backend !== backend)
+    throw new Error(
+      `${name} held on another computer cannot serve a ${spec.binding.backend} binding.`,
+    );
+  if (spec.shape.turns !== "rolling")
+    throw new Error(
+      `${name} held on another computer serves the coding built-ins on a rolling session only.`,
+    );
+  if (spec.builtins !== "coding")
+    throw new Error(`${name} held on another computer holds a crewmate's conversation only.`);
+  // The other computer's host rebuilds the spec with the whole coding set,
+  // so a fenced session would lose its fence there.
+  if (spec.fenced)
+    throw new Error(`${name} held on another computer cannot hold a fenced session.`);
+}
 
 /** Whether a computer on this contract confirmed it takes crew speed settings: 5.2 and later. */
 export function takesSpeed(version: string | undefined): boolean {

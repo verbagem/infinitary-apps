@@ -1,12 +1,10 @@
 import { existsSync, renameSync, statSync } from "node:fs";
-import { ANTIGRAVITY_PROVIDER_ID } from "@shared/antigravity";
 import { speaksChangePresentations, speaksKnowledge, speaksSeed } from "@shared/contractFeatures";
 import { COMPUTER, HERE, PLACE_SAID } from "@shared/deviceNames";
 import { awayWord, type ComputerReach, ownPlaceWord } from "@shared/devices";
 import type { FmEvent } from "@shared/events";
 import { said, saidLine } from "@shared/i18n/said";
 import type { InvokeRequest, InvokeResponse, WorkInvokeChannel } from "@shared/ipc";
-import { catalogEntry } from "@shared/providers";
 import { type ComputerSignIns, signInPlace } from "@shared/signIns";
 import {
   type PlacedEventRecord,
@@ -71,9 +69,9 @@ import {
   askedSpec,
   askReopen,
   confirmedSpec,
-  type HeldSpec,
   openOutcome,
   type ReopenProgress,
+  refuseUnheld,
   reopenedSpec,
   sameModel,
   takesSpeed,
@@ -1763,38 +1761,4 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
     if (names.length <= 1) return names[0] ?? "its tasks";
     return `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`;
   }
-}
-
-/**
- * Refuses a session a conversation held on another computer cannot serve:
- * one for another computer or backend, one that is not rolling, and one
- * that is not a crewmate's conversation.
- */
-function refuseUnheld(
-  deviceId: string,
-  backend: SessionBackend,
-  spec: SessionSpec,
-): asserts spec is HeldSpec {
-  const name =
-    backend === "pi"
-      ? "A Pi session"
-      : backend === "claude"
-        ? "A Claude session"
-        : (catalogEntry(ANTIGRAVITY_PROVIDER_ID)?.name ?? backend);
-  if (spec.machine !== deviceId)
-    throw new Error(`${name} held on another computer cannot run on machine ${spec.machine}.`);
-  if (spec.binding.backend !== backend)
-    throw new Error(
-      `${name} held on another computer cannot serve a ${spec.binding.backend} binding.`,
-    );
-  if (spec.shape.turns !== "rolling")
-    throw new Error(
-      `${name} held on another computer serves the coding built-ins on a rolling session only.`,
-    );
-  if (spec.builtins !== "coding")
-    throw new Error(`${name} held on another computer holds a crewmate's conversation only.`);
-  // The other computer's host rebuilds the spec with the whole coding set,
-  // so a fenced session would lose its fence there.
-  if (spec.fenced)
-    throw new Error(`${name} held on another computer cannot hold a fenced session.`);
 }
