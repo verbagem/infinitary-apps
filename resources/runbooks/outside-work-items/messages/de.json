@@ -11,5 +11,5 @@
   "startHelp": "Legt die Aufgabe ab und startet sie, wenn du diese Karte bestätigst.",
   "laterHelp": "Legt die Aufgabe ab, ohne sie zu starten.",
   "skipHelp": "Legt nichts ab.",
-  "welcomeHelp": "Legt nichts ab; das Crewmitglied fragt, ob es das Issue kennzeichnen und dort schreiben darf, dass ein Pull Request willkommen ist."
+  "welcomeHelp": "Legt nichts ab; das Crewmitglied fragt, ob es auf die Art des Projekts antworten darf, dass ein Pull Request willkommen ist."
 }

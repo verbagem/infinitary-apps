@@ -11,5 +11,5 @@
   "startHelp": "Files and starts its task when you approve this card.",
   "laterHelp": "Files its task without starting it.",
   "skipHelp": "Files nothing.",
-  "welcomeHelp": "Files nothing; its crewmate asks to label the issue and tell it a pull request is welcome."
+  "welcomeHelp": "Files nothing; its crewmate asks to reply that a pull request is welcome, the project's own way."
 }

@@ -11,5 +11,5 @@
   "startHelp": "在你核准這張卡片時建立並開始它的任務。",
   "laterHelp": "建立它的任務但不開始。",
   "skipHelp": "不建立任何任務。",
-  "welcomeHelp": "不建立任何任務；其船員會請求為議題加上標籤，並在議題中說明歡迎 pull request。"
+  "welcomeHelp": "不建立任何任務；其船員會請求按專案自己的方式回覆說歡迎 pull request。"
 }
