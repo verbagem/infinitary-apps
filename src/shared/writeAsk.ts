@@ -1,4 +1,5 @@
 import type { ChangeRequestKind } from "./forgeKinds";
+import { pickedChoice, type ReaderOfferChoice, type ReaderOfferRow } from "./readerOffers";
 
 /**
  * A write a crewmate asked to send where a project lives, kept on its task
@@ -93,19 +94,12 @@ export type WebReadAsk = {
 };
 
 /**
- * How a Build row's task starts (docs/agents-reach.md, "A reader's Build
- * rows"): a bug as a read-only reproduce step, an idea as a read-only plan.
- */
-export type BuildRowStart = "reproduce" | "plan";
-
-/**
  * An unsafe data reader's `file_followup` naming the open issue it answers
- * (docs/agents-reach.md, "A reader's Build rows"): kept on its task's
- * approval card as a Build row, unless the standing answer of the rule
- * whose run started the reader files it at once (docs/automation.md,
- * "Standing answers to offers to start work"). The captain's click files
- * the brief exactly as the row showed it, starts it on Start now, or files
- * nothing.
+ * and the runbook offer it proposes (docs/agents-reach.md, "A reader's offer
+ * rows"): kept on its task's approval card as a row, unless the standing
+ * answer of the rule whose run started the reader files it at once
+ * (docs/automation.md, "Standing answers to offers to start work"). The
+ * captain's pick on the row runs that choice's one effect.
  */
 export type BuildRowAsk = {
   id: string;
@@ -116,7 +110,13 @@ export type BuildRowAsk = {
   issue: number;
   /** The issue's page where the project lives, as the row links it. */
   issueUrl: string;
-  start: BuildRowStart;
+  /** What the row keeps of its offer; absent on a row an older build kept, which has `start`. */
+  offer?: ReaderOfferRow;
+  /**
+   * How a row an older build kept starts, which reads as the built-in offer
+   * of that id (docs/saved-data-compatibility.md, "Reader offers").
+   */
+  start?: "reproduce" | "plan";
   title: string;
   goal: string;
   why: string;
@@ -127,32 +127,28 @@ export type BuildRowAsk = {
   outcome?: WriteAskOutcome;
 };
 
-/** A Build row's three answers on its card, Start now the one it comes picked with. */
-export const BUILD_ROW_CHOICES = ["start", "later", "skip"] as const;
-export type BuildRowChoice = (typeof BUILD_ROW_CHOICES)[number];
 export const BUILD_ROW_FIELD = "inf-build-";
 export function buildRowFieldOf(askId: string): string {
   return `${BUILD_ROW_FIELD}${askId}`;
 }
 /**
- * Each Build row's answer as the click read it; a row the click carries no
- * reading of answers as its card drew it, Start now, as an unread write row
- * stays allowed (`notAllowedAsks`).
+ * A row's choice as the click read it; a row the click carries no reading
+ * of answers as its card drew it, with the choice it comes picked with, as
+ * an unread write row stays allowed (`notAllowedAsks`).
  */
 export function buildRowChoiceOf(
   answers: readonly { name: string; values: readonly string[] }[] | undefined,
   askId: string,
-): BuildRowChoice {
+  offer: Pick<ReaderOfferRow, "choices">,
+): ReaderOfferChoice | undefined {
   const value = answers?.find((answer) => answer.name === buildRowFieldOf(askId))?.values[0];
-  return (BUILD_ROW_CHOICES as readonly string[]).includes(value ?? "")
-    ? (value as BuildRowChoice)
-    : "start";
+  return offer.choices.find((choice) => choice.id === value) ?? pickedChoice(offer);
 }
 
 /**
- * A Build row's From now on tick, on a reader an enabled automation's run
- * started: ticked with Start now or Keep for later, the click also keeps
- * that pick as the rule's standing answer for the row's kind
+ * A row's From now on tick, on a reader an enabled automation's run
+ * started: ticked with a choice that may stand, the click also keeps that
+ * choice as the rule's standing answer for the row's offer
  * (docs/automation.md, "Standing answers to offers to start work").
  */
 export const BUILD_ROW_ALWAYS_FIELD = "inf-build-always-";
@@ -421,12 +417,12 @@ export type WriteAskOutcome =
        */
       declined?: true;
     }
-  /** A Build row's task was filed, and started on Start now. */
+  /** A reader's offer row's task was filed, and asked to start when its choice starts it. */
   | {
       kind: "filed";
       /** The filed task's key. */
       task: string;
-      /** The captain picked Start now, and the app asked for its start. */
+      /** The captain's choice starts it, and the app asked for its start. */
       started: boolean;
       /** What that start answered, such as a refusal or that the first mate applies directions first. */
       start?: string;

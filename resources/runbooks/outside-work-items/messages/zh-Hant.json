@@ -1,0 +1,15 @@
+{
+  "reproduce": "先重現",
+  "plan": "先規劃",
+  "legend": "何時開始",
+  "alwaysReproduce": "今後，「{rule}」要求重現的每個缺陷都這樣登記，無需卡片",
+  "alwaysPlan": "今後，「{rule}」要求規劃的每個想法都這樣登記，無需卡片",
+  "start": "立即開始",
+  "later": "留待以後",
+  "skip": "不排入",
+  "welcome": "歡迎 pull request",
+  "startHelp": "在你核准這張卡片時建立並開始它的任務。",
+  "laterHelp": "建立它的任務但不開始。",
+  "skipHelp": "不建立任何任務。",
+  "welcomeHelp": "不建立任何任務；其船員會請求為議題加上標籤，並在議題中說明歡迎 pull request。"
+}

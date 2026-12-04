@@ -1,15 +1,15 @@
 import { expect, type FrameLocator, type Locator, type Page } from "@playwright/test";
 import { renderWake } from "../../src/core/orchestrator/wakes";
-import {
-  cardBuildRowIssue,
-  cardBuildRowLater,
-  cardBuildRowReproduce,
-  cardBuildRowStart,
-} from "../../src/shared/i18n/messages.generated";
+import { cardReaderOfferIssue } from "../../src/shared/i18n/messages.generated";
 import { INTEGRATION_APPROVAL_WORDS } from "../../src/shared/integrations";
+import type { ReaderOfferWords } from "../../src/shared/readerOffers";
+import { builtinOffer } from "../helpers/readerOffers";
 import { UNSAFE_DATA_READER_BUILD_ROW } from "./apiWriteCases";
 import { CLAUDE_CREWMATE_MARKER } from "./mockProvider";
 import { pressKey } from "./windowKeys";
+
+/** The built-in reproduce offer's English words, as the reader's row draws them. */
+const REPRODUCE_WORDS = builtinOffer("reproduce").words.en as ReaderOfferWords;
 
 /** The two crewmate runtimes the unsafe data reader journey runs on, with the tools each session holds and lacks. */
 export const READER_RUNTIMES = [
@@ -78,7 +78,7 @@ export function crewmateTurnTools(requests: string[]): string[][] {
     );
 }
 
-/** The project's open issue the reader's Build row names, as its link ends. */
+/** The project's open issue the reader's offer row names, as its link ends. */
 const BUILD_ROW_ISSUE_PATH = new RegExp(
   `/octo/meterlab/issues/${UNSAFE_DATA_READER_BUILD_ROW.issue}$`,
 );
@@ -90,7 +90,7 @@ async function buildRowTask(page: Page) {
 }
 
 /**
- * The reader's Build row waits on its approval card whole - its title, the
+ * The reader's offer row waits on its approval card whole - its title, the
  * issue as a link, how it starts, its goal and why - with Start now picked
  * (INF-7350, the captain: "our intake round card should default all new tasks
  * to 'start now'"), and nothing is filed before the captain's click.
@@ -99,24 +99,26 @@ export async function expectBuildRowShown(page: Page, body: FrameLocator): Promi
   const build = body.locator("[data-inf-build-row]");
   await expect(build).toHaveCount(1, { timeout: 45_000 });
   const row = UNSAFE_DATA_READER_BUILD_ROW;
-  for (const words of [row.title, row.goal, row.why, cardBuildRowReproduce()])
+  for (const words of [row.title, row.goal, row.why, REPRODUCE_WORDS.label])
     await expect(build).toContainText(words);
-  const issue = cardBuildRowIssue({ number: String(row.issue) });
+  const issue = cardReaderOfferIssue({ number: String(row.issue) });
   await expect(build.getByRole("link", { name: issue })).toHaveAttribute(
     "href",
     BUILD_ROW_ISSUE_PATH,
   );
-  await expect(build.getByRole("radio", { name: cardBuildRowStart() })).toBeChecked();
+  await expect(
+    build.getByRole("radio", { name: REPRODUCE_WORDS.choices.start?.label }),
+  ).toBeChecked();
   expect(await buildRowTask(page)).toBeUndefined();
 }
 
 /**
- * The captain picks Keep for later on the Build row, in place of the Start
+ * The captain picks Keep for later on the offer row, in place of the Start
  * now it came with, and approves `card` with Only this time.
  */
 export async function approveBuildRowLater(card: Locator, body: FrameLocator): Promise<void> {
   const later = body.locator("[data-inf-build-row]").getByRole("radio", {
-    name: cardBuildRowLater(),
+    name: REPRODUCE_WORDS.choices.later?.label,
   });
   await pressKey(later, " ");
   await expect(later).toBeChecked();
@@ -138,7 +140,7 @@ export async function expectBuildRowFiled(page: Page, requests: string[]): Promi
     `GET /repos/octo/meterlab/issues/${UNSAFE_DATA_READER_BUILD_ROW.issue}`,
   );
   const filed = await buildRowTask(page);
-  if (!filed) throw new Error("The captain's click filed no Build row task");
+  if (!filed) throw new Error("The captain's click filed no offer row task");
   expect(filed.status).toBe("open");
   const detail = await page.evaluate((taskId) => window.infinitary.tasks.detail(taskId), filed.id);
   const row = UNSAFE_DATA_READER_BUILD_ROW;
@@ -163,7 +165,7 @@ export async function expectBuildRowNotice(
   provider: { requestBodies(): string[] } | undefined,
 ): Promise<string> {
   const filed = await buildRowTask(page);
-  if (!filed) throw new Error("The captain's click filed no Build row task");
+  if (!filed) throw new Error("The captain's click filed no offer row task");
   const reader = await page.evaluate((taskId) => window.infinitary.tasks.detail(taskId), readerId);
   const row = UNSAFE_DATA_READER_BUILD_ROW;
   const addressed = new RegExp(`work on issue #${row.issue}, (\\S+), which the app read open`);
@@ -184,6 +186,8 @@ export async function expectBuildRowNotice(
       reader: { id: readerId, key: reader?.key || readerId },
       issue: row.issue,
       url,
+      offer: "reproduce",
+      choice: "later",
       start: false,
     },
   });

@@ -10,12 +10,7 @@ import {
 } from "@shared/writeAsk";
 import { type IntegrationAskTaken, withRan } from "../integrations";
 import { TaskService } from "../tasks/taskService";
-import {
-  addressesRowIssue,
-  duplicateBuildWhy,
-  heldBehindDontFileWhy,
-  withdrawnBuildWhy,
-} from "./buildRows";
+import { rowOffer } from "./buildRows";
 import type { CardService } from "./cardService";
 import type { CrewSupervisorOptions, FirstmateHooks } from "./crewSupervisorOptions";
 import type { WriteAnswered } from "./deliveryWakes";
@@ -124,9 +119,8 @@ export class IntegrationAsks {
    * only one is up and the rest wait their turn: on the newest card while it
    * has fewer than `WRITE_ASK_CAP` rows, else on a card of its own (`fresh`).
    * No row moves when an ask arrives, so a card the captain sees keeps its
-   * rows and their picks; a reply waiting before its issue's Build row is
-   * held at the click instead (`deferForBuilds`). Answers whether the ask
-   * joined cards already waiting.
+   * rows and their picks. Answers whether the ask joined cards already
+   * waiting.
    */
   private joinPage(taskId: string, ask: WriteAsk, chain: WriteAsk[], fresh: string): boolean {
     const pages = pagesOf(chain);
@@ -206,26 +200,18 @@ export class IntegrationAsks {
             : [],
     );
     const more = chain.filter((ask) => cardOf(ask) !== cardId && !this.up(cardOf(ask))).length;
-    const waits = new Map<string, number>();
-    const holds = new Map<string, number>();
-    if (reader)
-      for (const ask of listed) {
-        const build = buildRowFor(chain, ask, cardId);
-        if (build) waits.set(ask.id, build.issue);
-        if (ask.kind === "build") {
-          const later = chain.filter(
-            (kept) => cardOf(kept) !== cardId && addressesRowIssue(ask, kept),
-          ).length;
-          if (later > 0) holds.set(ask.id, later);
-        }
-      }
     const rule = this.host.standingRule?.(taskId);
+    const offers = new Map(
+      listed.flatMap((ask) => {
+        const offer = ask.kind === "build" ? rowOffer(ask, this.options.runbooks) : undefined;
+        return offer ? [[ask.id, offer] as const] : [];
+      }),
+    );
     const options = {
       id: cardId,
+      ...(offers.size > 0 ? { offers } : {}),
       ...(joined ? { joined } : {}),
       ...(more > 0 ? { more } : {}),
-      ...(waits.size > 0 ? { waits } : {}),
-      ...(holds.size > 0 ? { holds } : {}),
       ...(rule !== undefined ? { rule } : {}),
     };
     // A reader's one card lists every kind of call it makes; any other
@@ -305,10 +291,6 @@ export class IntegrationAsks {
     }
   }
 
-  private isReader(taskId: string): boolean {
-    return this.options.tasks.get(taskId)?.shape?.unsafe_data_reader === true;
-  }
-
   /**
    * Whether a card drew exactly the asks now naming it, each at its words'
    * revision (`askKey`): a stop between keeping an ask and drawing it, or a
@@ -323,66 +305,21 @@ export class IntegrationAsks {
   }
 
   /**
-   * At a click, the ticked writes of `cardId` whose issue's Build row waits
-   * on another card: each is held, not taken, and joins that row's card, or
-   * a card right behind it while that one is full, so it goes out only once
-   * the captain picks for the row, still ticked as the captain left it.
-   * Answers the ids held. Runs in the click's own write.
-   */
-  deferForBuilds(taskId: string, cardId: string, ticked: readonly WriteAsk[]): Set<string> {
-    const asks = this.options.tasks.get(taskId)?.delivery?.writeAsks;
-    if (!this.isReader(taskId)) return new Set();
-    const chain = this.live(readerChain(asks));
-    const sizes = new Map([...pagesOf(chain)].map(([card, rows]) => [card, rows.length]));
-    const held = new Set<string>();
-    for (const ask of ticked) {
-      const build = buildRowFor(chain, ask, cardId);
-      if (!build) continue;
-      const home = cardOf(build);
-      let card = home;
-      for (let n = 2; (sizes.get(card) ?? 0) >= WRITE_ASK_CAP; n++) card = `${home}~${n}`;
-      sizes.set(card, (sizes.get(card) ?? 0) + 1);
-      this.options.tasks.delivery.listWriteAsk(taskId, ask.id, card);
-      held.add(ask.id);
-    }
-    return held;
-  }
-
-  /**
-   * Every waiting write to the issue of a Build row the captain marked
-   * Don't file, or declined with the whole card's Not now (`why`), that
-   * waits on a card behind `cardId`, refused in one write so it is never
-   * sent (`CardWriteAsks.takeIntegrationCard`).
-   */
-  takeHeldBehind(
-    taskId: string,
-    cardId: string,
-    skipped: readonly BuildRowAsk[],
-    why: (issue: number) => string = heldBehindDontFileWhy,
-  ): { ask: WriteAsk; why: string }[] {
-    return this.refuseDependents(taskId, cardId, skipped, why);
-  }
-
-  /**
    * A card closed with none of its choices made, by its crewmate's
    * withdrawal or as a duplicate: `close` runs what it is handed in the
-   * close's own write, where every write waiting on another card for the
-   * pick on one of the card's Build rows is withdrawn with it, nothing sent,
-   * since a close is no pick for the row, and the card's own asks are
-   * retired, never to run, so they leave the waiting asks a task keeps
-   * (`withWriteAsk`); then the next card of its chain comes up.
+   * close's own write, where the card's own asks are retired, never to run,
+   * so they leave the waiting asks a task keeps (`withWriteAsk`); then the
+   * next card of its chain comes up. Writes on other cards stay as they
+   * are: a close is no pick for a row, and a pick never holds back a write.
    */
   closeUnchosen<T>(
     taskId: string | undefined,
     cardId: string,
     by: "crewmate" | "duplicate",
     close: (within: () => void) => T,
-  ): { result: T; withdrawn: { ask: WriteAsk; why: string }[] } {
-    let withdrawn: { ask: WriteAsk; why: string }[] = [];
-    const why = by === "crewmate" ? withdrawnBuildWhy : duplicateBuildWhy;
+  ): T {
     const result = close(() => {
       if (!taskId) return;
-      withdrawn = this.withdrawDependents(taskId, cardId, why);
       const own = waitingOn(this.options.tasks.get(taskId)?.delivery?.writeAsks, cardId);
       this.options.tasks.delivery.refuseWriteAsks(
         taskId,
@@ -390,57 +327,7 @@ export class IntegrationAsks {
       );
     });
     if (taskId) this.showWaiting(taskId);
-    return { result, withdrawn };
-  }
-
-  withdrawDependents(
-    taskId: string,
-    cardId: string,
-    why: (issue: number) => string,
-  ): { ask: WriteAsk; why: string }[] {
-    return this.refuseDependents(taskId, cardId, this.buildRowsOn(taskId, cardId), why);
-  }
-
-  /**
-   * Whether Not now on `cardId` would refuse a write waiting on another
-   * card, one its Build rows' disclosure names (`CardActions.act`).
-   */
-  declineReachesOtherCards(taskId: string, cardId: string): boolean {
-    return this.dependents(taskId, cardId, this.buildRowsOn(taskId, cardId)).length > 0;
-  }
-
-  private buildRowsOn(taskId: string, cardId: string): BuildRowAsk[] {
-    if (!this.isReader(taskId)) return [];
-    return waitingOn(this.options.tasks.get(taskId)?.delivery?.writeAsks, cardId).filter(
-      (ask): ask is BuildRowAsk => ask.kind === "build",
-    );
-  }
-
-  private dependents(
-    taskId: string,
-    cardId: string,
-    rows: readonly BuildRowAsk[],
-  ): { ask: WriteAsk; row: BuildRowAsk }[] {
-    if (rows.length === 0) return [];
-    const asks = this.options.tasks.get(taskId)?.delivery?.writeAsks;
-    return this.live(readerChain(asks)).flatMap((ask) => {
-      const row = rows.find((one) => addressesRowIssue(one, ask));
-      return cardOf(ask) !== cardId && row ? [{ ask, row }] : [];
-    });
-  }
-
-  private refuseDependents(
-    taskId: string,
-    cardId: string,
-    rows: readonly BuildRowAsk[],
-    why: (issue: number) => string,
-  ): { ask: WriteAsk; why: string }[] {
-    const refusals = this.dependents(taskId, cardId, rows).map(({ ask, row }) => ({
-      askId: ask.id,
-      why: why(row.issue),
-    }));
-    if (refusals.length === 0) return [];
-    return this.options.tasks.delivery.refuseWriteAsks(taskId, refusals);
+    return result;
   }
 
   /** Set while start reconciles a task's cards (`showWaiting` with `redraw`). */
@@ -666,7 +553,8 @@ function connectionChain(
 /**
  * The cards a chain of waiting asks names, with their asks, in the order the
  * cards began: a card named for an ask (`write-ask-<id>`) began when that ask
- * arrived, and a card behind it (`~2`, `~3`, `deferForBuilds`) comes right
+ * arrived, and a card behind it (`~2`, `~3`, as older builds kept a write
+ * held for an issue's row) comes right
  * after it. Held writes join a card that began after them, so the order
  * never follows a card's oldest row.
  */
@@ -688,18 +576,6 @@ function pagesOf(chain: readonly WriteAsk[]): Map<string, WriteAsk[]> {
   return new Map(began.map(({ card, rows }) => [card, rows]));
 }
 
-/** The waiting Build row of `ask`'s issue on another card than `cardId`, for a write. */
-function buildRowFor(
-  chain: readonly WriteAsk[],
-  ask: WriteAsk,
-  cardId: string,
-): BuildRowAsk | undefined {
-  return chain.find(
-    (kept): kept is BuildRowAsk =>
-      kept.kind === "build" && cardOf(kept) !== cardId && addressesRowIssue(kept, ask),
-  );
-}
-
 function isConfirm(ask: WriteAsk): boolean {
   return ask.kind === "integration" && ask.confirm !== undefined;
 }
@@ -715,8 +591,8 @@ function shownPage(
 /** How a kept ask's call is named on the task's timeline and to its crewmate. */
 export function askCall(ask: WriteAsk): string {
   if (ask.kind === "integration") return ask.action;
-  // i18n-exempt: the call the crewmate's model hears; the feed names a Build row by its catalog line
-  if (ask.kind === "build") return `Build row "${ask.title}" for issue #${ask.issue}`;
+  // i18n-exempt: the call the crewmate's model hears; the feed names an offer row by its catalog line
+  if (ask.kind === "build") return `Offer row "${ask.title}" for issue #${ask.issue}`;
   return readerAskCall(ask);
 }
 
@@ -729,6 +605,9 @@ export function writeAnsweredFacts(askId: string, sent: WriteAskSent): WriteAnsw
     place: sent.place,
     outcome: sent.outcome.kind,
     ...(sent.ask?.kind === "build" ? { build: true as const } : {}),
+    ...(sent.pick
+      ? { offer: sent.pick.offer, ...(sent.pick.choice ? { choice: sent.pick.choice } : {}) }
+      : {}),
     ...(sent.outcome.kind === "answered" ? { status: sent.outcome.status } : {}),
     ...(sent.outcome.kind === "unknown" || sent.outcome.kind === "refused"
       ? { why: sent.outcome.why }

@@ -38,6 +38,7 @@ import {
   setup,
   tick,
 } from "../../../tests/helpers/crewHarness";
+import { builtinOfferRow } from "../../../tests/helpers/readerOffers";
 import type { IntegrationAskTaken } from "../integrations";
 import type { TaskRecord } from "../storage/taskRecordTypes";
 import type { AutomationOrigin, SavedOrigin } from "../tasks/taskOrigin";
@@ -857,7 +858,9 @@ async function readerRound() {
     input: JSON.stringify({ text: "Issue 12 reproduces" }),
     at: 2,
   };
-  // An offer to start work rides the same approval card as a Build row.
+  // An offer to start work rides the same approval card as an offer row.
+  const goal = "The meter's reading updates within a minute after it wakes from sleep.";
+  const why = "The reporter sees the same reading for an hour after the meter wakes.";
   const build: BuildRowAsk = {
     id: "row",
     kind: "build",
@@ -865,9 +868,10 @@ async function readerRound() {
     issue: 14,
     issueUrl: "https://github.com/octo/meter/issues/14",
     start: "reproduce",
+    offer: builtinOfferRow("reproduce", { goal, why }),
     title: "Reproduce the meter's stuck reading",
-    goal: "The meter's reading updates within a minute after it wakes from sleep.",
-    why: "The reporter sees the same reading for an hour after the meter wakes.",
+    goal,
+    why,
     at: 3,
   };
   h.tasks.delivery.keepWriteAsk(taskId, comment);
@@ -907,11 +911,11 @@ describe("a run's card listing an unsafe data reader's approval card", () => {
     ]);
     const left = h.tasks.get(taskId)?.delivery?.writeAsks?.find((ask) => ask.id === "note");
     expect(left?.outcome).toEqual({ kind: "refused", why: NOT_ALLOWED_WHY, declined: true });
-    // The Build row's own pick reached it: Don't file, so nothing was filed.
+    // The offer row's own pick reached it: Don't file files nothing.
     const row = h.tasks.get(taskId)?.delivery?.writeAsks?.find((ask) => ask.id === "row");
-    expect(row?.outcome).toEqual({
+    expect(row?.outcome).toMatchObject({
       kind: "refused",
-      why: "The captain chose Don't file. Nothing was filed.",
+      why: "The captain's pick files nothing. Nothing was filed.",
     });
     expect(runCardOf(h.cards())).toBeUndefined();
   });
@@ -937,12 +941,12 @@ describe("a run's card listing an unsafe data reader's approval card", () => {
     const readings = [
       // A tick reading a value the box never had.
       readingOf(card, { ...base, [own(allowFieldOf("comment"))]: ["yes"] }),
-      // A Build row with no pick, and one with a pick it never offered.
+      // An offer row with no pick, and one with a pick it never offered.
       readingOf(card, { ...base, [own(buildRowFieldOf("row"))]: [] }),
       readingOf(card, { ...base, [own(buildRowFieldOf("row"))]: ["file-it"] }),
       // A tick sending its one value twice.
       readingOf(card, { ...base, [own(allowFieldOf("comment"))]: ["allow", "allow"] }),
-      // A Build row's answer left out of the reading.
+      // An offer row's answer left out of the reading.
       readingOf(card, base).filter((answer) => answer.name !== own(buildRowFieldOf("row"))),
     ];
     for (const answers of readings) expect(() => send(answers)).toThrow();

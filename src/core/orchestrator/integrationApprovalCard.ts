@@ -129,11 +129,9 @@ function alwaysParagraph(ask: IntegrationAsk): string {
  * turn behind it, which come up once the captain answers it
  * (`IntegrationAsks.showWaiting`); empty when none waits.
  */
-export function moreWaitingFold(more: number | undefined, builds = false): string {
+export function moreWaitingFold(more: number | undefined): string {
   if (!more) return "";
-  // A card with a Build row says what Don't file holds back (`takeHeldBehind`).
-  const how = builds ? m.cardAsksMoreHowHeld() : m.cardAsksMoreHow();
-  return `<details class="inf-asks-more" data-inf-asks-more="${more}"><summary>${escapeCardText(m.cardAsksMoreWaiting({ count: more }))}</summary><p>${escapeCardText(how)}</p></details>`;
+  return `<details class="inf-asks-more" data-inf-asks-more="${more}"><summary>${escapeCardText(m.cardAsksMoreWaiting({ count: more }))}</summary><p>${escapeCardText(m.cardAsksMoreHow())}</p></details>`;
 }
 
 /**

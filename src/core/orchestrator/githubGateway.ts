@@ -176,6 +176,12 @@ export type WriteAskSent = {
   answer?: string;
   /** The captain's Allow for the rest of this task the click kept (INF-2993). */
   allowance?: IntegrationAllowance;
+  /**
+   * A reader's offer row: the offer it proposed and the choice the captain
+   * picked, or none when Not now declined the card (docs/agents-reach.md,
+   * "A reader's offer rows").
+   */
+  pick?: { offer: string; choice?: string };
 };
 
 export class GithubGatewayService {
@@ -612,7 +618,7 @@ export class GithubGatewayService {
   /**
    * Whether a number is an open issue of an unsafe data reader's own project
    * on GitHub, read through the project's own sign-in as one call of the
-   * task's allowance (docs/agents-reach.md, "A reader's Build rows"). A
+   * task's allowance (docs/agents-reach.md, "A reader's offer rows"). A
    * pull request shares the numbering and is never one; only GitHub's
    * issues are offered, since only they read the closing line a change
    * names its issue with.
@@ -702,13 +708,13 @@ export class GithubGatewayService {
     ) {
       // An integration's ask runs through its binding (`IntegrationsService.sendAsk`),
       // a reader's web page through its page reader (`ReaderWebService.sendTaken`),
-      // and a Build row is answered by the host (`BuildRows.answer`).
+      // and an offer row is answered by the host (`BuildRows.answer`).
       // i18n-exempt: the why the crewmate's model hears in its write-answered wake
       const why =
         taken.ask.kind === "web"
           ? "a web page is not a write where a project lives, so it was not sent"
           : taken.ask.kind === "build"
-            ? "a Build row is not a write where a project lives, so nothing was sent"
+            ? "a reader's offer row is not a write where a project lives, so nothing was sent"
             : "an integration's action is not a write where a project lives, so it was not sent";
       this.options.tasks.delivery.recordWriteAskOutcome(taskId, taken.ask.id, {
         kind: "refused",

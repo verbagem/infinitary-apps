@@ -1,0 +1,11 @@
+{
+  "type": "object",
+  "properties": {
+    "reproduced": { "type": "boolean" },
+    "version": { "type": "string", "minLength": 1 },
+    "question": { "type": "string" },
+    "next": { "type": "string", "enum": ["ask", "close", "keep"] }
+  },
+  "required": ["reproduced", "version"],
+  "additionalProperties": false
+}

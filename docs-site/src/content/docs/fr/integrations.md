@@ -234,7 +234,8 @@ Chacune de ses cartes indique « Cet équipier lit des mots que tout le monde p
 Tout ce qu’il veut modifier ou appeler attend votre décision, sous forme de ligne cochée sur une seule carte d’approbation, comme « Autoriser ces appels ? ».
 Cette carte ne propose que **Seulement cette fois** et **Pas maintenant**.
 Une lecture qui passe par une intégration ne s’exécute sans demander que si vous avez réglé cette action sur **Toujours autorisée**, et jamais sur un serveur MCP.
-Une tâche qu’il propose à partir d’un ticket attend aussi sur la carte, avec **Démarrer maintenant**, **Garder pour plus tard** et **Ne pas classer**.
+Une tâche qu’il propose à partir d’un ticket attend aussi sur la carte, avec les choix que donne sa procédure : **Éléments de travail externes** propose **Démarrer maintenant**, **Garder pour plus tard** et **Ne pas classer**, et pour une idée aussi **Accueillir une demande de tirage**, qui ne classe rien.
+En choisir un n’envoie ni ne retient jamais une réponse ; chaque réponse part telle que vous l’avez cochée.
 Une carte qui ne propose que des tâches affiche **Classer comme choisi** au lieu de **Seulement cette fois**.
 Quand cette carte est une ligne de la carte d’une automatisation, **Classer comme choisi** est la réponse de la ligne, et **Envoyer mes choix** l’envoie.
 

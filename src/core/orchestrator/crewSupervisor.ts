@@ -659,11 +659,11 @@ export class CrewSupervisor {
       startNow: (key) => this.starts.startQueuedNow(key, { audience: "captain" }),
       notifyOp: (wake, origin, ref) => this.hooks.notifyOp(wake, origin, ref),
       now: this.now,
-      standingStart: (taskId, kind) => this.ruleNotes?.standingStart(taskId, kind),
+      standingStart: (taskId, offer) => this.ruleNotes?.standingStart(taskId, offer),
       roundOf: (taskId) => this.ruleNotes?.roundOf(taskId) ?? [taskId],
       ruleOf: (taskId) => this.ruleNotes?.pointer(taskId),
-      keepStandingStart: (taskId, kind, answer) =>
-        this.ruleNotes?.keepStandingStart(taskId, kind, answer),
+      keepStandingStart: (taskId, offer, answer, words) =>
+        this.ruleNotes?.keepStandingStart(taskId, offer, answer, words),
     });
     this.reportIntake = new ReportIntake(options, {
       cards: this.cards,
@@ -1065,7 +1065,7 @@ export class CrewSupervisor {
     const id = cardId.trim();
     const card = author ? this.cards.get(id) : undefined;
     const close = (within: () => void) => this.cards.close(cardId, actor, reason, within);
-    const { result, withdrawn } = this.integrationAsks.closeUnchosen(author, id, "crewmate", close);
+    const result = this.integrationAsks.closeUnchosen(author, id, "crewmate", close);
     if (author && card && card.actions.length > 0)
       this.tasks.get(author)?.withdrawnThisTurn.push({
         id: card.id,
@@ -1074,9 +1074,7 @@ export class CrewSupervisor {
     // Withdrawal can leave a message without its answering offer. Re-read
     // coverage through the existing sweep, never a captain acknowledgement.
     this.hooks.asksMoved?.();
-    const withdrew = withdrawn.map(({ ask, why }) => `${ask.id}: ${why}`).join("\n");
-    // i18n-exempt: the close_card answer the crewmate's model reads
-    return withdrew ? `${result}\nAlso withdrawn, nothing sent:\n${withdrew}` : result;
+    return result;
   }
 
   /** Called only from the authenticated connection's fresh hello, not cached device reads. */
@@ -1105,7 +1103,7 @@ export class CrewSupervisor {
 
   flagDuplicate(input: { cardId: string; duplicateOf: string; note: string }): DuplicateResult {
     const card = this.cards.shown(input.cardId);
-    const { result } = this.integrationAsks.closeUnchosen(
+    const result = this.integrationAsks.closeUnchosen(
       card?.taskId,
       input.cardId,
       "duplicate",

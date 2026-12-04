@@ -9,7 +9,9 @@ import { TaskStore } from "../../src/core/storage/taskRecords";
 import type { AutomationStandingStarts } from "../../src/shared/automation";
 import { feedLineFrom } from "../../src/shared/feed";
 import * as m from "../../src/shared/i18n/messages.generated";
+import type { ReaderOfferWords } from "../../src/shared/readerOffers";
 import { type BuildRowAsk, WRITE_ASK_CAP } from "../../src/shared/writeAsk";
+import { builtinOffer } from "../helpers/readerOffers";
 import { scratchDir } from "../helpers/scratchDirs";
 import { cardBody } from "./frames";
 import { STUB_OPEN_ISSUE, seedGitHubSignIn, startGitHubStub } from "./githubStub";
@@ -45,7 +47,7 @@ import { pressKey, typeInto } from "./windowKeys";
  *   no answers, keeps them.
  *   A run of a rule that answers Start it for reproducing a bug files its
  *   reader's reproduce step and starts it with no card, while its plan, a
- *   kind the rule leaves asking, waits as a Build row on the reader's
+ *   kind the rule leaves asking, waits as an offer row on the reader's
  *   approval card; ticking that row's From now on with Keep for later files
  *   the plan and keeps Keep for later as the rule's answer for plans (the
  *   captain asked that the answers be set where the offer is, not as fixed
@@ -64,6 +66,8 @@ import { pressKey, typeInto } from "./windowKeys";
  */
 
 const INTAKE = "Outside intake";
+/** The built-in plan offer's English words, as its row and the kept answer draw them. */
+const PLAN_WORDS = builtinOffer("plan").words.en as ReaderOfferWords;
 
 test("the first mate sets a rule's standing answers to offers to start work, and a Settings save of the rule keeps them", async () => {
   const userDataDir = scratchDir("infinitary-automation-standing-");
@@ -192,11 +196,11 @@ async function launchRound(
   return { app, github, rule };
 }
 
-/** What the first mate heard when a standing answer filed a reader's Build row (`build-row-filed`). */
+/** What the first mate heard when a standing answer filed a reader's offer row (`build-row-filed`). */
 const filedOnStanding = (app: LaunchedApp, readerKey: string) =>
   (app.mockProvider?.requestBodies() ?? []).filter((raw) =>
     raw.includes(
-      `the captain's standing answer for ${readerKey}'s automation filed its Build row, with no card,`,
+      `the captain's standing answer for ${readerKey}'s automation filed its offer row, with no card,`,
     ),
   );
 
@@ -224,15 +228,17 @@ test("a rule's run files its reader's reproduce step with no card on Start it, i
       .poll(
         () =>
           filedOnStanding(app, reader?.key ?? "").some((raw) =>
-            raw.includes(`as ${step?.key}, to start now: work on issue #${STUB_OPEN_ISSUE}`),
+            raw.includes(
+              `as ${step?.key}, offer reproduce with choice start, to start now: work on issue #${STUB_OPEN_ISSUE}`,
+            ),
           ),
         { timeout: 45_000 },
       )
       .toBe(true);
-    // The plan waits as the reader card's one Build row, which the captain
+    // The plan waits as the reader card's one offer row, which the captain
     // answers as the reader's row of the rule's run card (docs/automation.md,
     // "A run's card").
-    const title = m.cardBuildRowsTitle({ place: "GitHub" });
+    const title = m.cardReaderOffersTitle({ place: "GitHub" });
     const cards = () => page.evaluate(() => window.infinitary.cards.list());
     await expect
       .poll(async () => (await cards()).some((one) => one.id === `card-run-${rule.id}`), {
@@ -270,10 +276,10 @@ test("a rule's run files its reader's reproduce step with no card on Start it, i
     // captain ticks it with Keep for later, picks File as picked, the yes of a
     // card that only proposes steps, as the reader's answer, and sends it.
     const always = rows.getByRole("checkbox", {
-      name: m.cardBuildRowAlwaysPlan({ rule: INTAKE }),
+      name: PLAN_WORDS.always?.replaceAll("{rule}", INTAKE),
     });
     await expect(always).not.toBeChecked();
-    await pressKey(rows.getByRole("radio", { name: m.cardBuildRowLater() }), " ");
+    await pressKey(rows.getByRole("radio", { name: PLAN_WORDS.choices.later?.label }), " ");
     await pressKey(always, " ");
     await expect(always).toBeChecked();
     if (evidence) await page.screenshot({ path: join(evidence, "standing-row-ticked.png") });
@@ -281,7 +287,7 @@ test("a rule's run files its reader's reproduce step with no card on Start it, i
       readerRow
         .getByRole("group", { name: m.cardRunRowChoice({ task: reader?.key ?? "" }) })
         // The crew's pick carries a Default tag in its label, so its name is longer.
-        .getByRole("radio", { name: m.cardBuildRowsFile() }),
+        .getByRole("radio", { name: m.cardReaderOffersFile() }),
       " ",
     );
     await pressKey(
@@ -307,7 +313,7 @@ test("a rule's run files its reader's reproduce step with no card on Start it, i
         () =>
           (app.mockProvider?.requestBodies() ?? []).some(
             (raw) =>
-              raw.includes(`as ${plan?.key}, kept for later`) &&
+              raw.includes(`as ${plan?.key}, offer plan with choice later, kept for later`) &&
               raw.includes("The captain also ticked From now on"),
           ),
         { timeout: 45_000 },
@@ -317,7 +323,11 @@ test("a rule's run files its reader's reproduce step with no card on Start it, i
     const keptLine = feedLineFrom({
       type: "personalized",
       actor: "captain",
-      text: `Automation now files every idea's plan step for later, with no card - ${INTAKE}`,
+      text: m.automationKeptOffer({
+        rule: INTAKE,
+        offer: PLAN_WORDS.label,
+        choice: PLAN_WORDS.choices.later?.label ?? "",
+      }),
     })?.text;
     await expect
       .poll(async () =>
@@ -392,12 +402,12 @@ test("a round's two readers file a card's worth of plans on the rule's standing 
       Array.from({ length: PAIR_ROUND.plansEach }, (_, n) => pairPlan(reader, n + 1).title),
     );
     const board = async () => (await page.evaluate(() => window.infinitary.tasks.board())).tasks;
-    const title = m.cardBuildRowsTitle({ place: "GitHub" });
+    const title = m.cardReaderOffersTitle({ place: "GitHub" });
     const readers = async () =>
       (await board()).filter((task) =>
         PAIR_ROUND.readers.some((reader) => reader.title === task.title),
       );
-    // The two offers past the card's worth wait as Build rows for the captain.
+    // The two offers past the card's worth wait as offer rows for the captain.
     const kept = async () => {
       const ids = (await readers()).map((reader) => reader.id);
       return readSavedData(app.userDataDir, (db) =>
@@ -422,7 +432,7 @@ test("a round's two readers file a card's worth of plans on the rule's standing 
     expect(filed.every((task) => task.status !== "active")).toBe(true);
     const left = await kept();
     expect(left).toHaveLength(offered.length - WRITE_ASK_CAP);
-    // The offers left ask as Build rows on the readers' rows of the rule's run card.
+    // The offers left ask as offer rows on the readers' rows of the rule's run card.
     const runCard = async () =>
       (await page.evaluate(() => window.infinitary.cards.list())).find(
         (one) => one.id === `card-run-${rule.id}`,
@@ -445,7 +455,7 @@ test("a round's two readers file a card's worth of plans on the rule's standing 
             filedOnStanding(app, reader.key).flatMap((raw) =>
               [
                 ...raw.matchAll(
-                  /automation filed its Build row, with no card, as (\S+), kept for later/g,
+                  /automation filed its offer row, with no card, as (\S+), offer plan with choice later, kept for later/g,
                 ),
               ].map((match) => match[1]),
             ),

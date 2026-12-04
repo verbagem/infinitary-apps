@@ -1,9 +1,6 @@
 {
   "automationEventsSkipped": "Übersprungene Ereignisse",
-  "automationKeptPlanLater": "Automatisierung legt jetzt den Planungsschritt jeder Idee für später ab, ohne Karte - {rule}",
-  "automationKeptPlanStart": "Automatisierung startet jetzt den Planungsschritt jeder Idee, ohne Karte - {rule}",
-  "automationKeptReproduceLater": "Automatisierung legt jetzt den Reproduktionsschritt jedes Fehlers für später ab, ohne Karte - {rule}",
-  "automationKeptReproduceStart": "Automatisierung startet jetzt den Reproduktionsschritt jedes Fehlers, ohne Karte - {rule}",
+  "automationKeptOffer": "Automatisierung beantwortet „{offer}“ jetzt mit „{choice}“, ohne Karte - {rule}",
   "automationLooksFailing": "Jede Suche nach neuen Ereignissen schlägt seit {since} fehl, daher erreicht deinen ersten Offizier nichts Neues. Sie läuft von selbst wieder, sobald eine Suche gelingt.",
   "automationLooksFailingAnswer": "Die neueste Antwort: {reason}",
   "automationNotesCarried": "Die Notizen der Automatisierung \"{rule}\" haben sich geändert, nachdem diese Aufgabe sie bekommen hat; die Zeilen, die sie hinzugefügt hat und die den neueren Notizen fehlen, gehen an die nächste Aufgabe dieser Automatisierung",

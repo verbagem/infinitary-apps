@@ -5,8 +5,9 @@
  * only Not now and Only this time, and one click runs the ticked rows once;
  * and only a reader's session gets the typed integration tools, which reach
  * its reader rules. Each case drives a real CrewSupervisor through the crew harness.
- * INF-6776's approved plan, part 2: Don't file on an issue's Build row holds
- * back that click's reply to the same issue, and the reader hears why.
+ * INF-8889's approved plan, part 2 (runbook-offers): a pick on an offer row
+ * sends or holds back no write, so each ticked write goes as ticked, and a
+ * card closed with no pick retires only its own rows.
  */
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
@@ -20,6 +21,7 @@ import {
 } from "@shared/writeAsk";
 import { describe, expect, it, vi } from "vitest";
 import {
+  bundledRunbooks,
   fakeCrewmate,
   fakeCrewTimersEachTest,
   intentOf,
@@ -200,7 +202,9 @@ describe("a reword on a reader's full approval card", () => {
           ? { ok: true, ask: taken.ask, call: "", place: "", outcome: { kind: "ran" } }
           : { ok: false, call: "", place: "", outcome: { kind: "refused", why: taken.refused } },
     );
-    const h = setup(fakeCrewmate(), { sendTakenIntegrationAsk: sent });
+    // A row an older build kept names only how it starts, and reads as the
+    // built-in offer of that id (docs/saved-data-compatibility.md, "Reader offers").
+    const h = setup(fakeCrewmate(), { sendTakenIntegrationAsk: sent, runbooks: bundledRunbooks() });
     const folder = join(h.paths.fleetDir, "meter");
     mkdirSync(join(folder, ".git"), { recursive: true });
     const repo = seedProject(h.db, { id: "meter", name: "meter", path: folder, setupKind: "init" });
@@ -341,8 +345,8 @@ describe("a reword on a reader's full approval card", () => {
     expect(outcome).toEqual({ kind: "refused", why: NOT_ALLOWED_WHY, declined: true });
   });
 
-  // The approved plan: a card shows at most 8 rows, and a reply never goes
-  // out before the captain picks its issue's Build row.
+  // A card shows at most 8 rows; INF-8889's approved plan: a reply to an
+  // issue whose offer row waits on a later card goes as the captain ticked it.
   const offerFor = (issue: number, at: number): BuildRowAsk => ({
     ...offer,
     id: `offer-${issue}`,
@@ -370,7 +374,7 @@ describe("a reword on a reader's full approval card", () => {
       ...(h.supervisor.cards.get(id)?.body ?? "").matchAll(/data-inf-(?:ask|build)-row="([^"]+)"/g),
     ].map((m) => m[1]);
 
-  it("keeps a reply in its row until the click, then moves it still ticked to its issue's Build row on a later card", async () => {
+  it("sends a ticked reply on its own card's click, though its issue's offer row waits on a later card", async () => {
     const { h, sent, arrive, body, shown, cardOf } = await fullCard();
 
     expect(arrive(offerFor(154, 50))).toBe(true);
@@ -379,25 +383,21 @@ describe("a reword on a reader's full approval card", () => {
 
     expect(shown()).toContain("reply-154");
     expect(cardOf("offer-154")).toBe("write-ask-offer-154");
-    expect(body()).toContain("Goes out only after you pick for issue #154's Build row");
+    expect(body()).not.toContain("data-inf-waits-for-build");
     expect(body()).toContain('data-inf-asks-more="2"');
-    expect(body()).toContain("except a write to an issue you mark Don't file here");
+    expect(body()).toContain("They come up on a card of their own once you answer this one.");
 
     clickOnce(h, cardId, [
       { name: buildRowFieldOf("offer-152"), values: ["start"], changed: true },
     ]);
-    expect(cardOf("reply-154")).toBe("write-ask-offer-154");
     await tick();
     await tick();
 
-    expect(sentIds(sent)).not.toContain("reply-154");
-    expect(rowsOn(h, "write-ask-offer-154")).toEqual(["reply-154", "reply-160", "offer-154"]);
-    expect(h.supervisor.cards.get("write-ask-offer-154")?.body).toMatch(
-      new RegExp(`name="${allowFieldOf("reply-154")}" value="allow" checked`),
-    );
+    expect(sentIds(sent)).toContain("reply-154");
+    expect(rowsOn(h, "write-ask-offer-154")).toEqual(["reply-160", "offer-154"]);
   });
 
-  it("refuses an unticked reply whose Build row waits on a later card, rather than moving it", async () => {
+  it("refuses an unticked reply whose offer row waits on a later card, where it is", async () => {
     const { h, taskId, sent, arrive, cardOf } = await fullCard();
     arrive(offerFor(154, 50));
     await tick();
@@ -414,40 +414,15 @@ describe("a reword on a reader's full approval card", () => {
     expect(rowsOn(h, "write-ask-offer-154")).toEqual(["offer-154"]);
   });
 
-  it("moves a reply behind a full Build card, and that card comes up before a card that began later", async () => {
-    const { h, sent, arrive, cardOf } = await fullCard();
-    arrive(offerFor(154, 50));
-    for (const issue of [161, 162, 163, 164, 165, 166, 167])
-      arrive(reply(`reply-${issue}`, issue, `Thanks for issue ${issue}.`, issue));
-    arrive(reply("reply-170", 170, "Thanks for issue 170.", 170));
-    await tick();
-    expect(rowsOn(h, "write-ask-offer-154")).toHaveLength(0);
-    expect(cardOf("reply-167")).toBe("write-ask-offer-154");
-    expect(cardOf("reply-170")).toBe("write-ask-reply-170");
-
-    clickOnce(h, cardId, []);
-    await tick();
-    await tick();
-
-    expect(sentIds(sent)).not.toContain("reply-154");
-    expect(cardOf("reply-154")).toBe("write-ask-offer-154~2");
-    expect(rowsOn(h, "write-ask-offer-154")).toHaveLength(8);
-
-    clickOnce(h, "write-ask-offer-154", []);
-    await tick();
-    await tick();
-
-    expect(rowsOn(h, "write-ask-offer-154~2")).toEqual(["reply-154"]);
-    expect(h.supervisor.cards.get("write-ask-reply-170")).toBeUndefined();
-  });
-
   it("joins a reply kept before the app stopped to the reader's cards at start", async () => {
     const { h, taskId, cardOf } = await fullCard();
     // Kept, then the app stopped before the reply named its card.
     h.tasks.delivery.keepWriteAsk(taskId, reply("reply-170", 170, "Thanks for issue 170.", 70));
 
-    const restarted = reboot({ paths: h.paths, db: h.db, workspace: h.workspace }, async () =>
-      fakeCrewmate(),
+    const restarted = reboot(
+      { paths: h.paths, db: h.db, workspace: h.workspace },
+      async () => fakeCrewmate(),
+      { runbooks: bundledRunbooks() },
     );
     restarted.setFirstmateHooks({ notifyOp: vi.fn(), retryConverse: vi.fn() });
     await tick();
@@ -457,7 +432,7 @@ describe("a reword on a reader's full approval card", () => {
     await restarted.disposeAll();
   });
 
-  it("draws the card up again at start, still aside, so a reply named to a later card before a stop shows in its fold and Build line", async () => {
+  it("draws the card up again at start, still aside, so a reply named to a later card before a stop shows in its fold", async () => {
     const { h, taskId } = await fullCard();
     // Named to a later card, then the app stopped before the card up was redrawn.
     h.tasks.delivery.keepWriteAsk(taskId, reply("later-152", 152, "We looked into it.", 60));
@@ -465,17 +440,16 @@ describe("a reword on a reader's full approval card", () => {
     expect(h.supervisor.cards.get(cardId)?.body).not.toContain("data-inf-asks-more");
     h.supervisor.cards.setMinimized(cardId, true);
 
-    const restarted = reboot({ paths: h.paths, db: h.db, workspace: h.workspace }, async () =>
-      fakeCrewmate(),
+    const restarted = reboot(
+      { paths: h.paths, db: h.db, workspace: h.workspace },
+      async () => fakeCrewmate(),
+      { runbooks: bundledRunbooks() },
     );
     restarted.setFirstmateHooks({ notifyOp: vi.fn(), retryConverse: vi.fn() });
     await tick();
 
     const body = restarted.cards.get(cardId)?.body ?? "";
     expect(body).toContain('data-inf-asks-more="1"');
-    expect(body).toContain(
-      "Don't file or Not now also holds back this issue's writes waiting on other cards.",
-    );
     expect(restarted.cards.get(cardId)?.minimized).toBe(true);
     await restarted.disposeAll();
   });
@@ -485,8 +459,10 @@ describe("a reword on a reader's full approval card", () => {
     h.supervisor.cards.setMinimized(cardId, true);
     const offer = h.supervisor.cards.get(cardId)?.offerId;
 
-    const restarted = reboot({ paths: h.paths, db: h.db, workspace: h.workspace }, async () =>
-      fakeCrewmate(),
+    const restarted = reboot(
+      { paths: h.paths, db: h.db, workspace: h.workspace },
+      async () => fakeCrewmate(),
+      { runbooks: bundledRunbooks() },
     );
     restarted.setFirstmateHooks({ notifyOp: vi.fn(), retryConverse: vi.fn() });
     await tick();
@@ -496,49 +472,16 @@ describe("a reword on a reader's full approval card", () => {
     await restarted.disposeAll();
   });
 
-  it("withdraws the card and its Build row's waiting reply in one write, so a stop between them leaves neither and tells no one", async () => {
-    const { h, taskId, arrive, cardOf } = await fullCard();
-    arrive(reply("later-152", 152, "We looked into the stuck sync.", 60));
-    await tick();
-    const asks = h.supervisor.integrationAsks;
-    const refuse = asks.withdrawDependents.bind(asks);
-    const withdraw = vi.spyOn(asks, "withdrawDependents").mockImplementation((...args) => {
-      expect(refuse(...args).map(({ ask }) => ask.id)).toEqual(["later-152"]);
-      throw new Error("The app stopped.");
-    });
-    const heard: number[] = [];
-    const stop = h.tasks.onChange((change) => {
-      if (change.taskIds.includes(taskId)) heard.push(change.seq);
-    });
-
-    expect(() => h.supervisor.closeCard(cardId, { kind: "crewmate", taskId })).toThrow(
-      "The app stopped.",
-    );
-    stop();
-    withdraw.mockRestore();
-    expect(heard).toEqual([]);
-
-    const restarted = reboot({ paths: h.paths, db: h.db, workspace: h.workspace }, async () =>
-      fakeCrewmate(),
-    );
-    restarted.setFirstmateHooks({ notifyOp: vi.fn(), retryConverse: vi.fn() });
-    await tick();
-    expect(restarted.cards.get(cardId)?.body).toContain("data-inf-build-row");
-    expect(cardOf("later-152")).toBe("write-ask-later-152");
-    expect(
-      h.tasks.get(taskId)?.delivery?.writeAsks?.find((ask) => ask.id === "later-152")?.sentAt,
-    ).toBeUndefined();
-    await restarted.disposeAll();
-  });
-
   it("keeps a card set aside at start when a reply kept before the stop joins it then", async () => {
     const { h, taskId, cardOf } = await fullCard();
     h.supervisor.cards.setMinimized(cardId, true);
     // Kept, then the app stopped before the reply named its card.
     h.tasks.delivery.keepWriteAsk(taskId, reply("later-152", 152, "We looked into it.", 60));
 
-    const restarted = reboot({ paths: h.paths, db: h.db, workspace: h.workspace }, async () =>
-      fakeCrewmate(),
+    const restarted = reboot(
+      { paths: h.paths, db: h.db, workspace: h.workspace },
+      async () => fakeCrewmate(),
+      { runbooks: bundledRunbooks() },
     );
     restarted.setFirstmateHooks({ notifyOp: vi.fn(), retryConverse: vi.fn() });
     await tick();
@@ -549,7 +492,7 @@ describe("a reword on a reader's full approval card", () => {
     await restarted.disposeAll();
   });
 
-  it("closes a Build card as a duplicate with no pick: its waiting reply is withdrawn and the next card comes up", async () => {
+  it("closes an offer card as a duplicate with no pick: only its own rows retire, and the next card comes up with the issue's reply", async () => {
     const { h, taskId, sent, arrive } = await fullCard();
     arrive(reply("later-152", 152, "We looked into the stuck sync.", 60));
     arrive(reply("reply-170", 170, "Thanks for issue 170.", 70));
@@ -576,63 +519,30 @@ describe("a reword on a reader's full approval card", () => {
     ).toMatchObject({ status: "flagged" });
     await tick();
 
-    const why =
-      "The first mate closed the card with issue #152's Build row as a duplicate, so the app withdrew this write to issue #152, which waited for the captain's pick on that row. Nothing was sent. If the issue still needs a reply, ask again with its Build row.";
-    expect(
-      h.tasks.get(taskId)?.delivery?.writeAsks?.find((ask) => ask.id === "later-152")?.outcome,
-    ).toEqual({ kind: "refused", why });
-    expect(rowsOn(h, "write-ask-later-152")).toEqual(["reply-170"]);
+    const asks = h.tasks.get(taskId)?.delivery?.writeAsks;
+    expect(asks?.find((ask) => ask.id === "offer-152")?.outcome?.kind).toBe("refused");
+    expect(asks?.find((ask) => ask.id === "later-152")?.outcome).toBeUndefined();
+    expect(rowsOn(h, "write-ask-later-152")).toEqual(["later-152", "reply-170"]);
     expect(sent).not.toHaveBeenCalled();
   });
 
-  it("holds back a reply waiting behind the Build row when the captain presses Not now on the whole card, and brings up the rest", async () => {
+  it("takes a Not now that names no offer, declines only the card's own rows, and brings up the issue's later reply", async () => {
     const { h, taskId, sent, arrive } = await fullCard();
-    const stale = h.supervisor.cards.get(cardId);
     arrive(reply("later-152", 152, "We looked into the stuck sync.", 60));
     arrive(reply("reply-170", 170, "Thanks for issue 170.", 70));
     await tick();
-    expect(h.supervisor.cards.get(cardId)?.body).toContain(
-      "Don't file or Not now also holds back this issue's writes waiting on other cards.",
-    );
-    const card = h.supervisor.cards.get(cardId);
-    expect(card?.offerId).not.toBe(stale?.offerId);
 
-    // A Not now read before the reply waited behind the Build row, or naming
-    // no offer, never saw that it refuses the reply, so it is refused.
-    expect(() =>
-      h.supervisor.cardActions.act(
-        cardId,
-        "deny",
-        "chrome",
-        { answers: [] },
-        { id: "gesture-0002", lifecycleId: stale?.lifecycleId, offerId: stale?.offerId },
-      ),
-    ).toThrow(CardChoiceUnavailableError);
-    expect(() => h.supervisor.cardActions.act(cardId, "deny", "chrome", { answers: [] })).toThrow(
-      CardChoiceUnavailableError,
-    );
-    expect(h.supervisor.cards.get(cardId)).toBeDefined();
-    expect(
-      h.tasks.get(taskId)?.delivery?.writeAsks?.find((ask) => ask.id === "later-152")?.sentAt,
-    ).toBeUndefined();
-
-    h.supervisor.cardActions.act(
-      cardId,
-      "deny",
-      "chrome",
-      { answers: [] },
-      { id: "gesture-0004", lifecycleId: card?.lifecycleId, offerId: card?.offerId },
-    );
+    h.supervisor.cardActions.act(cardId, "deny", "chrome", { answers: [] });
     await tick();
     await tick();
 
-    expect(
-      h.tasks.get(taskId)?.delivery?.writeAsks?.find((ask) => ask.id === "later-152")?.outcome,
-    ).toEqual({
+    const asks = h.tasks.get(taskId)?.delivery?.writeAsks;
+    expect(asks?.find((ask) => ask.id === "offer-152")?.outcome).toEqual({
       kind: "refused",
-      why: "The captain chose Not now on the card with issue #152's Build row, so the app held back this write to issue #152, which waited on a card behind that row. Nothing was sent. If the issue still needs a reply, ask again with its Build row.",
+      why: "The captain chose Not now. Nothing was filed.",
     });
-    expect(rowsOn(h, "write-ask-later-152")).toEqual(["reply-170"]);
+    expect(asks?.find((ask) => ask.id === "later-152")?.outcome).toBeUndefined();
+    expect(rowsOn(h, "write-ask-later-152")).toEqual(["later-152", "reply-170"]);
     expect(sentIds(sent)).not.toContain("later-152");
     expect(sentIds(sent)).not.toContain("reply-170");
   });
@@ -660,7 +570,7 @@ describe("a reword on a reader's full approval card", () => {
       });
   });
 
-  it("withdraws a reply waiting for the Build row's pick with the card its crewmate withdrew", async () => {
+  it("leaves the issue's reply on a later card waiting when its crewmate withdraws the card with the offer row", async () => {
     const { h, taskId, sent, arrive, cardOf } = await fullCard();
     arrive(reply("later-152", 152, "We looked into the stuck sync.", 60));
     arrive(reply("reply-170", 170, "Thanks for issue 170.", 70));
@@ -670,13 +580,10 @@ describe("a reword on a reader's full approval card", () => {
     const answer = h.supervisor.closeCard(cardId, { kind: "crewmate", taskId });
     await tick();
 
-    expect(answer).toContain("Also withdrawn, nothing sent:\nlater-152: You withdrew the card");
+    expect(answer).not.toContain("Also withdrawn");
     const asks = h.tasks.get(taskId)?.delivery?.writeAsks;
-    expect(asks?.find((ask) => ask.id === "later-152")?.outcome).toEqual({
-      kind: "refused",
-      why: "You withdrew the card with issue #152's Build row, so the app withdrew this write to issue #152, which waited for the captain's pick on that row. Nothing was sent. If the issue still needs a reply, ask again with its Build row.",
-    });
-    expect(rowsOn(h, "write-ask-later-152")).toEqual(["reply-170"]);
+    expect(asks?.find((ask) => ask.id === "later-152")?.outcome).toBeUndefined();
+    expect(rowsOn(h, "write-ask-later-152")).toEqual(["later-152", "reply-170"]);
     expect(sent).not.toHaveBeenCalled();
   });
 
@@ -690,39 +597,11 @@ describe("a reword on a reader's full approval card", () => {
     expect(h.supervisor.cards.get(cardId)).toBeDefined();
   });
 
-  it("answers Don't file and holds back its issue's later reply in one write, so a stop between them leaves neither", async () => {
-    const { h, taskId, sent, arrive } = await fullCard();
+  it("brings up the issue's later reply on its own card after Don't file, for the captain to send or decline", async () => {
+    const { h, taskId, sent, arrive, cardOf } = await fullCard();
     arrive(reply("later-152", 152, "We looked into the stuck sync.", 60));
     await tick();
-    const held = vi.spyOn(h.supervisor.integrationAsks, "takeHeldBehind").mockImplementation(() => {
-      throw new Error("The app stopped.");
-    });
-
-    expect(() =>
-      clickOnce(h, cardId, [
-        { name: buildRowFieldOf("offer-152"), values: ["skip"], changed: true },
-      ]),
-    ).toThrow("The app stopped.");
-    held.mockRestore();
-    await tick();
-
-    expect(sent).not.toHaveBeenCalled();
-    expect(h.supervisor.cards.get(cardId)).toBeDefined();
-    expect(
-      h.tasks.get(taskId)?.delivery?.writeAsks?.filter((ask) => ask.sentAt !== undefined),
-    ).toEqual([]);
-  });
-
-  it("holds back a later reply on a card behind the row the captain marked Don't file", async () => {
-    const { h, taskId, sent, arrive, cardOf } = await fullCard();
-    const later = reply("later-152", 152, "We looked into the stuck sync.", 60);
-
-    arrive(later);
-    await tick();
     expect(cardOf("later-152")).toBe("write-ask-later-152");
-    expect(h.supervisor.cards.get(cardId)?.body).toContain(
-      "Don't file or Not now also holds back this issue's writes waiting on other cards.",
-    );
 
     const card = h.supervisor.cards.get(cardId);
     h.supervisor.cardActions.act(
@@ -738,111 +617,117 @@ describe("a reword on a reader's full approval card", () => {
     expect(sentIds(sent)).not.toContain("later-152");
     expect(
       h.tasks.get(taskId)?.delivery?.writeAsks?.find((ask) => ask.id === "later-152")?.outcome,
-    ).toEqual({
-      kind: "refused",
-      why: "The captain chose Don't file for issue #152's Build row, so the app held back this write to issue #152, which waited on a card behind that row. Nothing was sent. If the issue still needs a reply, write a new one that fits the captain's choice not to file the work.",
-    });
-    expect(h.supervisor.cards.get("write-ask-later-152")).toBeUndefined();
+    ).toBeUndefined();
+    expect(rowsOn(h, "write-ask-later-152")).toEqual(["later-152"]);
   });
 });
 
-describe("Don't file on a reader's Build row", () => {
-  it("holds back the same click's reply to that issue and sends the reply to another", async () => {
-    const sent = vi.fn(
-      async (_taskId: string, taken: IntegrationAskTaken): Promise<WriteAskSent> =>
-        "ask" in taken
-          ? {
-              ok: true,
-              ask: taken.ask,
-              call: "",
-              place: "GitHub",
-              outcome: { kind: "answered", status: 201, requestId: null },
-            }
-          : { ok: false, call: "", place: "", outcome: { kind: "refused", why: taken.refused } },
-    );
-    const crewmate = fakeCrewmate();
-    const h = setup(crewmate, { sendTakenIntegrationAsk: sent });
-    const folder = join(h.paths.fleetDir, "meter");
-    mkdirSync(join(folder, ".git"), { recursive: true });
-    const repo = seedProject(h.db, { id: "meter", name: "meter", path: folder, setupKind: "init" });
-    h.repos.configure(repo.id, { origin: "https://github.com/octo/meter.git" });
-    const { taskId } = await h.supervisor.intake.commission({
-      title: "Read the waiting issues",
-      intent: {
-        ...intentOf("read the waiting issues and draft a reply to each"),
-        constraints: [{ kind: "read-only" as const }],
-      },
-      repoId: repo.id,
-      shape: { unsafe_data_reader: true },
-    });
-    await tick();
+describe("Don't file on a reader's offer row", () => {
+  // Don't file on a reproduce row, and the plan offer's Welcome a pull
+  // request, which the Outside work items runbook declares as filing nothing
+  // (INF-8889): a choice the row's own offer declares reads as a pick.
+  it.each([
+    { start: "reproduce" as const, pick: "skip" },
+    { start: "plan" as const, pick: "welcome" },
+  ])(
+    "files nothing on $pick on a $start row and sends the same click's ticked replies, to that issue and another",
+    async ({ start, pick }) => {
+      const sent = vi.fn(
+        async (_taskId: string, taken: IntegrationAskTaken): Promise<WriteAskSent> =>
+          "ask" in taken
+            ? {
+                ok: true,
+                ask: taken.ask,
+                call: "",
+                place: "GitHub",
+                outcome: { kind: "answered", status: 201, requestId: null },
+              }
+            : { ok: false, call: "", place: "", outcome: { kind: "refused", why: taken.refused } },
+      );
+      const crewmate = fakeCrewmate();
+      const h = setup(crewmate, { sendTakenIntegrationAsk: sent, runbooks: bundledRunbooks() });
+      const folder = join(h.paths.fleetDir, "meter");
+      mkdirSync(join(folder, ".git"), { recursive: true });
+      const repo = seedProject(h.db, {
+        id: "meter",
+        name: "meter",
+        path: folder,
+        setupKind: "init",
+      });
+      h.repos.configure(repo.id, { origin: "https://github.com/octo/meter.git" });
+      const { taskId } = await h.supervisor.intake.commission({
+        title: "Read the waiting issues",
+        intent: {
+          ...intentOf("read the waiting issues and draft a reply to each"),
+          constraints: [{ kind: "read-only" as const }],
+        },
+        repoId: repo.id,
+        shape: { unsafe_data_reader: true },
+      });
+      await tick();
 
-    const other: ForgeWriteAsk = {
-      ...comment,
-      id: "other",
-      path: "/repos/octo/meter/issues/13/comments",
-      body: JSON.stringify({ body: "Thanks, this is a question we can answer." }),
-      at: 2,
-    };
-    const row: BuildRowAsk = {
-      id: "row",
-      kind: "build",
-      place: "GitHub",
-      issue: 12,
-      issueUrl: "https://github.com/octo/meter/issues/12",
-      start: "reproduce",
-      title: "Reproduce the meter's stuck reading",
-      goal: "The meter's reading updates within a minute after it wakes from sleep.",
-      why: "The reporter sees the same reading for an hour after the meter wakes.",
-      at: 3,
-    };
-    for (const ask of [comment, other, row]) {
-      h.tasks.delivery.keepWriteAsk(taskId, ask);
-      h.supervisor.integrationAsks.askForge(taskId, ask);
-    }
-    await tick();
-    const card = h.supervisor.cards.get("write-ask-comment");
-    expect(card?.body).toContain("POST /repos/octo/meter/issues/13/comments");
-    expect(card?.body).toContain("data-inf-build-row");
+      const other: ForgeWriteAsk = {
+        ...comment,
+        id: "other",
+        path: "/repos/octo/meter/issues/13/comments",
+        body: JSON.stringify({ body: "Thanks, this is a question we can answer." }),
+        at: 2,
+      };
+      const row: BuildRowAsk = {
+        id: "row",
+        kind: "build",
+        place: "GitHub",
+        issue: 12,
+        issueUrl: "https://github.com/octo/meter/issues/12",
+        start,
+        title: "Reproduce the meter's stuck reading",
+        goal: "The meter's reading updates within a minute after it wakes from sleep.",
+        why: "The reporter sees the same reading for an hour after the meter wakes.",
+        at: 3,
+      };
+      for (const ask of [comment, other, row]) {
+        h.tasks.delivery.keepWriteAsk(taskId, ask);
+        h.supervisor.integrationAsks.askForge(taskId, ask);
+      }
+      await tick();
+      const card = h.supervisor.cards.get("write-ask-comment");
+      expect(card?.body).toContain("POST /repos/octo/meter/issues/13/comments");
+      expect(card?.body).toContain("data-inf-build-row");
 
-    h.supervisor.cardActions.act(
-      "write-ask-comment",
-      "once",
-      "chrome",
-      {
-        answers: [
-          { name: allowFieldOf("comment"), values: ["allow"], changed: false },
-          { name: allowFieldOf("other"), values: ["allow"], changed: false },
-          { name: allowFieldOf("row"), values: ["allow"], changed: false },
-          { name: buildRowFieldOf("row"), values: ["skip"], changed: true },
-        ],
-      },
-      { id: "gesture-0002", lifecycleId: card?.lifecycleId, offerId: card?.offerId },
-    );
-    await tick();
-    await tick();
+      h.supervisor.cardActions.act(
+        "write-ask-comment",
+        "once",
+        "chrome",
+        {
+          answers: [
+            { name: allowFieldOf("comment"), values: ["allow"], changed: false },
+            { name: allowFieldOf("other"), values: ["allow"], changed: false },
+            { name: allowFieldOf("row"), values: ["allow"], changed: false },
+            { name: buildRowFieldOf("row"), values: [pick], changed: true },
+          ],
+        },
+        { id: "gesture-0002", lifecycleId: card?.lifecycleId, offerId: card?.offerId },
+      );
+      await tick();
+      await tick();
 
-    expect(sent.mock.calls.map(([, taken]) => ("ask" in taken ? taken.ask.id : "-"))).toEqual([
-      "other",
-    ]);
-    const outcome = (id: string) =>
-      h.tasks.get(taskId)?.delivery?.writeAsks?.find((ask) => ask.id === id)?.outcome;
-    const held =
-      "The captain chose Don't file for issue #12's Build row on the same card, so the app held back this write to issue #12. Nothing was sent.";
-    expect(outcome("comment")).toEqual({
-      kind: "refused",
-      why: `${held} If the issue still needs a reply, write a new one that fits the captain's choice not to file the work.`,
-    });
-    expect(outcome("row")).toEqual({
-      kind: "refused",
-      why: "The captain chose Don't file. Nothing was filed.",
-    });
-    expect(h.tasks.list().filter((task) => task.id !== taskId)).toEqual([]);
-    const heard = [...crewmate.steer.mock.calls.map(([text]) => text), ...crewmate.promptCalls]
-      .filter((text) => text.includes("write-answered") || text.includes("ask comment"))
-      .join("\n");
-    expect(heard).toContain(held);
-  });
+      expect(sent.mock.calls.map(([, taken]) => ("ask" in taken ? taken.ask.id : "-"))).toEqual([
+        "comment",
+        "other",
+      ]);
+      const outcome = (id: string) =>
+        h.tasks.get(taskId)?.delivery?.writeAsks?.find((ask) => ask.id === id)?.outcome;
+      expect(outcome("row")).toEqual({
+        kind: "refused",
+        why: "The captain's pick files nothing. Nothing was filed.",
+      });
+      expect(h.tasks.list().filter((task) => task.id !== taskId)).toEqual([]);
+      const heard = [...crewmate.steer.mock.calls.map(([text]) => text), ...crewmate.promptCalls]
+        .filter((text) => text.includes("write-answered") || text.includes("ask row"))
+        .join("\n");
+      expect(heard).toContain(`They picked ${pick} on offer ${start}.`);
+    },
+  );
 });
 
 describe("an unsafe data reader's integration tools", () => {

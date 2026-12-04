@@ -1,4 +1,4 @@
-# A reader's Build rows and the issue a change closes
+# A reader's offer rows and the issue a change closes
 
 The approved plan for outside readers' intake rounds, piece A: an unsafe data reader's proposed work on an open issue becomes a Build row on its approval card, filed only on the captain's click, and the issue stays a typed link on the work built from it.
 

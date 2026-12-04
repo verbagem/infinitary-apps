@@ -1,5 +1,5 @@
 ---
-source: 5fd224ac58250390
+source: 316ce93e80c12328
 title: Leitfäden
 description: Die geschriebene Anleitung, der dein erster Offizier und deine Crew bei bestimmten Arten von Arbeit folgen – und wie du sie ein- oder ausschaltest, liest und eigene erstellst oder hinzufügst.
 ---
@@ -60,6 +60,7 @@ Sechs sind anfangs aus, bis du sie einschaltest: **Gebündelte Pull Requests**, 
   Eindeutige Korrekturen macht es selbst, unklare bringt es dir als Entscheidung.
 - **Externe Arbeitselemente**: Wenn Arbeit ein Issue, Ticket oder eine Anfrage beantwortet, die außerhalb von Infinitary liegt, antwortet eine eigene Aufgabe auf dieses Element und schließt es, sobald die Arbeit ausgeliefert ist.
   Jede Antwort und jedes Schließen wartet auf deinen Klick, sofern du es nicht erlaubt hast.
+  Er legt auch fest, was ein Crewmitglied, das ein Issue liest, vorschlagen darf und welche Optionen dir seine Karte gibt, etwa **Pull Request willkommen** bei einer Idee: Nichts wird abgelegt, und das Crewmitglied bittet darum, das Issue mit `pr-welcome` zu kennzeichnen und zu antworten, dass ein Pull Request willkommen ist.
   Siehe [Ein Schritt, der auf Arbeit wartet](/de/tasks-and-crewmates/#a-step-that-waits-on-work).
 - **Herzschlag**: Wenn Arbeit zu warten beginnt und nichts sie zur Sprache bringt, oder nach langer Ruhe, sieht dein erster Offizier die wartende Arbeit durch, bringt sie voran oder fragt dich einmal.
   Er bringt eine Automatisierung mit, die du in Einstellungen → **Automatisierung** pausieren kannst; schaltest du den Leitfaden aus, verschwindet sie.

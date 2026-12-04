@@ -307,7 +307,7 @@ export type FileFollowupInput = {
   testFailure?: boolean;
   /** The failing test's path. The host refuses a second open row for it. */
   testPath?: string;
-  /** The shape it is filed with, such as a reader's Build row's (docs/agents-reach.md, "A reader's Build rows"); absent, it is sorted when it starts. */
+  /** The shape it is filed with, such as a reader's Build row's (docs/agents-reach.md, "A reader's offer rows"); absent, it is sorted when it starts. */
   shape?: WorkShape;
 };
 

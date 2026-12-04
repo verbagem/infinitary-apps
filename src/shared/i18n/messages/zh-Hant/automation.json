@@ -1,9 +1,6 @@
 {
   "automationEventsSkipped": "已略過的事件",
-  "automationKeptPlanLater": "自動化現在會把每個想法的規劃步驟留待以後，不出卡片 - {rule}",
-  "automationKeptPlanStart": "自動化現在會直接開始每個想法的規劃步驟，不出卡片 - {rule}",
-  "automationKeptReproduceLater": "自動化現在會把每個錯誤的重現步驟留待以後，不出卡片 - {rule}",
-  "automationKeptReproduceStart": "自動化現在會直接開始每個錯誤的重現步驟，不出卡片 - {rule}",
+  "automationKeptOffer": "自動化現在會以「{choice}」答覆「{offer}」，不出卡片 - {rule}",
   "automationLooksFailing": "自 {since} 起，每次查看新事件都失敗了，因此大副收不到任何新內容。一旦查看成功，它會自動恢復執行。",
   "automationLooksFailingAnswer": "最新的回覆：{reason}",
   "automationNotesCarried": "自動化「{rule}」的筆記在交給這項任務之後有了變化；這項任務新增而較新筆記裡沒有的行，會交給這個自動化的下一項任務",

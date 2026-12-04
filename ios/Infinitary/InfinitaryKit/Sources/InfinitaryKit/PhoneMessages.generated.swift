@@ -349,10 +349,7 @@ public enum PhoneMessages {
     public static func `activityPanelLinesLabel`() -> String { PhoneWords.format("activityPanelLinesLabel", []) }
     public static func `attachCancelled`(`name`: String) -> String { PhoneWords.format("attachCancelled", [`name`]) }
     public static func `automationEventsSkipped`() -> String { PhoneWords.format("automationEventsSkipped", []) }
-    public static func `automationKeptPlanLater`(`rule`: String) -> String { PhoneWords.format("automationKeptPlanLater", [`rule`]) }
-    public static func `automationKeptPlanStart`(`rule`: String) -> String { PhoneWords.format("automationKeptPlanStart", [`rule`]) }
-    public static func `automationKeptReproduceLater`(`rule`: String) -> String { PhoneWords.format("automationKeptReproduceLater", [`rule`]) }
-    public static func `automationKeptReproduceStart`(`rule`: String) -> String { PhoneWords.format("automationKeptReproduceStart", [`rule`]) }
+    public static func `automationKeptOffer`(`choice`: String, `offer`: String, `rule`: String) -> String { PhoneWords.format("automationKeptOffer", [`choice`, `offer`, `rule`]) }
     public static func `automationLooksFailing`(`since`: String) -> String { PhoneWords.format("automationLooksFailing", [`since`]) }
     public static func `automationLooksFailingAnswer`(`reason`: String) -> String { PhoneWords.format("automationLooksFailingAnswer", [`reason`]) }
     public static func `automationNotesCarried`(`rule`: String) -> String { PhoneWords.format("automationNotesCarried", [`rule`]) }
@@ -539,7 +536,6 @@ public enum PhoneMessages {
     public static func `cardAskNoticeNothingSeen`() -> String { PhoneWords.format("cardAskNoticeNothingSeen", []) }
     public static func `cardAskNoticeQuoteLabel`(`time`: String) -> String { PhoneWords.format("cardAskNoticeQuoteLabel", [`time`]) }
     public static func `cardAskNoticeTitle`() -> String { PhoneWords.format("cardAskNoticeTitle", []) }
-    public static func `cardAskWaitsForBuild`(`number`: String) -> String { PhoneWords.format("cardAskWaitsForBuild", [`number`]) }
     public static func `cardAskedAutomation`() -> String { PhoneWords.format("cardAskedAutomation", []) }
     public static func `cardAskedChoseOn`(`card`: String) -> String { PhoneWords.format("cardAskedChoseOn", [`card`]) }
     public static func `cardAskedFrom`(`key`: String) -> String { PhoneWords.format("cardAskedFrom", [`key`]) }
@@ -551,7 +547,6 @@ public enum PhoneMessages {
     public static func `cardAskedYouChose`() -> String { PhoneWords.format("cardAskedYouChose", []) }
     public static func `cardAskedYouSaid`() -> String { PhoneWords.format("cardAskedYouSaid", []) }
     public static func `cardAsksMoreHow`() -> String { PhoneWords.format("cardAsksMoreHow", []) }
-    public static func `cardAsksMoreHowHeld`() -> String { PhoneWords.format("cardAsksMoreHowHeld", []) }
     public static func `cardAsksMoreWaiting`(`count`: Int) -> String { PhoneWords.format("cardAsksMoreWaiting", [`count`]) }
     public static func `cardBodyDrawingsOff`() -> String { PhoneWords.format("cardBodyDrawingsOff", []) }
     public static func `cardBodyFailed`() -> String { PhoneWords.format("cardBodyFailed", []) }
@@ -601,22 +596,6 @@ public enum PhoneMessages {
     public static func `cardBrowserUnansweredStarting`(`site`: String) -> String { PhoneWords.format("cardBrowserUnansweredStarting", [`site`]) }
     public static func `cardBrowserUnansweredWorking`(`site`: String) -> String { PhoneWords.format("cardBrowserUnansweredWorking", [`site`]) }
     public static func `cardBrowserWord`() -> String { PhoneWords.format("cardBrowserWord", []) }
-    public static func `cardBuildRowAlwaysPlan`(`rule`: String) -> String { PhoneWords.format("cardBuildRowAlwaysPlan", [`rule`]) }
-    public static func `cardBuildRowAlwaysReproduce`(`rule`: String) -> String { PhoneWords.format("cardBuildRowAlwaysReproduce", [`rule`]) }
-    public static func `cardBuildRowChoice`() -> String { PhoneWords.format("cardBuildRowChoice", []) }
-    public static func `cardBuildRowGoal`() -> String { PhoneWords.format("cardBuildRowGoal", []) }
-    public static func `cardBuildRowHoldsLater`() -> String { PhoneWords.format("cardBuildRowHoldsLater", []) }
-    public static func `cardBuildRowIssue`(`number`: String) -> String { PhoneWords.format("cardBuildRowIssue", [`number`]) }
-    public static func `cardBuildRowLater`() -> String { PhoneWords.format("cardBuildRowLater", []) }
-    public static func `cardBuildRowPlan`() -> String { PhoneWords.format("cardBuildRowPlan", []) }
-    public static func `cardBuildRowReproduce`() -> String { PhoneWords.format("cardBuildRowReproduce", []) }
-    public static func `cardBuildRowSkip`() -> String { PhoneWords.format("cardBuildRowSkip", []) }
-    public static func `cardBuildRowStart`() -> String { PhoneWords.format("cardBuildRowStart", []) }
-    public static func `cardBuildRowWhy`() -> String { PhoneWords.format("cardBuildRowWhy", []) }
-    public static func `cardBuildRowsFile`() -> String { PhoneWords.format("cardBuildRowsFile", []) }
-    public static func `cardBuildRowsHow`() -> String { PhoneWords.format("cardBuildRowsHow", []) }
-    public static func `cardBuildRowsLead`(`task`: String) -> String { PhoneWords.format("cardBuildRowsLead", [`task`]) }
-    public static func `cardBuildRowsTitle`(`place`: String) -> String { PhoneWords.format("cardBuildRowsTitle", [`place`]) }
     public static func `cardCaptainStepsLead`() -> String { PhoneWords.format("cardCaptainStepsLead", []) }
     public static func `cardCarriedNotes`(`count`: Int) -> String { PhoneWords.format("cardCarriedNotes", [`count`]) }
     public static func `cardCarriedPictures`(`count`: Int) -> String { PhoneWords.format("cardCarriedPictures", [`count`]) }
@@ -784,6 +763,12 @@ public enum PhoneMessages {
     public static func `cardReaderCallsLead`(`task`: String) -> String { PhoneWords.format("cardReaderCallsLead", [`task`]) }
     public static func `cardReaderCallsPagesTitle`() -> String { PhoneWords.format("cardReaderCallsPagesTitle", []) }
     public static func `cardReaderCallsTitle`() -> String { PhoneWords.format("cardReaderCallsTitle", []) }
+    public static func `cardReaderOfferGoal`() -> String { PhoneWords.format("cardReaderOfferGoal", []) }
+    public static func `cardReaderOfferIssue`(`number`: String) -> String { PhoneWords.format("cardReaderOfferIssue", [`number`]) }
+    public static func `cardReaderOfferWhy`() -> String { PhoneWords.format("cardReaderOfferWhy", []) }
+    public static func `cardReaderOffersFile`() -> String { PhoneWords.format("cardReaderOffersFile", []) }
+    public static func `cardReaderOffersLead`(`task`: String) -> String { PhoneWords.format("cardReaderOffersLead", [`task`]) }
+    public static func `cardReaderOffersTitle`(`place`: String) -> String { PhoneWords.format("cardReaderOffersTitle", [`place`]) }
     public static func `cardReaderPagesHow`() -> String { PhoneWords.format("cardReaderPagesHow", []) }
     public static func `cardReaderPagesLead`(`task`: String) -> String { PhoneWords.format("cardReaderPagesLead", [`task`]) }
     public static func `cardReaderPagesTitle`() -> String { PhoneWords.format("cardReaderPagesTitle", []) }
@@ -6247,10 +6232,7 @@ extension PhoneWords {
         "activityPanelLinesLabel": [],
         "attachCancelled": ["name"],
         "automationEventsSkipped": [],
-        "automationKeptPlanLater": ["rule"],
-        "automationKeptPlanStart": ["rule"],
-        "automationKeptReproduceLater": ["rule"],
-        "automationKeptReproduceStart": ["rule"],
+        "automationKeptOffer": ["choice", "offer", "rule"],
         "automationLooksFailing": ["since"],
         "automationLooksFailingAnswer": ["reason"],
         "automationNotesCarried": ["rule"],
@@ -6437,7 +6419,6 @@ extension PhoneWords {
         "cardAskNoticeNothingSeen": [],
         "cardAskNoticeQuoteLabel": ["time"],
         "cardAskNoticeTitle": [],
-        "cardAskWaitsForBuild": ["number"],
         "cardAskedAutomation": [],
         "cardAskedChoseOn": ["card"],
         "cardAskedFrom": ["key"],
@@ -6449,7 +6430,6 @@ extension PhoneWords {
         "cardAskedYouChose": [],
         "cardAskedYouSaid": [],
         "cardAsksMoreHow": [],
-        "cardAsksMoreHowHeld": [],
         "cardAsksMoreWaiting": ["count"],
         "cardBodyDrawingsOff": [],
         "cardBodyFailed": [],
@@ -6499,22 +6479,6 @@ extension PhoneWords {
         "cardBrowserUnansweredStarting": ["site"],
         "cardBrowserUnansweredWorking": ["site"],
         "cardBrowserWord": [],
-        "cardBuildRowAlwaysPlan": ["rule"],
-        "cardBuildRowAlwaysReproduce": ["rule"],
-        "cardBuildRowChoice": [],
-        "cardBuildRowGoal": [],
-        "cardBuildRowHoldsLater": [],
-        "cardBuildRowIssue": ["number"],
-        "cardBuildRowLater": [],
-        "cardBuildRowPlan": [],
-        "cardBuildRowReproduce": [],
-        "cardBuildRowSkip": [],
-        "cardBuildRowStart": [],
-        "cardBuildRowWhy": [],
-        "cardBuildRowsFile": [],
-        "cardBuildRowsHow": [],
-        "cardBuildRowsLead": ["task"],
-        "cardBuildRowsTitle": ["place"],
         "cardCaptainStepsLead": [],
         "cardCarriedNotes": ["count"],
         "cardCarriedPictures": ["count"],
@@ -6682,6 +6646,12 @@ extension PhoneWords {
         "cardReaderCallsLead": ["task"],
         "cardReaderCallsPagesTitle": [],
         "cardReaderCallsTitle": [],
+        "cardReaderOfferGoal": [],
+        "cardReaderOfferIssue": ["number"],
+        "cardReaderOfferWhy": [],
+        "cardReaderOffersFile": [],
+        "cardReaderOffersLead": ["task"],
+        "cardReaderOffersTitle": ["place"],
         "cardReaderPagesHow": [],
         "cardReaderPagesLead": ["task"],
         "cardReaderPagesTitle": [],

@@ -164,9 +164,15 @@ export const FILE_FOLLOWUP_TOOL = crewmateTool({
         description: "Unsafe data reader only: the open issue of your project it answers.",
       }),
     ),
+    offer: Type.Optional(
+      Type.String({
+        description:
+          "With issue: the id of the offer you propose, as your runbook guidance names it.",
+      }),
+    ),
     start_as: Type.Optional(
       stringEnum(["reproduce", "plan"], {
-        description: "With issue: reproduce for a bug, plan for an idea.",
+        description: "Older word for offer: reproduce or plan.",
       }),
     ),
   }),
@@ -184,6 +190,7 @@ export const FILE_FOLLOWUP_TOOL = crewmateTool({
             ...(params.test_failure ? { testFailure: true } : {}),
             ...(params.test_path ? { testPath: params.test_path } : {}),
             ...(params.issue !== undefined ? { issue: params.issue } : {}),
+            ...(params.offer ? { offer: params.offer } : {}),
             ...(params.start_as ? { startAs: params.start_as } : {}),
           },
         ],

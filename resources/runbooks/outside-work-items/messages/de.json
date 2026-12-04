@@ -1,0 +1,15 @@
+{
+  "reproduce": "Zuerst nachstellen",
+  "plan": "Zuerst planen",
+  "legend": "Wann starten",
+  "alwaysReproduce": "Ab jetzt jeden Fehler, den „{rule}“ nachstellen will, so ablegen, ohne Karte",
+  "alwaysPlan": "Ab jetzt jede Idee, die „{rule}“ planen will, so ablegen, ohne Karte",
+  "start": "Jetzt starten",
+  "later": "Für später behalten",
+  "skip": "Nicht ablegen",
+  "welcome": "Pull Request willkommen",
+  "startHelp": "Legt die Aufgabe ab und startet sie, wenn du diese Karte bestätigst.",
+  "laterHelp": "Legt die Aufgabe ab, ohne sie zu starten.",
+  "skipHelp": "Legt nichts ab.",
+  "welcomeHelp": "Legt nichts ab; das Crewmitglied fragt, ob es das Issue kennzeichnen und dort schreiben darf, dass ein Pull Request willkommen ist."
+}

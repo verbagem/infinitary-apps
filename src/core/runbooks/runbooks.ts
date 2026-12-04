@@ -30,6 +30,7 @@ import {
 import { skillFolders } from "../session/projectResources";
 import type { SettingsStore } from "../storage/settingsStore";
 import { type CardSectionDefinition, readCardSections } from "./cardSections";
+import { type ReaderOfferDefinition, readReaderOffers } from "./readerOffers";
 import { checkRunbookFiles } from "./runbookFiles";
 
 type Entry = {
@@ -119,6 +120,7 @@ export class Runbooks {
         );
         // A built-in's sections are checked once here: a bad one fails every test that starts the app.
         readCardSections(dir, manifest);
+        readReaderOffers(dir, manifest);
         return { manifest, dir, source: "builtin" as const };
       });
     const order = new Map<string, number>(BUILTIN_RUNBOOK_ORDER.map((id, index) => [id, index]));
@@ -483,6 +485,54 @@ export class Runbooks {
     }
     return undefined;
   }
+  /**
+   * The reader offer a runbook that is on declares under this id for the
+   * project (docs/runbooks.md, "Reader offers"), read now, so an edited
+   * runbook shapes the next row; undefined when none does or its files
+   * cannot be read.
+   */
+  readerOffer(id: string, project?: string): ReaderOfferDefinition | undefined {
+    for (const entry of this.active(project)) {
+      if (!entry.manifest.readerOffers?.some((offer) => offer.id === id)) continue;
+      return this.offersOf(entry).find((offer) => offer.declaration.id === id);
+    }
+    return undefined;
+  }
+
+  /** Every reader offer id the runbooks that are on declare for the project, first declaration first. */
+  readerOfferIds(project?: string): string[] {
+    return [
+      ...new Set(
+        this.active(project).flatMap((entry) =>
+          (entry.manifest.readerOffers ?? []).map((offer) => offer.id),
+        ),
+      ),
+    ];
+  }
+
+  /**
+   * A built-in runbook's reader offer whether or not it is on: a row kept
+   * before offers were declared named only how it starts, and reads as the
+   * built-in offer of that id (docs/saved-data-compatibility.md, "Reader offers").
+   */
+  builtinReaderOffer(id: string): ReaderOfferDefinition | undefined {
+    for (const entry of this.bundled) {
+      const found = this.offersOf(entry).find((offer) => offer.declaration.id === id);
+      if (found) return found;
+    }
+    return undefined;
+  }
+
+  private offersOf(entry: Entry): ReaderOfferDefinition[] {
+    if (!entry.manifest.readerOffers?.length) return [];
+    try {
+      return readReaderOffers(entry.dir, entry.manifest);
+    } catch (error) {
+      console.warn(`Could not read the reader offers of runbook ${entry.manifest.id}`, error);
+      return [];
+    }
+  }
+
   naming(): NamingRule | null {
     return this.active().find((entry) => entry.manifest.naming)?.manifest.naming ?? null;
   }

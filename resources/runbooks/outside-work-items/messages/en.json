@@ -1,0 +1,15 @@
+{
+  "reproduce": "Reproduce first",
+  "plan": "Plan first",
+  "legend": "When to start it",
+  "alwaysReproduce": "From now on, file every bug “{rule}” asks to reproduce this way, with no card",
+  "alwaysPlan": "From now on, file every idea “{rule}” asks to plan this way, with no card",
+  "start": "Start now",
+  "later": "Keep for later",
+  "skip": "Don't file",
+  "welcome": "Welcome a pull request",
+  "startHelp": "Files and starts its task when you approve this card.",
+  "laterHelp": "Files its task without starting it.",
+  "skipHelp": "Files nothing.",
+  "welcomeHelp": "Files nothing; its crewmate asks to label the issue and tell it a pull request is welcome."
+}

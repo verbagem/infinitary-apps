@@ -12,7 +12,6 @@ import { servedNumber } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import { fencedAnswer } from "@shared/outsideData";
 import type { HandoverFile } from "@shared/work";
-import type { BuildRowStart } from "@shared/writeAsk";
 import type { CarriedNotes, RuleNotesVersion, ScheduleRecord } from "../storage/scheduleStore";
 import type { TaskService } from "../tasks/taskService";
 import { checkNotesPage } from "./notesChecks";
@@ -85,17 +84,12 @@ function sha256Of(text: string): string {
   return createHash("sha256").update(text).digest("hex");
 }
 
-/** The Activity line a From now on tick leaves, naming the rule as its other lines do. */
-function keptWords(rule: ScheduleRecord, kind: BuildRowStart, answer: StandingStartAnswer): string {
-  const words =
-    kind === "reproduce"
-      ? answer === "start"
-        ? m.automationKeptReproduceStart
-        : m.automationKeptReproduceLater
-      : answer === "start"
-        ? m.automationKeptPlanStart
-        : m.automationKeptPlanLater;
-  return words({ rule: label(rule) });
+/**
+ * The Activity line a From now on tick leaves, naming the rule as its other
+ * lines do and the offer and choice in the row's own words.
+ */
+function keptWords(rule: ScheduleRecord, words: { offer: string; choice: string }): string {
+  return m.automationKeptOffer({ rule: label(rule), offer: words.offer, choice: words.choice });
 }
 
 /** A page's lines as they compare: trimmed, blank ones left out. */
@@ -137,36 +131,37 @@ export class RuleNotes {
   }
 
   /**
-   * The captain's standing answer to an offer of this kind from a task the
+   * The captain's standing answer, a choice's id, to this offer from a task the
    * rule's run started (docs/automation.md, "Standing answers to offers to
    * start work"): only while the rule is turned on, so pausing a rule puts
    * its offers back on the card.
    */
-  standingStart(taskId: string, kind: BuildRowStart): StandingStartAnswer | undefined {
+  standingStart(taskId: string, offer: string): StandingStartAnswer | undefined {
     const rule = this.ruleOf(taskId);
-    return rule?.state === "enabled" ? rule.standingStarts?.[kind] : undefined;
+    return rule?.state === "enabled" ? rule.standingStarts?.[offer] : undefined;
   }
 
-  /** The name of the turned-on rule whose run started this task, which its Build rows can answer for. */
+  /** The name of the turned-on rule whose run started this task, which its offer rows can answer for. */
   standingRule(taskId: string): string | undefined {
     const rule = this.ruleOf(taskId);
     return rule?.state === "enabled" ? ruleName(rule) : undefined;
   }
 
   /**
-   * Keep the captain's pick on a Build row's ticked From now on as the
+   * Keep the captain's pick on an offer row's ticked From now on as the
    * standing answer of the turned-on rule whose run started the reader, for
-   * the row's kind; the rule's other answers stay. Answers the rule's name,
+   * the row's offer; the rule's other answers stay. Answers the rule's name,
    * or nothing when no turned-on rule started it or the rule refused the save.
    */
   keepStandingStart(
     taskId: string,
-    kind: BuildRowStart,
+    offer: string,
     answer: StandingStartAnswer,
+    words: { offer: string; choice: string },
   ): string | undefined {
     const rule = this.ruleOf(taskId);
     if (rule?.state !== "enabled") return undefined;
-    if (rule.standingStarts?.[kind] === answer) return ruleName(rule);
+    if (rule.standingStarts?.[offer] === answer) return ruleName(rule);
     // The captain's tick leaves the trail a Settings save does (docs/automation.md,
     // "Who changed it"): an operation and an Activity line naming the captain,
     // never the Scheduler's own unnamed line.
@@ -174,8 +169,8 @@ export class RuleNotes {
     try {
       this.rules.update(
         rule.id,
-        { standingStarts: { ...rule.standingStarts, [kind]: answer } },
-        { say: () => (said = keptWords(rule, kind, answer)) },
+        { standingStarts: { ...rule.standingStarts, [offer]: answer } },
+        { say: () => (said = keptWords(rule, words)) },
       );
     } catch {
       return undefined;

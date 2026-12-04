@@ -234,7 +234,8 @@ Cada una de sus tarjetas dice «Este tripulante lee palabras que cualquiera pued
 Cualquier cambio o llamada que quiera hacer espera tu decisión, como una fila marcada en una sola tarjeta de aprobación, por ejemplo «¿Permitir estas llamadas?».
 Esa tarjeta solo ofrece **Solo esta vez** y **Ahora no**.
 Una lectura a través de una integración se ejecuta sin preguntar solo cuando pusiste esa acción en **Siempre permitida**, y nunca en un servidor MCP.
-Una tarea que propone a partir de una incidencia también espera en la tarjeta, con **Empezar ahora**, **Guardar para después** y **No anotar**.
+Una tarea que propone a partir de una incidencia también espera en la tarjeta, con las opciones que da su manual: **Outside work items** ofrece **Empezar ahora**, **Guardar para después** y **No anotar**, y para una idea también **Dar la bienvenida a una solicitud de incorporación de cambios**, que no anota nada.
+Elegir una nunca envía ni retiene una respuesta; cada respuesta sale tal como la marcaste.
 Una tarjeta que solo propone tareas muestra **Anotar como elegiste** en lugar de **Solo esta vez**.
 Cuando esa tarjeta es una fila de la tarjeta de una automatización, **Anotar como elegiste** es la respuesta de la fila, y **Enviar mis opciones** la envía.
 

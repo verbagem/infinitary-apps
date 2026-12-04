@@ -104,7 +104,7 @@ A view leaves `input` out for a home that does not list `card-press-input` (`src
 The core normally reads that metadata leniently: a missing or malformed submission does not refuse a choice.
 For a durable required action's confirmation, a merge with declared requirements or a live validation decision, submitted metadata must name the current offer and lifecycle and must not say it remounted (`docs/required-actions.md`).
 The host refuses stale or unreadable submitted metadata before it records completion or authorizes merging; a legacy caller that submits no metadata remains supported.
-A yes on the app's approval card of a crewmate's held calls is the exception: it must submit metadata naming the current offer, and one with none is refused, while Not now needs none unless it would refuse a write waiting on another card behind one of the card's Build rows (`docs/integrations.md`, "The rules").
+A yes on the app's approval card of a crewmate's held calls is the exception: it must submit metadata naming the current offer, and one with none is refused, while Not now needs none (`docs/integrations.md`, "The rules").
 Those checks read only the offer, lifecycle and remount: what pressed the button (`input`, above) is never part of them, so an input the host cannot read never refuses a press (`src/core/orchestrator/cardActions.ts`).
 Otherwise it only decides the recorded **display fidelity**:
 

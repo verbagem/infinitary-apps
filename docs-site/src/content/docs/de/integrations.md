@@ -234,7 +234,8 @@ Auf jeder seiner Karten steht: „Dieses Crewmitglied liest Texte, die jeder sch
 Was immer es ändern oder aufrufen will, wartet auf dich, als angehakte Zeile auf einer einzigen Genehmigungskarte, etwa „Diese Aufrufe erlauben?“.
 Diese Karte bietet nur **Nur dieses Mal** und **Nicht jetzt** an.
 Eine Leseaktion über eine Integration läuft nur dann ohne Rückfrage, wenn du diese Aktion auf **Immer erlaubt** gestellt hast, und auf einem MCP-Server nie.
-Auch eine Aufgabe, die es aus einem Issue vorschlägt, wartet auf der Karte, mit **Jetzt starten**, **Für später behalten** und **Nicht ablegen**.
+Auch eine Aufgabe, die es aus einem Issue vorschlägt, wartet auf der Karte, mit den Optionen, die sein Leitfaden vorgibt: **Externe Arbeitselemente** bietet **Jetzt starten**, **Für später behalten** und **Nicht ablegen** an, bei einer Idee außerdem **Pull Request willkommen**, das nichts ablegt.
+Die Wahl einer Option sendet nie eine Antwort und hält auch keine zurück; jede Antwort geht so, wie du sie angehakt hast.
 Eine Karte, die nur Aufgaben vorschlägt, zeigt **Wie gewählt ablegen** statt **Nur dieses Mal**.
 Ist diese Karte eine Zeile auf der Karte einer Automatisierung, ist **Wie gewählt ablegen** die Antwort der Zeile, und **Meine Wahl senden** schickt sie ab.
 

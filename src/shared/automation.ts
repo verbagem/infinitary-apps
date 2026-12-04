@@ -114,21 +114,25 @@ export const automationNotesSchema = z.strictObject({
 export type AutomationNotes = z.infer<typeof automationNotesSchema>;
 
 /**
- * A rule's standing answer to an offer to start work (docs/automation.md,
- * "Standing answers to offers to start work"): for each kind of step a
- * reader of the rule's runs proposes, `start` files and starts it and
- * `later` files it to wait on request, with no Build row; a kind left out
- * keeps the row for the captain's pick.
+ * A rule's standing answers to offers to start work (docs/automation.md,
+ * "Standing answers to offers to start work"): by the id of a runbook's
+ * reader offer, the id of one of its choices that may stand, which files
+ * the offer's task with no row; an offer left out keeps the row for the
+ * captain's pick. The built-in offers' ids, reproduce and plan, are the
+ * kinds answers were kept under before offers had ids, so saved answers
+ * keep their meaning (docs/saved-data-compatibility.md, "Reader offers").
  */
-export const STANDING_START_ANSWERS = ["start", "later"] as const;
-export const automationStandingStartsSchema = z.strictObject({
-  reproduce: z.enum(STANDING_START_ANSWERS).optional(),
-  plan: z.enum(STANDING_START_ANSWERS).optional(),
-});
+const standingId = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
+export const automationStandingStartsSchema = z.record(standingId, standingId).refine(
+  (answers) => Object.keys(answers).length <= 16,
+  // i18n-exempt: a refusal served to the first mate's model
+  "A rule keeps at most 16 standing answers.",
+);
 export type AutomationStandingStarts = z.infer<typeof automationStandingStartsSchema>;
-export type StandingStartAnswer = (typeof STANDING_START_ANSWERS)[number];
+/** A choice's id on the offer it answers. */
+export type StandingStartAnswer = string;
 
-/** A rule's standing answers to keep, or none when every kind asks. */
+/** A rule's standing answers to keep, or none when every offer asks. */
 export function standingStartsKept(answers: AutomationStandingStarts | undefined): {
   standingStarts?: AutomationStandingStarts;
 } {

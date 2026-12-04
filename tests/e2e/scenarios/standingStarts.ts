@@ -82,7 +82,7 @@ export const standingRoundReader: Scenario =
     if (isFirstmate || !wantsStream || !body.includes(STANDING_ROUND.goal)) return undefined;
     const { user, results, tail } = sinceLastUser(body);
     if (calledTool(tail, "report")) return { text: "Done." };
-    if (user.includes(`the captain filed your Build row "${STANDING_PLAN.title}"`))
+    if (user.includes(`the captain filed your Offer row "${STANDING_PLAN.title}"`))
       return results.length
         ? { text: "Proposed one more plan." }
         : { calls: [{ name: "file_followup", args: STANDING_PLAN_AFTER }] };

@@ -130,6 +130,7 @@ A question that needs a structured answer uses the questions in the body ([decis
 - The next-move check's card (`card-next-move-<task>`) with Start it and Leave it, and a reply row the first mate answers (`docs/report-sort.md`, "The next-move check").
 - The decision on a part the captain stopped that is left as its parent's last open part (`card-last-part-<task>`) with Start now and Keep it waiting, and a reply row the first mate answers (`docs/report-sort.md`, "The last part the captain stopped").
 - The first mate's closing note on started work it closed without the captain's click, at most one for each of the captain's messages (`TaskClosing.placeOutcome`, `docs/task-capture.md` "How a message ends"); work no message covers gets one only for a merge or a release.
+- An unsafe data reader's approval card, whose offer rows draw the choices a runbook declares while the host keeps the exact-call rows, Only this time and Not now, and runs each picked choice's one effect from a closed set (`docs/runbooks.md`, "Reader offers"; `docs/agents-reach.md`, "A reader's offer rows").
 - The run card `card-run-<rule>` with Send my picks and Not now, which answer each row through its own card's click (`docs/automation.md`, "A run's card").
 - The cost limit card `card-cost-<task>` with Allow more, No limit for this task and Stop here, a host card the first mate answers (`docs/usage.md`, "The cost limit").
 - The answer-delivery notice `card-ask-<message>` (`docs/task-capture.md`) and the project setup card `card-project-setup-<project>` (`docs/fleet.md`).

@@ -26,7 +26,7 @@ import { runbookPath } from "./runbookFiles";
 const WORD_LANGUAGES = ["en", "ar", "de", "es", "fr", "ja", "ko", "pt-BR", "zh-Hans", "zh-Hant"];
 const PLURAL_FORMS = ["zero", "one", "two", "few", "many", "other"] as const;
 
-type Message =
+export type Message =
   | string
   | ({ plural: "count" } & Partial<Record<(typeof PLURAL_FORMS)[number], string>>);
 
@@ -65,14 +65,14 @@ export type CardSectionDefinition = {
  * the app's default sections, which every bundle carries as a generated copy
  * of `resources/card-sections` (`src/core/forge/appCardSections.generated.json`).
  */
-type SectionFiles = {
+export type SectionFiles = {
   /** A file's text by its path inside the folder. */
   text(file: string, what: string): string;
   /** The `messages` folder's file names, or undefined when there is none. */
   messageNames(): string[] | undefined;
 };
 
-function folderFiles(root: string): SectionFiles {
+export function folderFiles(root: string): SectionFiles {
   return {
     text(file, what) {
       const path = runbookPath(root, file);
@@ -115,8 +115,11 @@ function template(files: SectionFiles, file: string, what: string): SectionTempl
   }
 }
 
-/** A runbook's foot words, one file per language in its `messages` folder. */
-function readMessages(files: SectionFiles): Record<string, Record<string, Message>> {
+/**
+ * A runbook's words, one file per language in its `messages` folder. Which
+ * placeholders a message may fill is up to what uses it (`checkFills`).
+ */
+export function readMessages(files: SectionFiles): Record<string, Record<string, Message>> {
   const names = files.messageNames();
   if (!names) return {};
   const messages: Record<string, Record<string, Message>> = {};
@@ -138,15 +141,35 @@ function readMessages(files: SectionFiles): Record<string, Record<string, Messag
       throw new Error(
         `messages/${name}: each message is words, or {"plural": "count"} with one string per plural form.`,
       );
-    for (const [key, message] of Object.entries(read.data)) {
-      const forms = typeof message === "string" ? [message] : Object.values(message);
-      for (const form of forms)
-        if (/\{(?!count\})[^}]*\}/.test(form))
-          throw new Error(`messages/${name}: ${key} may fill only {count}.`);
-    }
     messages[tag] = read.data as Record<string, Message>;
   }
   return messages;
+}
+
+/**
+ * Refuse a message under `key`, in any language, that fills a placeholder
+ * other than `allowed`, or is a plural form where plain words are needed.
+ */
+export function checkFills(
+  messages: Readonly<Record<string, Readonly<Record<string, Message>>>>,
+  key: string,
+  allowed: readonly string[],
+): void {
+  for (const [tag, words] of Object.entries(messages)) {
+    const message = words[key];
+    if (message === undefined) continue;
+    if (!allowed.includes("count") && typeof message !== "string")
+      throw new Error(`messages/${tag}.json: ${key} must be plain words.`);
+    const forms = typeof message === "string" ? [message] : Object.values(message);
+    for (const form of forms)
+      for (const [, name] of form.matchAll(/\{([^}]*)\}/g))
+        if (!allowed.includes(name ?? ""))
+          throw new Error(
+            allowed.length
+              ? `messages/${tag}.json: ${key} may fill only ${allowed.map((one) => `{${one}}`).join(" and ")}.`
+              : `messages/${tag}.json: ${key} may fill nothing.`,
+          );
+  }
 }
 
 /**
@@ -217,9 +240,11 @@ function readSections(
     }
     if (declaration.foot) {
       const english = messages.en ?? {};
-      for (const name of [declaration.foot.label, declaration.foot.value])
+      for (const name of [declaration.foot.label, declaration.foot.value]) {
         if (english[name] === undefined)
           throw new Error(`${where}'s foot names ${name}, which messages/en.json does not give.`);
+        checkFills(messages, name, ["count"]);
+      }
     }
     return {
       declaration,

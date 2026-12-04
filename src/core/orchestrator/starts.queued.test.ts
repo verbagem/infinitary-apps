@@ -34,7 +34,7 @@ import type { TaskEvent } from "../storage/taskEventStore";
 import { legacyStateOf, seedTask } from "../tasks/seedTask";
 import { TaskProtocol } from "../tasks/taskProtocol";
 import { queryTasks } from "../tasks/taskQuery";
-import { buildRowShape, REPRODUCE_RESULT_SCHEMA } from "./buildRows";
+import { buildRowShape } from "./buildRows";
 import { READER_DATA_LABEL, readerReport } from "./readerData";
 import { renderSideEffectSection } from "./sideEffectBrief";
 import { renderWake } from "./wakes";
@@ -1418,15 +1418,17 @@ describe("the task graph (R1)", () => {
     expect(crewmate.promptCalls[0]).toContain("The draft is written; tests remain.");
   });
 
-  // Intent: INF-6426 piece A. A Build row's reproduce step started again is
+  // Intent: INF-6426 piece A. An offer row's reproduce step started again is
   // the same captain-picked step, with its kind and typed result.
-  it("start again keeps a Build row's reproduce step and its typed result", async () => {
+  it("start again keeps an offer row's reproduce step and its typed result", async () => {
+    const REPRODUCE = bundledRunbooks().builtinReaderOffer("reproduce");
+    if (!REPRODUCE) throw new Error("The built-in runbooks offer no reproduce step.");
     const { supervisor, tasks } = setup(fakeCrewmate());
     const step = seedTask(tasks, {
       id: "dropped-step",
       title: "Reproduce the negative reading",
       status: "cancelled",
-      shape: buildRowShape({ start: "reproduce" }),
+      shape: buildRowShape({ ...REPRODUCE, internalStep: REPRODUCE.declaration.internalStep }),
     });
     tasks.placement.markWorkspaceRemoved(step.id);
     const result = supervisor.starts.startAgain(step.id);
@@ -1436,7 +1438,7 @@ describe("the task graph (R1)", () => {
       kind_source: "firstmate:build-row",
       deliverable: "answer",
       internal_step: true,
-      result_schema: REPRODUCE_RESULT_SCHEMA,
+      result_schema: REPRODUCE.result,
     });
   });
 

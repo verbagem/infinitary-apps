@@ -45,6 +45,7 @@ See [Who follows a direction](/knowledge/#who-follows-a-direction).
 
 When the crewmate that reads proposes work on an issue, such as reproducing a bug or planning an idea, its card asks you whether to start it.
 To answer once for every round, pick **Start now** or **Keep for later** on that row and tick **From now on**, which names the automation.
+An idea's row also offers **Welcome a pull request**: nothing is filed, and the crewmate asks to label the issue `pr-welcome` and thank its author, on a card of its own.
 When the reader's row on the automation's card holds only offers to start work, leave its answer as **File as picked** and choose **Send my picks**.
 While the automation is on, Infinitary then files that work with no card, up to 8 a round.
 To change or clear that answer, ask your first mate.

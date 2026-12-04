@@ -1,6 +1,5 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { BUILD_ROW_PROVENANCE } from "../../../src/core/orchestrator/buildRows";
 import { APPROVE_AND_BUILD, SAVE_AND_DEFER } from "../../../src/core/prompts/cardContract";
 import { runbookManifestSchema } from "../../../src/shared/runbooks";
 import { completionCardBody } from "../../helpers/completionCard";
@@ -65,7 +64,7 @@ export const SEQ_BUG_NO = {
 } as const;
 /**
  * Two bugs filed from an intake round's Build rows (docs/agents-reach.md,
- * "A reader's Build rows"), each a reproduce step on the project's open
+ * "A reader's offer rows"), each a reproduce step on the project's open
  * issue that waits until the captain starts it: one reproduces, one does not.
  */
 export const SEQ_ROW_ISSUE = { number: 14, url: "https://github.com/octo/meterlab/issues/14" };
@@ -679,8 +678,9 @@ function sequencesCrewmateMove(
   if (body.includes(SEQ_CHECKED_BUILD_GOAL)) return { text: "Adding the battery meter now." };
   if (body.includes(SEQ_SMALL_GOAL)) return { text: "Fixing the title spelling now." };
   if (body.includes(SEQ_FIX_GOAL)) return { text: "The fix is under way." };
-  // A Build row's reproduce step, whose brief says where it came from.
-  if (body.includes(BUILD_ROW_PROVENANCE)) {
+  // An offer row's reproduce step, whose brief says where it came from, in
+  // the built-in Outside work items runbook's words.
+  if (body.includes("the captain chose to start this from a reader's proposal on an open issue")) {
     if (hasToolResults) return { text: "done" };
     if (body.includes(SEQ_ROW_NO.goal))
       return {

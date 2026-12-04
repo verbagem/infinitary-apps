@@ -1,9 +1,6 @@
 {
   "automationEventsSkipped": "건너뛴 이벤트",
-  "automationKeptPlanLater": "이제 자동화가 모든 아이디어의 계획 단계를 카드 없이 나중에 하기로 등록해요 - {rule}",
-  "automationKeptPlanStart": "이제 자동화가 모든 아이디어의 계획 단계를 카드 없이 시작해요 - {rule}",
-  "automationKeptReproduceLater": "이제 자동화가 모든 버그의 재현 단계를 카드 없이 나중에 하기로 등록해요 - {rule}",
-  "automationKeptReproduceStart": "이제 자동화가 모든 버그의 재현 단계를 카드 없이 시작해요 - {rule}",
+  "automationKeptOffer": "이제 자동화가 \"{offer}\"에 카드 없이 \"{choice}\"(으)로 답해요 - {rule}",
   "automationLooksFailing": "{since}부터 새 이벤트 확인이 모두 실패해 일등항해사에게 새로운 내용이 전달되지 않습니다. 확인이 성공하면 자동으로 다시 실행됩니다.",
   "automationLooksFailingAnswer": "최근 응답: {reason}",
   "automationNotesCarried": "자동화 \"{rule}\"의 메모가 이 작업에 넘어간 뒤에 바뀌었어요. 이 작업이 더한 줄 중 새 메모에 없는 줄은 이 자동화의 다음 작업에 넘어가요",

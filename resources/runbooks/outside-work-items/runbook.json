@@ -3,10 +3,94 @@
   "name": "Outside work items",
   "description": "When work answers an issue, ticket or request kept outside the app, a task of its own tells that item how the work ended, after your click.",
   "firstmate": "guide.md",
-  "crew": {
-    "file": "crew.md",
-    "when": {
-      "sideEffect": [true]
+  "crew": [
+    {
+      "file": "crew.md",
+      "when": {
+        "sideEffect": [
+          true
+        ]
+      }
+    },
+    {
+      "file": "reader.md",
+      "when": {
+        "reader": [
+          true
+        ]
+      }
     }
-  }
+  ],
+  "readerOffers": [
+    {
+      "id": "reproduce",
+      "label": "reproduce",
+      "legend": "legend",
+      "always": "alwaysReproduce",
+      "kind": "reproduce",
+      "internalStep": true,
+      "result": "offers/reproduce.result.json",
+      "brief": "offers/reproduce.brief.md",
+      "choices": [
+        {
+          "id": "start",
+          "label": "start",
+          "help": "startHelp",
+          "effect": "file-and-start",
+          "stands": true,
+          "picked": true
+        },
+        {
+          "id": "later",
+          "label": "later",
+          "help": "laterHelp",
+          "effect": "file-for-later",
+          "stands": true
+        },
+        {
+          "id": "skip",
+          "label": "skip",
+          "help": "skipHelp",
+          "effect": "file-nothing"
+        }
+      ]
+    },
+    {
+      "id": "plan",
+      "label": "plan",
+      "legend": "legend",
+      "always": "alwaysPlan",
+      "kind": "plan",
+      "brief": "offers/plan.brief.md",
+      "choices": [
+        {
+          "id": "start",
+          "label": "start",
+          "help": "startHelp",
+          "effect": "file-and-start",
+          "stands": true,
+          "picked": true
+        },
+        {
+          "id": "later",
+          "label": "later",
+          "help": "laterHelp",
+          "effect": "file-for-later",
+          "stands": true
+        },
+        {
+          "id": "welcome",
+          "label": "welcome",
+          "help": "welcomeHelp",
+          "effect": "file-nothing"
+        },
+        {
+          "id": "skip",
+          "label": "skip",
+          "help": "skipHelp",
+          "effect": "file-nothing"
+        }
+      ]
+    }
+  ]
 }

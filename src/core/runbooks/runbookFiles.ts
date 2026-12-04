@@ -2,6 +2,7 @@ import { lstatSync, readdirSync, readFileSync } from "node:fs";
 import { extname, join, relative, resolve, sep } from "node:path";
 import { crewSectionsOf, type RunbookManifest, runbookManifestSchema } from "../../shared/runbooks";
 import { readCardSections } from "./cardSections";
+import { readReaderOffers } from "./readerOffers";
 
 /** A declared path names a real child, never an absolute path or an escape. */
 export function runbookPath(root: string, file: string): string {
@@ -92,5 +93,6 @@ export function checkRunbookFiles(
       throw new Error("A runbook section must be text.");
   }
   readCardSections(root, manifest);
+  readReaderOffers(root, manifest);
   return { ...manifest, author: manifest.author, version: manifest.version };
 }

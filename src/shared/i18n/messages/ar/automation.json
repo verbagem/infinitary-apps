@@ -1,9 +1,6 @@
 {
   "automationEventsSkipped": "أحداث متخطاة",
-  "automationKeptPlanLater": "الأتمتة تُدرج الآن خطوة تخطيط كل فكرة لوقت لاحق، دون بطاقة - {rule}",
-  "automationKeptPlanStart": "الأتمتة تبدأ الآن خطوة تخطيط كل فكرة، دون بطاقة - {rule}",
-  "automationKeptReproduceLater": "الأتمتة تُدرج الآن خطوة إعادة إنتاج كل خطأ لوقت لاحق، دون بطاقة - {rule}",
-  "automationKeptReproduceStart": "الأتمتة تبدأ الآن خطوة إعادة إنتاج كل خطأ، دون بطاقة - {rule}",
+  "automationKeptOffer": "الأتمتة تجيب الآن عن «{offer}» بـ«{choice}»، دون بطاقة - {rule}",
   "automationLooksFailing": "فشلت كل محاولة للبحث عن أحداث جديدة منذ {since}، لذا لا يصل أي جديد إلى نائب القبطان. ستعمل من جديد تلقائيًا بمجرد نجاح إحدى المحاولات.",
   "automationLooksFailingAnswer": "أحدث رد: {reason}",
   "automationNotesCarried": "تغيّرت ملاحظات الأتمتة \"{rule}\" بعد أن سُلّمت لهذه المهمة؛ والأسطر التي أضافتها ولا تحويها الملاحظات الأحدث تذهب إلى المهمة التالية التي تخدمها",

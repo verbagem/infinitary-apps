@@ -1,9 +1,6 @@
 {
   "automationEventsSkipped": "Événements ignorés",
-  "automationKeptPlanLater": "L’automatisation classe désormais pour plus tard l’étape de planification de chaque idée, sans carte - {rule}",
-  "automationKeptPlanStart": "L’automatisation démarre désormais l’étape de planification de chaque idée, sans carte - {rule}",
-  "automationKeptReproduceLater": "L’automatisation classe désormais pour plus tard l’étape de reproduction de chaque bug, sans carte - {rule}",
-  "automationKeptReproduceStart": "L’automatisation démarre désormais l’étape de reproduction de chaque bug, sans carte - {rule}",
+  "automationKeptOffer": "L’automatisation répond désormais à « {offer} » par « {choice} », sans carte - {rule}",
   "automationLooksFailing": "Chaque vérification des nouveaux événements échoue depuis {since}, donc rien de nouveau n’arrive à votre second. Elle reprend d’elle-même dès qu’une vérification réussit.",
   "automationLooksFailingAnswer": "La réponse la plus récente : {reason}",
   "automationNotesCarried": "Les notes de l’automatisation \"{rule}\" ont changé après leur remise à cette tâche ; les lignes qu’elle a ajoutées et qui manquent aux notes plus récentes passent à la prochaine tâche de cette automatisation",

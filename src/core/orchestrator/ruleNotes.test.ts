@@ -538,7 +538,8 @@ describe("a rule's notes", () => {
 });
 
 // INF-7712's approved plan, part 3: an offer to start work from a rule's run
-// gets that rule's typed standing answer for its kind.
+// gets that rule's typed standing answer; INF-8889's approved plan, part 2:
+// keyed by the offer's id.
 describe("a rule's standing answers to offers to start work", () => {
   it("answers each kind for its run's tasks while the rule is on, and nothing once it is paused or for another task", () => {
     const f = setup();
@@ -554,10 +555,10 @@ describe("a rule's standing answers to offers to start work", () => {
 });
 
 // INF-7712's approved plan, part 3, as the captain reworked it: "yes i want to
-// reduce the rigidness here". A Build row's ticked From now on keeps its pick
+// reduce the rigidness here". An offer row's ticked From now on keeps its pick
 // as the answer of the turned-on rule whose run started the reader.
-describe("keeping a Build row's pick as its rule's standing answer", () => {
-  it("adds the kind's answer to the rule's others for its run's tasks, and nothing for a paused rule or another task", () => {
+describe("keeping an offer row's pick as its rule's standing answer", () => {
+  it("adds the offer's answer to the rule's others for its run's tasks, and nothing for a paused rule or another task", () => {
     const f = setup();
     f.scheduler.update(f.rule.id, { standingStarts: { reproduce: "start" } }, { enable: true });
     const run = f.run("run-1");
@@ -565,7 +566,8 @@ describe("keeping a Build row's pick as its rule's standing answer", () => {
     expect(f.notes.standingRule(run)).toBe("Nightly session audit");
     expect(f.notes.standingRule("asked")).toBeUndefined();
     f.events.length = 0;
-    expect(f.notes.keepStandingStart(run, "plan", "later")).toBe("Nightly session audit");
+    const words = { offer: "Plan first", choice: "Keep for later" };
+    expect(f.notes.keepStandingStart(run, "plan", "later", words)).toBe("Nightly session audit");
     expect(f.scheduler.rule(f.rule.id).standingStarts).toEqual({
       reproduce: "start",
       plan: "later",
@@ -573,7 +575,7 @@ describe("keeping a Build row's pick as its rule's standing answer", () => {
     // The tick names the captain and the answer kept, as a Settings save does
     // (docs/automation.md, "Who changed it").
     const line =
-      "Automation now files every idea's plan step for later, with no card - Nightly session audit";
+      "Automation now answers “Plan first” with “Keep for later”, with no card - Nightly session audit";
     expect(f.events).toEqual([{ type: "personalized", text: line, actor: "captain" }]);
     const [operation] = f.tasks.list().filter((task) => task.kind === "operation");
     expect(operation?.outcome).toBe(line);
@@ -581,12 +583,12 @@ describe("keeping a Build row's pick as its rule's standing answer", () => {
       new Set(["captain"]),
     );
     f.events.length = 0;
-    expect(f.notes.keepStandingStart(run, "plan", "later")).toBe("Nightly session audit");
+    expect(f.notes.keepStandingStart(run, "plan", "later", words)).toBe("Nightly session audit");
     expect(f.events).toEqual([]);
-    expect(f.notes.keepStandingStart("asked", "plan", "start")).toBeUndefined();
+    expect(f.notes.keepStandingStart("asked", "plan", "start", words)).toBeUndefined();
     f.scheduler.pause(f.rule.id);
     expect(f.notes.standingRule(run)).toBeUndefined();
-    expect(f.notes.keepStandingStart(run, "reproduce", "later")).toBeUndefined();
+    expect(f.notes.keepStandingStart(run, "reproduce", "later", words)).toBeUndefined();
     expect(f.scheduler.rule(f.rule.id).standingStarts).toEqual({
       reproduce: "start",
       plan: "later",

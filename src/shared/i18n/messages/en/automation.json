@@ -1,9 +1,6 @@
 {
   "automationEventsSkipped": "Events skipped",
-  "automationKeptPlanLater": "Automation now files every idea's plan step for later, with no card - {rule}",
-  "automationKeptPlanStart": "Automation now starts every idea's plan step, with no card - {rule}",
-  "automationKeptReproduceLater": "Automation now files every bug's reproduce step for later, with no card - {rule}",
-  "automationKeptReproduceStart": "Automation now starts every bug's reproduce step, with no card - {rule}",
+  "automationKeptOffer": "Automation now answers “{offer}” with “{choice}”, with no card - {rule}",
   "automationLooksFailing": "Every look for new events has failed since {since}, so nothing new reaches your first mate. It runs again by itself once a look works.",
   "automationLooksFailingAnswer": "The newest answer: {reason}",
   "automationNotesCarried": "The notes of the automation \"{rule}\" changed after this task was handed them; the lines it added that the newer notes lack go to the next task serving it",

@@ -1,0 +1,19 @@
+{
+  "entries": [
+    {
+      "id": "reader-offers-welcome-pr",
+      "kind": "feature",
+      "area": "cards",
+      "title": "Welcome a pull request on an idea from an outside issue",
+      "body": "When a crewmate that reads strangers' words proposes planning an idea from an issue, its row now also offers Welcome a pull request. Nothing is filed: the crewmate asks, on a card, to label the issue pr-welcome and thank its author. The choices on these rows now come from the Outside work items runbook, and picking one never holds back a reply you ticked.",
+      "picture": {
+        "dark": "reader-offers-welcome-pr-dark.webp",
+        "light": "reader-offers-welcome-pr-light.webp",
+        "alt": "An approval card's Plan first row with Start now picked, Keep for later, Welcome a pull request and Don't file"
+      },
+      "docsSite": ["integrations", "runbooks", "an-intake-round"],
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

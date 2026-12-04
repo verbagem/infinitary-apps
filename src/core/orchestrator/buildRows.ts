@@ -1,16 +1,18 @@
 import { randomUUID } from "node:crypto";
 import type { StandingStartAnswer } from "@shared/automation";
 import type { IntegrationApprovalChoice } from "@shared/integrations";
+import { effectFiles, type ReaderOfferChoice, type ReaderOfferRow } from "@shared/readerOffers";
 import type { WorkShape } from "@shared/routingPolicy";
 import { taskTitleRefusal } from "@shared/taskTitle";
 import {
   type BuildRowAsk,
-  type BuildRowChoice,
-  type BuildRowStart,
+  buildRowAlwaysOf,
+  buildRowChoiceOf,
   WRITE_ASK_CAP,
-  type WriteAsk,
 } from "@shared/writeAsk";
 import { scanKnowledgeThreat } from "../knowledge/threatScan";
+import { fillBrief, offerRow, type ReaderOfferDefinition } from "../runbooks/readerOffers";
+import type { Runbooks } from "../runbooks/runbooks";
 import type { FollowupInput } from "../session/tools";
 import { TaskService } from "../tasks/taskService";
 import type { CrewSupervisorOptions, FirstmateHooks } from "./crewSupervisorOptions";
@@ -18,7 +20,7 @@ import type { WriteAskSent } from "./githubGateway";
 import { readerDataAnswer, readerDataLine } from "./readerData";
 import type { WakeRule } from "./rulePointer";
 
-/** What Build rows reach of the supervisor beyond its options. */
+/** What offer rows reach of the supervisor beyond its options. */
 export type BuildRowsHost = {
   /** Put the kept row on its task's approval card (`IntegrationAsks.askForge`). */
   present: (taskId: string, ask: BuildRowAsk) => void;
@@ -28,11 +30,11 @@ export type BuildRowsHost = {
   notifyOp: FirstmateHooks["notifyOp"];
   now: () => number;
   /**
-   * The standing answer of the turned-on rule whose run started the reader
-   * to an offer of this kind (docs/automation.md, "Standing answers to
-   * offers to start work"), or undefined when the offer asks on a row.
+   * The standing answer, a choice's id, of the turned-on rule whose run
+   * started the reader to this offer (docs/automation.md, "Standing answers
+   * to offers to start work"), or undefined when the offer asks on a row.
    */
-  standingStart?: (taskId: string, kind: BuildRowStart) => StandingStartAnswer | undefined;
+  standingStart?: (taskId: string, offer: string) => StandingStartAnswer | undefined;
   /**
    * The tasks of the rule's run that started the reader, the reader among
    * them: the round whose standing filings share one cap. Absent, the round
@@ -47,79 +49,42 @@ export type BuildRowsHost = {
   ruleOf?: (taskId: string) => WakeRule | undefined;
   /**
    * Keep the captain's pick on a row's ticked From now on as the standing
-   * answer of the turned-on rule whose run started the reader; answers the
-   * rule's name, or undefined when nothing was kept.
+   * answer of the turned-on rule whose run started the reader, for the row's
+   * offer, with the row's words for the Activity line; answers the rule's
+   * name, or undefined when nothing was kept.
    */
   keepStandingStart?: (
     taskId: string,
-    kind: BuildRowStart,
+    offer: string,
     answer: StandingStartAnswer,
+    words: { offer: string; choice: string },
   ) => string | undefined;
 };
 
 /**
- * The typed result a bug's reproduce step reports (docs/agents-reach.md,
- * "A reader's Build rows"): whether it reproduced, on which version, the
- * question for the reporter when one is needed, and, once the captain chose
- * on a step that did not reproduce, what they chose: ask the reporter, close
- * the issue or keep it for later.
+ * What a row keeps of its offer: its own, or, on a row an older build kept
+ * with only how it starts, the built-in offer of that id
+ * (docs/saved-data-compatibility.md, "Reader offers").
  */
-export const REPRODUCE_RESULT_SCHEMA = {
-  type: "object",
-  properties: {
-    reproduced: { type: "boolean" },
-    version: { type: "string", minLength: 1 },
-    question: { type: "string" },
-    next: { type: "string", enum: ["ask", "close", "keep"] },
-  },
-  required: ["reproduced", "version"],
-  additionalProperties: false,
-} as const;
-
-/** The opening of a Build row task's brief, after its goal and why. */
-// i18n-exempt: served to the crewmate's model, never shown to a person
-export const BUILD_ROW_PROVENANCE =
-  "Where this comes from: the captain chose to start this on an intake round's card. The intake reader, which reads reports from outside this project, wrote this goal and why from one such report, and the captain read them as written here. Do not look up that report or the round's record.";
-
-// i18n-exempt: served to the crewmate's model, never shown to a person
-const START_WORDS: Record<BuildRowStart, string> = {
-  reproduce:
-    'This is a bug\'s reproduce step. Try the steps above in a clean setup on the current version, and put the failing check in your report. Open your report with "reproduced: yes" or "reproduced: no", and give its typed result: whether it reproduced, the version you tried, and, when you need more from the reporter, the question to ask them. On yes the first mate starts the fix built on your reproduction. On no, start nothing: show one card asking the captain whether to ask the reporter your question, keep it for later, or close it as not reproduced, and declare continues on it, since their choice is not your answer. Once they choose, report again with the same typed result and next: "ask", "keep" or "close", as they chose.',
-  plan: "This is an idea's plan step. Treat the ask as a symptom: work out the underlying problem and design a solution other people using the project would also benefit from, rather than building literally what was asked.",
-};
-
-/** Where a Build row filed on its rule's standing answer comes from, in place of the card's line. */
-// i18n-exempt: served to the crewmate's model, never shown to a person
-export const STANDING_ROW_PROVENANCE =
-  "Where this comes from: the captain's standing answer for the automation whose intake round proposed it started this, with no card. The intake reader, which reads reports from outside this project, wrote this goal and why from one such report. Do not look up that report or the round's record.";
-
-/** The brief a Build row's task starts from: its goal and why as the row showed them, and where they came from. */
-export function buildRowBrief(
-  row: Pick<BuildRowAsk, "goal" | "why" | "start">,
-  standing = false,
-): string {
-  // i18n-exempt: served to the crewmate's model, never shown to a person
-  return [
-    `Goal: ${row.goal}`,
-    "",
-    "Why it is needed:",
-    row.why,
-    "",
-    standing ? STANDING_ROW_PROVENANCE : BUILD_ROW_PROVENANCE,
-    START_WORDS[row.start],
-  ].join("\n");
+export function rowOffer(
+  ask: BuildRowAsk,
+  runbooks: Pick<Runbooks, "builtinReaderOffer"> | undefined,
+): ReaderOfferRow | undefined {
+  if (ask.offer) return ask.offer;
+  const builtin = ask.start ? runbooks?.builtinReaderOffer(ask.start) : undefined;
+  return builtin && offerRow(builtin, ask);
 }
 
 /**
- * A Build row's task's `kind_source`: filed on the captain's click, or on
- * its rule's standing answer, which the round's cap counts.
+ * A row's task's `kind_source`: filed on the captain's click, or on its
+ * rule's standing answer, which the round's cap counts.
  */
 export const BUILD_ROW_SOURCE = {
   clicked: "firstmate:build-row",
   standing: "firstmate:build-row-standing",
 } as const;
 
-/** Whether a task's shape is a Build row's, however it was filed. */
+/** Whether a task's shape is an offer row's, however it was filed. */
 export function isBuildRowShape(shape: WorkShape | null | undefined): shape is WorkShape {
   return (
     shape?.kind_source === BUILD_ROW_SOURCE.clicked ||
@@ -127,111 +92,86 @@ export function isBuildRowShape(shape: WorkShape | null | undefined): shape is W
   );
 }
 
-/** The shape a Build row's task is filed with: read-only and its kind fixed. */
-export function buildRowShape(row: Pick<BuildRowAsk, "start">, standing = false): WorkShape {
+/** The shape an offer row's task is filed with: a read-only answer of its offer's kind. */
+export function buildRowShape(
+  offer: Pick<ReaderOfferRow, "kind" | "internalStep" | "result">,
+  standing = false,
+): WorkShape {
   return {
-    kind: row.start,
+    kind: offer.kind,
     kind_source: standing ? BUILD_ROW_SOURCE.standing : BUILD_ROW_SOURCE.clicked,
     deliverable: "answer",
-    ...(row.start === "reproduce"
-      ? { internal_step: true, result_schema: { ...REPRODUCE_RESULT_SCHEMA } }
-      : {}),
+    ...(offer.internalStep ? { internal_step: true } : {}),
+    ...(offer.result ? { result_schema: structuredClone(offer.result) } : {}),
   };
-}
-
-/**
- * Whether a kept write where the project lives addresses the issue a Build
- * row names: the issue itself or anything under it, such as its comments,
- * in the row's own project. On the click that chose Don't file for the row,
- * such a write is held back, so the issue gets no reply that promises the
- * work the captain chose not to file (`CardWriteAsks.answerIntegrationCard`).
- */
-export function addressesRowIssue(row: BuildRowAsk, ask: WriteAsk): boolean {
-  if (ask.kind === "build" || ask.kind === "web" || ask.kind === "integration") return false;
-  const page = /^\/([^/]+)\/([^/]+)\/issues\/\d+$/.exec(safePathname(row.issueUrl));
-  if (!page) return false;
-  const [, owner, repo] = page;
-  const call = /^\/?repos\/([^/]+)\/([^/]+)\/issues\/(\d+)(?:[/?]|$)/.exec(ask.path);
-  return (
-    call !== null &&
-    call[1]?.toLowerCase() === owner?.toLowerCase() &&
-    call[2]?.toLowerCase() === repo?.toLowerCase() &&
-    Number(call[3]) === row.issue
-  );
-}
-
-function safePathname(url: string): string {
-  try {
-    return new URL(url).pathname;
-  } catch {
-    return "";
-  }
-}
-
-/** Why a write to an issue was held back on the click that chose Don't file for its Build row. */
-export function heldForDontFileWhy(issue: number): string {
-  // i18n-exempt: the why the crewmate's model hears
-  return `The captain chose Don't file for issue #${issue}'s Build row on the same card, so the app held back this write to issue #${issue}. Nothing was sent. If the issue still needs a reply, write a new one that fits the captain's choice not to file the work.`;
-}
-
-/** Why a write to an issue waiting on a card behind its Don't file row was held back. */
-export function heldBehindDontFileWhy(issue: number): string {
-  // i18n-exempt: the why the crewmate's model hears
-  return `The captain chose Don't file for issue #${issue}'s Build row, so the app held back this write to issue #${issue}, which waited on a card behind that row. Nothing was sent. If the issue still needs a reply, write a new one that fits the captain's choice not to file the work.`;
-}
-
-export function declinedBuildWhy(issue: number): string {
-  // i18n-exempt: the why the crewmate's model hears
-  return `The captain chose Not now on the card with issue #${issue}'s Build row, so the app held back this write to issue #${issue}, which waited on a card behind that row. Nothing was sent. If the issue still needs a reply, ask again with its Build row.`;
-}
-
-export function duplicateBuildWhy(issue: number): string {
-  // i18n-exempt: the why the crewmate's model hears
-  return `The first mate closed the card with issue #${issue}'s Build row as a duplicate, so the app withdrew this write to issue #${issue}, which waited for the captain's pick on that row. Nothing was sent. If the issue still needs a reply, ask again with its Build row.`;
-}
-
-export function withdrawnBuildWhy(issue: number): string {
-  // i18n-exempt: the why the crewmate's model hears
-  return `You withdrew the card with issue #${issue}'s Build row, so the app withdrew this write to issue #${issue}, which waited for the captain's pick on that row. Nothing was sent. If the issue still needs a reply, ask again with its Build row.`;
 }
 
 // i18n-exempt: tool answers served to the crewmate's model
 const REFUSED = {
-  reader: "issue and start_as are for an unsafe data reader's Build rows only. Nothing was filed.",
-  start:
-    'With issue, give start_as: "reproduce" for a bug, or "plan" for an idea. Nothing was kept.',
+  reader: "issue and offer are for an unsafe data reader's offers only. Nothing was filed.",
   issue: "issue must be a whole issue number above 0. Nothing was kept.",
   extra:
-    "A Build row takes no blocks_me, test_failure or test_path: it is the captain's to start. Nothing was kept.",
+    "An offer row takes no blocks_me, test_failure or test_path: it is the captain's to start. Nothing was kept.",
 } as const;
 
+/** Why an offer the runbooks that are on do not declare was refused, naming those they do. */
+function unknownOffer(offer: string | undefined, ids: readonly string[]): string {
+  // i18n-exempt: a tool answer served to the crewmate's model
+  return `${offer ? `No runbook that is on offers ${offer}.` : "With issue, name the offer you propose."} ${
+    ids.length
+      ? `The offers here: ${ids.join(", ")}; your runbook guidance says which fits.`
+      : "No runbook that is on offers work on an issue here."
+  } Nothing was kept.`;
+}
+
 /**
- * An unsafe data reader's Build rows (docs/agents-reach.md, "A reader's Build
- * rows"): its `file_followup` naming an open issue of its project is kept on
- * its task's approval card, and the captain's click files the brief the row
- * showed - started on Start now, kept for later, or not filed at all. The
- * standing answer of the rule whose run started the reader files an offer
- * of its kind at once instead, up to a card's worth a round.
+ * An unsafe data reader's offer rows (docs/agents-reach.md, "A reader's offer
+ * rows"): its `file_followup` naming an open issue of its project and a
+ * runbook's offer is kept on its task's approval card, and the captain's
+ * pick on the row runs that choice's one effect: file and start, file for
+ * later, or file nothing. The standing answer of the rule whose run started
+ * the reader files an offer at once instead, up to a card's worth a round.
  */
 export class BuildRows {
   constructor(
-    private readonly options: Pick<CrewSupervisorOptions, "tasks" | "readerOpenIssue">,
+    private readonly options: Pick<CrewSupervisorOptions, "tasks" | "readerOpenIssue" | "runbooks">,
     private readonly host: BuildRowsHost,
   ) {}
+
+  /**
+   * The choice ids each offer row on a task's approval card offers, by row:
+   * what a click's pick on that row may read as (`unreadableRowAnswers`).
+   * A row the card does not list, or whose offer the app can no longer read,
+   * offers none.
+   */
+  offeredChoices(taskId: string, cardId: string): (askId: string) => readonly string[] {
+    const asks = this.options.tasks.get(taskId)?.delivery?.writeAsks ?? [];
+    return (askId) => {
+      const ask = asks.find((each) => each.id === askId);
+      if (ask?.kind !== "build" || ask.card !== cardId) return [];
+      return rowOffer(ask, this.options.runbooks)?.choices.map((choice) => choice.id) ?? [];
+    };
+  }
 
   /** Keep a reader's row, file it on its rule's standing answer, or say why it was refused. */
   async keep(taskId: string, input: FollowupInput): Promise<string> {
     const issue = input.issue;
-    if (this.options.tasks.get(taskId)?.shape?.unsafe_data_reader !== true) return REFUSED.reader;
+    const reader = this.options.tasks.get(taskId);
+    if (reader?.shape?.unsafe_data_reader !== true) return REFUSED.reader;
     if (issue === undefined || !Number.isInteger(issue) || issue < 1) return REFUSED.issue;
-    if (input.startAs !== "reproduce" && input.startAs !== "plan") return REFUSED.start;
     if (input.blocksMe || input.testFailure || input.testPath) return REFUSED.extra;
+    // `start_as` names a built-in offer by its id, as it did before offers had ids.
+    const offerId = input.offer ?? input.startAs;
+    const project = reader.repoId ?? undefined;
+    const definition = offerId ? this.options.runbooks?.readerOffer(offerId, project) : undefined;
+    if (!definition)
+      return unknownOffer(offerId, this.options.runbooks?.readerOfferIds(project) ?? []);
     const title = input.title.replace(/\s+/g, " ").trim();
     const goal = input.goal.trim();
     const why = input.why.trim();
     // i18n-exempt: a tool answer served to the crewmate's model
     if (!title || !goal || !why)
-      return "A Build row needs a title, a goal and a why. Nothing was kept.";
+      return "An offer row needs a title, a goal and a why. Nothing was kept.";
     // The row's title is the task's title when filed: past its room it is refused, never cut.
     const titleRefused = taskTitleRefusal(title);
     // i18n-exempt: a tool answer served to the crewmate's model
@@ -246,85 +186,130 @@ export class BuildRows {
       : { refused: "This app cannot read issues where the project lives." };
     // i18n-exempt: a tool answer served to the crewmate's model
     if ("refused" in read) return `Refused: ${read.refused} Nothing was kept.`;
+    const id = `wa${randomUUID().replace(/-/g, "").slice(0, 12)}`;
+    const at = this.host.now();
+    // The rule's standing answer files the offer with no row, up to a full
+    // card's worth per round of the rule, so one run never files without
+    // end; past that, its offers ask on the card again. Only a choice the
+    // offer lets stand answers, so a file-nothing choice never stands.
+    const standing = standingChoice(
+      definition,
+      this.host.standingStart?.(taskId, definition.declaration.id),
+    );
+    if (standing && this.standingFiled(taskId) < WRITE_ASK_CAP) {
+      const ask: BuildRowAsk = {
+        id,
+        kind: "build",
+        place: read.place,
+        issue,
+        issueUrl: read.url,
+        title,
+        goal,
+        why,
+        at,
+      };
+      const offer = {
+        ...offerRow(definition, { goal, why }),
+        brief: fillBrief(definition.brief, goal, why, true),
+      };
+      const filed = await this.file(taskId, ask, offer, standing, true);
+      if (!filed.ok || filed.outcome.kind !== "filed")
+        // i18n-exempt: a tool answer served to the crewmate's model
+        return `Not filed: ${filed.outcome.kind === "refused" ? filed.outcome.why : "the task could not be filed."}`;
+      const { task, start } = filed.outcome;
+      // i18n-exempt: a tool answer served to the crewmate's model
+      const how =
+        standing.effect === "file-for-later"
+          ? "kept for later"
+          : `and its start was asked for${start ? `, which answered: ${start}` : ""}`;
+      // i18n-exempt: a tool answer served to the crewmate's model
+      return `Filed as ${task} for issue #${issue}, offer ${offer.id} with choice ${standing.id}, ${how}, on the captain's standing answer for this automation: no card asks about it. Do not file it again.`;
+    }
     const ask: BuildRowAsk = {
-      id: `wa${randomUUID().replace(/-/g, "").slice(0, 12)}`,
+      id,
       kind: "build",
       place: read.place,
       issue,
       issueUrl: read.url,
-      start: input.startAs,
+      offer: offerRow(definition, { goal, why }),
       title,
       goal,
       why,
-      at: this.host.now(),
+      at,
     };
-    // The rule's standing answer files the step with no row, up to a full
-    // card's worth of steps per round of the rule, so one run never files
-    // without end; past that, its offers ask on the card again.
-    const standing = this.host.standingStart?.(taskId, ask.start);
-    if (standing && this.standingFiled(taskId) < WRITE_ASK_CAP) {
-      const filed = await this.file(taskId, ask, standing === "start" ? "start" : "later", true);
-      if (!filed.ok || filed.outcome.kind !== "filed")
-        // i18n-exempt: a tool answer served to the crewmate's model
-        return `Not filed: ${filed.outcome.kind === "refused" ? filed.outcome.why : "the step could not be filed."}`;
-      const { task, start } = filed.outcome;
-      // i18n-exempt: a tool answer served to the crewmate's model
-      const how =
-        standing === "later"
-          ? "kept for later"
-          : `and its start was asked for${start ? `, which answered: ${start}` : ""}`;
-      // i18n-exempt: a tool answer served to the crewmate's model
-      return `Filed as ${task} for issue #${issue}, ${how}, on the captain's standing answer for this automation: no card asks about it. Do not file it again.`;
-    }
     this.options.tasks.delivery.keepWriteAsk(taskId, ask);
     this.host.present(taskId, ask);
     // i18n-exempt: a tool answer served to the crewmate's model
     return [
-      `Not filed: kept as Build row ${ask.id} for issue #${issue}, to start as a ${input.startAs === "reproduce" ? "reproduce step" : "plan"}.`,
-      "The app put it on its own approval card for the captain, with the brief its crewmate would get. Do not emit a card for it.",
-      "The captain's click starts it, keeps it for later or files nothing, and you then hear which (write-answered).",
+      `Not filed: kept as row ${ask.id} for issue #${issue}, offer ${definition.declaration.id}.`,
+      "The app put it on its own approval card for the captain, with the goal and why its task would get. Do not emit a card for it.",
+      "The captain's pick on the row runs that choice, and you then hear the offer and the choice they picked (write-answered).",
     ].join("\n");
   }
 
   /**
-   * The captain's click on a row the card took: Not now and Don't file file
-   * nothing; Keep for later files the row's task, which waits on request;
-   * Start now files it and starts it. The filed brief is the row's goal and
+   * The captain's click on a row the card took: Not now files nothing, and
+   * the yes runs the picked choice's one effect - file and start, file for
+   * later, or file nothing. A pick sends and holds back no write: the
+   * card's ticked writes go as ticked. The filed brief is the row's goal and
    * why as shown, without the issue's number or link, and the filed task
-   * keeps no link to the issue; the first mate hears the filed task and the
-   * issue's address the host read open (`build-row-filed`). With the row's
-   * From now on ticked, a filed row's pick also becomes the standing answer
-   * of the rule whose run started the reader, for the row's kind.
+   * keeps no link to the issue; the first mate hears the filed task, the
+   * offer and choice, and the issue's address the host read open
+   * (`build-row-filed`). With the row's From now on ticked, a filed row's
+   * choice also becomes the standing answer of the rule whose run started
+   * the reader, for the row's offer, when that choice may stand.
    */
   async answer(
     taskId: string,
     ask: BuildRowAsk,
     choice: IntegrationApprovalChoice,
-    pick: BuildRowChoice,
-    always = false,
+    answers?: readonly { name: string; values: readonly string[] }[],
   ): Promise<WriteAskSent> {
     const delivery = this.options.tasks.delivery;
+    const offer = rowOffer(ask, this.options.runbooks);
     // i18n-exempt: the call and refusals reach the crewmate's model; the feed's line is the catalog's
-    const call = `Build row "${ask.title}" for issue #${ask.issue}`;
-    const refused = (why: string): WriteAskSent => {
+    const call = `Offer row "${ask.title}" for issue #${ask.issue}`;
+    const refused = (why: string, picked?: ReaderOfferChoice): WriteAskSent => {
       const outcome = { kind: "refused" as const, why };
       delivery.recordWriteAskOutcome(taskId, ask.id, outcome);
-      return { ok: false, ask, call, place: ask.place, outcome };
+      return {
+        ok: false,
+        ask,
+        call,
+        place: ask.place,
+        outcome,
+        ...(offer ? { pick: { offer: offer.id, ...(picked ? { choice: picked.id } : {}) } } : {}),
+      };
     };
     // i18n-exempt: the why the crewmate's model hears
-    if (choice !== "once") return refused("The captain chose Not now. Nothing was filed.");
+    if (!offer) return refused("Its offer is no longer one the app can read. Nothing was filed.");
     // i18n-exempt: the why the crewmate's model hears
-    if (pick === "skip") return refused("The captain chose Don't file. Nothing was filed.");
-    const keep = always
-      ? () => this.host.keepStandingStart?.(taskId, ask.start, pick) !== undefined
-      : undefined;
-    const sent = await this.file(taskId, ask, pick, false, keep);
+    if (choice !== "once") return refused("The captain chose Not now. Nothing was filed.");
+    const picked = buildRowChoiceOf(answers, ask.id, offer);
+    // i18n-exempt: the why the crewmate's model hears
+    if (!picked) return refused("The row offered no choice. Nothing was filed.");
+    if (!effectFiles(picked.effect))
+      // i18n-exempt: the why the crewmate's model hears
+      return refused("The captain's pick files nothing. Nothing was filed.", picked);
+    const keep =
+      picked.stands && buildRowAlwaysOf(answers, ask.id)
+        ? () => {
+            const words = offer.words.en;
+            return (
+              this.host.keepStandingStart?.(taskId, offer.id, picked.id, {
+                offer: words?.label ?? offer.id,
+                choice: words?.choices[picked.id]?.label ?? picked.id,
+              }) !== undefined
+            );
+          }
+        : undefined;
+    const sent = await this.file(taskId, ask, offer, picked, false, keep);
     delivery.recordWriteAskOutcome(taskId, ask.id, sent.outcome);
     return sent;
   }
 
   /**
-   * How many steps the rule's standing answers filed in this reader's round:
+   * How many tasks the rule's standing answers filed in this reader's round:
    * the tasks its readers filed marked as a standing filing, never one the
    * captain's click filed.
    */
@@ -338,24 +323,26 @@ export class BuildRows {
   }
 
   /**
-   * File a row's task, as the captain's click or the rule's standing answer
-   * chose, and start it on Start now. Records nothing on the reader's asks:
-   * a row filed on a standing answer was never kept as one.
+   * File a row's task, as the captain's pick or the rule's standing answer
+   * chose, and start it when the choice starts it. Records nothing on the
+   * reader's asks: a row filed on a standing answer was never kept as one.
    */
   private async file(
     taskId: string,
     ask: BuildRowAsk,
-    pick: "start" | "later",
+    offer: ReaderOfferRow,
+    picked: ReaderOfferChoice,
     standing: boolean,
     keep?: () => boolean,
   ): Promise<WriteAskSent> {
     // i18n-exempt: the call and refusals reach the crewmate's model; the feed's line is the catalog's
-    const call = `Build row "${ask.title}" for issue #${ask.issue}`;
+    const call = `Offer row "${ask.title}" for issue #${ask.issue}`;
+    const pick = { offer: offer.id, choice: picked.id };
     const origin = this.options.tasks.get(taskId);
     if (!origin) {
       // i18n-exempt: the why the crewmate's model hears
       const why = "Its task is no longer there. Nothing was filed.";
-      return { ok: false, ask, call, place: ask.place, outcome: { kind: "refused", why } };
+      return { ok: false, ask, call, place: ask.place, outcome: { kind: "refused", why }, pick };
     }
     const at = this.host.now();
     // The record keeps the reader's goal and why marked, as every reader
@@ -367,8 +354,8 @@ export class BuildRows {
       title: ask.title,
       goal: readerDataLine(ask.goal, at),
       why: readerDataAnswer(ask.why, at),
-      prompt: buildRowBrief(ask, standing),
-      shape: buildRowShape(ask, standing),
+      prompt: offer.brief,
+      shape: buildRowShape(offer, standing),
       actor: "captain",
     });
     const key = record.key || record.id;
@@ -376,9 +363,10 @@ export class BuildRows {
     // never leaves a standing answer the captain saw nothing come of.
     const kept = keep?.() === true;
     const rule = this.host.ruleOf?.(origin.id);
-    // The first mate hears the filing before the Start's own wake, so the
+    const starts = picked.effect === "file-and-start";
+    // The first mate hears the filing before the start's own wake, so the
     // issue's address reaches it from the host, never from the reader's
-    // words; the row's title is the reader's, so the wake names keys only.
+    // words; the row's title is the reader's, so the wake names keys and ids only.
     this.host.notifyOp(
       {
         facts: {
@@ -387,8 +375,10 @@ export class BuildRows {
           reader: { id: origin.id, key: origin.key || origin.id },
           issue: ask.issue,
           url: ask.issueUrl,
+          offer: offer.id,
+          choice: picked.id,
           ...(rule ? { rule } : {}),
-          start: pick === "start",
+          start: starts,
           ...(standing ? { standing: true as const } : {}),
           ...(kept ? { kept: true as const } : {}),
         },
@@ -397,10 +387,10 @@ export class BuildRows {
       "agent",
       record.id,
     );
-    // Start now is the captain's Start on the filed task, so the first mate
+    // Starting is the captain's Start on the filed task, so the first mate
     // applies the captain's standing directions before a crewmate begins.
     const started =
-      pick === "start" && !TaskService.isClosed(record)
+      starts && !TaskService.isClosed(record)
         ? await this.host
             .startNow(key)
             .catch((caught: unknown) => (caught instanceof Error ? caught.message : String(caught)))
@@ -411,6 +401,16 @@ export class BuildRows {
       started: started !== undefined,
       ...(started ? { start: started } : {}),
     };
-    return { ok: true, ask, call, place: ask.place, outcome };
+    return { ok: true, ask, call, place: ask.place, outcome, pick };
   }
+}
+
+/** The choice a standing answer names, when the offer lets it stand. */
+function standingChoice(
+  definition: ReaderOfferDefinition,
+  answer: StandingStartAnswer | undefined,
+): ReaderOfferChoice | undefined {
+  if (answer === undefined) return undefined;
+  const choice = definition.choices.find((one) => one.id === answer);
+  return choice?.stands && effectFiles(choice.effect) ? choice : undefined;
 }

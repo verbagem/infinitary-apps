@@ -169,7 +169,7 @@ describe("a crewmate tool on a computer that runs work", () => {
     expect(heard).toEqual([{ cardId: "card-3f2a", reason: "The release shipped." }]);
   });
 
-  // followup-build-rows.md, report-waits-on.md, tasks-tag.md: a home without
+  // followup-build-rows.md, followup-offer.md, report-waits-on.md, tasks-tag.md: a home without
   // the change would drop the field and act as if it were never given.
   it("refuses each newly carried field to an older home without asking it", async () => {
     const { computer, asked } = crossing(
@@ -184,7 +184,12 @@ describe("a crewmate tool on a computer that runs work", () => {
     expect(
       await computer.onFollowup?.({ title: "Reproduce", goal: "Done", why: "Issue", issue: 412 }),
     ).toBe(
-      "Refused: the computer where your first mate lives runs an older Infinitary that does not take a follow-up's issue or start_as. Nothing was filed.",
+      "Refused: the computer where your first mate lives runs an older Infinitary that does not take this follow-up's issue or offer. Nothing was filed.",
+    );
+    expect(
+      await computer.onFollowup?.({ title: "Plan", goal: "Done", why: "Issue", offer: "plan" }),
+    ).toBe(
+      "Refused: the computer where your first mate lives runs an older Infinitary that does not take this follow-up's issue or offer. Nothing was filed.",
     );
     expect(await computer.onReport?.("Blocked.", undefined, { waitsOn: ["INF-8802"] })).toBe(
       "Refused: the computer where your first mate lives runs an older Infinitary that cannot keep a report's waits_on. Nothing was reported; report again without waits_on and name the tasks in your text.",

@@ -116,22 +116,38 @@ describe("the rows of an approval card a click's answers read", () => {
       answer(allowFieldOf("f"), [], "skip this one"),
     ];
     expect(notAllowedAsks(read.slice(0, 2))).toEqual(["b"]);
-    expect(unreadableRowAnswers(read)).toEqual(["c", "d", "e", "f"].map(allowFieldOf));
+    expect(unreadableRowAnswers(read, () => [])).toEqual(["c", "d", "e", "f"].map(allowFieldOf));
   });
 
-  it("reads a Build row's pick and its From now on box only as the row offers them, and no other question", () => {
+  // The plan offer's choices as the Outside work items runbook declares
+  // them (src/core/runbooks/readerOffers.test.ts owns that list); row "x"
+  // is no row the card lists.
+  const planChoices = ["start", "later", "welcome", "skip"];
+  const offered = (askId: string) => (askId === "x" ? [] : planChoices);
+
+  it("reads an offer row's pick and its From now on box only as the row's offer offers them, and no other question", () => {
     expect(
-      unreadableRowAnswers([
-        answer(buildRowFieldOf("a"), ["skip"]),
-        answer(buildRowFieldOf("b"), []),
-        answer(buildRowFieldOf("c"), ["skipp"]),
-        answer(buildRowFieldOf("d"), ["start", "later"]),
-        answer(buildRowAlwaysFieldOf("a"), ["always"]),
-        answer(buildRowAlwaysFieldOf("b"), []),
-        answer(buildRowAlwaysFieldOf("c"), ["allow"]),
-        answer("anything_else", [], "words of the captain's own"),
-        answer("scope", ["whatever"]),
-      ]),
-    ).toEqual([buildRowFieldOf("c"), buildRowFieldOf("d"), buildRowAlwaysFieldOf("c")]);
+      unreadableRowAnswers(
+        [
+          answer(buildRowFieldOf("a"), ["skip"]),
+          answer(buildRowFieldOf("b"), []),
+          answer(buildRowFieldOf("c"), ["skipp"]),
+          answer(buildRowFieldOf("d"), ["start", "later"]),
+          answer(buildRowFieldOf("e"), ["welcome"]),
+          answer(buildRowFieldOf("x"), ["start"]),
+          answer(buildRowAlwaysFieldOf("a"), ["always"]),
+          answer(buildRowAlwaysFieldOf("b"), []),
+          answer(buildRowAlwaysFieldOf("c"), ["allow"]),
+          answer("anything_else", [], "words of the captain's own"),
+          answer("scope", ["whatever"]),
+        ],
+        offered,
+      ),
+    ).toEqual([
+      buildRowFieldOf("c"),
+      buildRowFieldOf("d"),
+      buildRowFieldOf("x"),
+      buildRowAlwaysFieldOf("c"),
+    ]);
   });
 });

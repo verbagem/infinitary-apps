@@ -1,0 +1,15 @@
+{
+  "reproduce": "Reproduire d’abord",
+  "plan": "Planifier d’abord",
+  "legend": "Quand la démarrer",
+  "alwaysReproduce": "Désormais, classer ainsi chaque bug que « {rule} » demande de reproduire, sans carte",
+  "alwaysPlan": "Désormais, classer ainsi chaque idée que « {rule} » demande de planifier, sans carte",
+  "start": "Démarrer maintenant",
+  "later": "Garder pour plus tard",
+  "skip": "Ne pas classer",
+  "welcome": "Accueillir une demande de tirage",
+  "startHelp": "Classe sa tâche et la démarre quand vous approuvez cette carte.",
+  "laterHelp": "Classe sa tâche sans la démarrer.",
+  "skipHelp": "Ne classe rien.",
+  "welcomeHelp": "Ne classe rien ; son équipier demande à étiqueter le ticket et à y indiquer qu’une demande de tirage est bienvenue."
+}

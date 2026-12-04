@@ -1,0 +1,15 @@
+{
+  "reproduce": "Reproducir primero",
+  "plan": "Planificar primero",
+  "legend": "Cuándo empezarla",
+  "alwaysReproduce": "A partir de ahora, registrar así cada error que «{rule}» pida reproducir, sin tarjeta",
+  "alwaysPlan": "A partir de ahora, registrar así cada idea que «{rule}» pida planificar, sin tarjeta",
+  "start": "Empezar ahora",
+  "later": "Guardar para después",
+  "skip": "No anotar",
+  "welcome": "Dar la bienvenida a una solicitud de incorporación de cambios",
+  "startHelp": "Anota su tarea y la empieza cuando apruebas esta tarjeta.",
+  "laterHelp": "Anota su tarea sin empezarla.",
+  "skipHelp": "No anota nada.",
+  "welcomeHelp": "No anota nada; su tripulante pide etiquetar la incidencia y decir en ella que una solicitud de incorporación de cambios es bienvenida."
+}

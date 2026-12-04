@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { cardSectionAskSchema, cardSectionDeclarationSchema } from "./cardSections";
 import { RUNBOOK_WAKES } from "./pullComments";
+import { readerOfferDeclarationSchema } from "./readerOffers";
 
 /**
  * A choice a runbook offers while it is on (docs/runbooks.md, "Built-ins"):
@@ -40,6 +41,8 @@ export const runbookMatchSchema = z.strictObject({
   project: z.array(z.string()).optional(),
   /** Whether the task is a side-effect task (`shape.side_effect`, docs/task-graph.md). */
   sideEffect: z.array(z.boolean()).optional(),
+  /** Whether the task is an unsafe data reader (`shape.unsafe_data_reader`, docs/agents-reach.md). */
+  reader: z.array(z.boolean()).optional(),
 });
 export type RunbookFacts = {
   kind: string;
@@ -50,6 +53,8 @@ export type RunbookFacts = {
   project?: string;
   /** Absent reads as false: a caller that knows no task knows no side-effect task. */
   sideEffect?: boolean;
+  /** Absent reads as false, as `sideEffect` does. */
+  reader?: boolean;
 };
 /**
  * A naming runbook's data (docs/runbooks.md, "Built-ins"): the app holds no
@@ -108,6 +113,11 @@ export const runbookManifestSchema = z.strictObject({
   offers: z.array(z.enum(RUNBOOK_OFFERS)).optional(),
   /** The merge card sections this runbook declares in its own files (docs/runbooks.md, "Card sections"). */
   cardSections: z.array(cardSectionDeclarationSchema).max(8).optional(),
+  /**
+   * The kinds of task an unsafe data reader may propose from an open issue,
+   * with the choices its row gives the captain (docs/runbooks.md, "Reader offers").
+   */
+  readerOffers: z.array(readerOfferDeclarationSchema).max(8).optional(),
 });
 export type RunbookManifest = z.infer<typeof runbookManifestSchema>;
 export const runbookViewSchema = z.strictObject({
@@ -168,7 +178,9 @@ export function runbookMatches(
     !when ||
     Object.entries(when).every(([key, values]) =>
       (values as readonly (string | boolean)[]).includes(
-        key === "sideEffect" ? facts.sideEffect === true : (facts[key as keyof RunbookFacts] ?? ""),
+        key === "sideEffect" || key === "reader"
+          ? facts[key] === true
+          : (facts[key as keyof RunbookFacts] ?? ""),
       ),
     )
   );

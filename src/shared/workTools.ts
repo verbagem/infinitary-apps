@@ -92,8 +92,9 @@ export const WORK_TOOL_REQUESTS = {
         blocksMe: z.boolean().optional(),
         testFailure: z.boolean().optional(),
         testPath: z.string().optional(),
-        // An unsafe data reader's Build row (`followup-build-rows.md`).
+        // An unsafe data reader's offer row (`followup-build-rows.md`, `followup-offer.md`).
         issue: z.number().int().optional(),
+        offer: z.string().optional(),
         startAs: z.enum(["reproduce", "plan"]).optional(),
       }),
     }),

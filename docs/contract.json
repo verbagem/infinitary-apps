@@ -91419,21 +91419,13 @@
                     },
                     "standingStarts": {
                       "type": "object",
-                      "properties": {
-                        "reproduce": {
-                          "type": "string",
-                          "enum": [
-                            "start",
-                            "later"
-                          ]
-                        },
-                        "plan": {
-                          "type": "string",
-                          "enum": [
-                            "start",
-                            "later"
-                          ]
-                        }
+                      "propertyNames": {
+                        "type": "string",
+                        "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                      },
+                      "additionalProperties": {
+                        "type": "string",
+                        "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
                       }
                     },
                     "revision": {
@@ -92287,21 +92279,13 @@
                     },
                     "standingStarts": {
                       "type": "object",
-                      "properties": {
-                        "reproduce": {
-                          "type": "string",
-                          "enum": [
-                            "start",
-                            "later"
-                          ]
-                        },
-                        "plan": {
-                          "type": "string",
-                          "enum": [
-                            "start",
-                            "later"
-                          ]
-                        }
+                      "propertyNames": {
+                        "type": "string",
+                        "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                      },
+                      "additionalProperties": {
+                        "type": "string",
+                        "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
                       }
                     },
                     "revision": {
@@ -93546,23 +93530,14 @@
               },
               "standingStarts": {
                 "type": "object",
-                "properties": {
-                  "reproduce": {
-                    "type": "string",
-                    "enum": [
-                      "start",
-                      "later"
-                    ]
-                  },
-                  "plan": {
-                    "type": "string",
-                    "enum": [
-                      "start",
-                      "later"
-                    ]
-                  }
+                "propertyNames": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
                 },
-                "additionalProperties": false
+                "additionalProperties": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                }
               },
               "enable": {
                 "type": "boolean"
@@ -93802,21 +93777,13 @@
           },
           "standingStarts": {
             "type": "object",
-            "properties": {
-              "reproduce": {
-                "type": "string",
-                "enum": [
-                  "start",
-                  "later"
-                ]
-              },
-              "plan": {
-                "type": "string",
-                "enum": [
-                  "start",
-                  "later"
-                ]
-              }
+            "propertyNames": {
+              "type": "string",
+              "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+            },
+            "additionalProperties": {
+              "type": "string",
+              "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
             }
           },
           "revision": {
@@ -94385,21 +94352,13 @@
               },
               "standingStarts": {
                 "type": "object",
-                "properties": {
-                  "reproduce": {
-                    "type": "string",
-                    "enum": [
-                      "start",
-                      "later"
-                    ]
-                  },
-                  "plan": {
-                    "type": "string",
-                    "enum": [
-                      "start",
-                      "later"
-                    ]
-                  }
+                "propertyNames": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                },
+                "additionalProperties": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
                 }
               },
               "revision": {
@@ -94974,21 +94933,13 @@
           },
           "standingStarts": {
             "type": "object",
-            "properties": {
-              "reproduce": {
-                "type": "string",
-                "enum": [
-                  "start",
-                  "later"
-                ]
-              },
-              "plan": {
-                "type": "string",
-                "enum": [
-                  "start",
-                  "later"
-                ]
-              }
+            "propertyNames": {
+              "type": "string",
+              "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+            },
+            "additionalProperties": {
+              "type": "string",
+              "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
             }
           },
           "revision": {
@@ -104085,6 +104036,9 @@
                     "type": "integer",
                     "minimum": -9007199254740991,
                     "maximum": 9007199254740991
+                  },
+                  "offer": {
+                    "type": "string"
                   },
                   "startAs": {
                     "type": "string",

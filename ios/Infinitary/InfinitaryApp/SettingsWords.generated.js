@@ -14852,11 +14852,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     by: _enum(["crewmate", "captain"]),
     task: strictObject({ id: string(), key: string(), title: string() }).optional()
   });
-  const STANDING_START_ANSWERS = ["start", "later"];
-  const automationStandingStartsSchema = strictObject({
-    reproduce: _enum(STANDING_START_ANSWERS).optional(),
-    plan: _enum(STANDING_START_ANSWERS).optional()
-  });
+  const standingId = string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
+  const automationStandingStartsSchema = record(standingId, standingId).refine(
+    (answers) => Object.keys(answers).length <= 16,
+    // i18n-exempt: a refusal served to the first mate's model
+    "A rule keeps at most 16 standing answers."
+  );
   const automationRuleSchema = strictObject({
     id: string(),
     /** Absent when nobody named it. */

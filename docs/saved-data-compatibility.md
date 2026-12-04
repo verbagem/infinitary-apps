@@ -500,7 +500,7 @@ An older build opens the same database and keeps the index up to date on its own
 
 ## Retired task fields
 
-A work shape's `knowledge_access` and `issue` and the delivery facts' `landedAt` are retired: `knowledge_access` has granted nothing since every crewmate's knowledge became equal (INF-1288 piece 3), nothing read `landedAt`, and `issue`, the outside issue a reader's Build row filed the task for, gave way to the issue's waiting task (INF-6845 piece 3; `docs/agents-reach.md`, "A reader's Build rows").
+A work shape's `knowledge_access` and `issue` and the delivery facts' `landedAt` are retired: `knowledge_access` has granted nothing since every crewmate's knowledge became equal (INF-1288 piece 3), nothing read `landedAt`, and `issue`, the outside issue a reader's Build row filed the task for, gave way to the issue's waiting task (INF-6845 piece 3; `docs/agents-reach.md`, "A reader's offer rows").
 A row an older build saved keeps them on disk, and `TaskStore` leaves them out when it reads the row, so no surface shows them.
 The row's next write of its shape or its delivery facts no longer carries them; a closed row that is never written again keeps them on disk, unread.
 An export an older build wrote imports without them, because the export's shapes drop a field they do not list.
@@ -793,6 +793,14 @@ A view from before the change reads a rule without the answers and saves without
 A migration adds the `schedule_notes_carried` table, empty on every install, which keeps lines a crewmate added to a rule's notes after another task saved a newer page (`docs/automation.md`, "A rule's notes").
 An older build refuses the profile, because its migration history names a migration it does not know ("Before services start").
 Dropping the table and removing the migration's history row reverses it; lines still carried then are lost, and the notes themselves stay.
+
+## Reader offers
+
+A no-op migration marks the profile once a reader's offer row can keep the runbook offer it was made from (`docs/runbooks.md`, "Reader offers").
+An older build refuses the profile, because its migration history names a migration it does not know ("Before services start"): it would draw such a row with only its own three choices and file a task the row's choice does not.
+A row an older build kept, with only how its task starts, reads as the built-in Outside work items offer of that id, so its click files as before, whether or not that runbook is on now.
+A rule's standing answers keep their JSON and their keys: `reproduce` and `plan` were the built-in offers' ids, and `start` and `later` their choices' ids.
+Removing the migration's history row reverses it.
 
 ## Release waits moved to tags
 

@@ -1,5 +1,5 @@
 ---
-source: 74c66c62beef5b3a
+source: 44818f2cc1f50061
 title: Uma rodada de recepção
 description: Faça sua tripulação ler as novas issues e solicitações de pull de um projeto em um horário, rascunhar as respostas e publicar as simples sob uma diretriz nas suas próprias palavras.
 ---
@@ -46,6 +46,7 @@ Veja [Quem segue uma diretriz](/pt-br/knowledge/#who-follows-a-direction).
 
 Quando o tripulante que lê propõe trabalho em uma issue, como reproduzir um bug ou planejar uma ideia, o cartão dele pergunta se você quer começar.
 Para responder uma vez por todas as rodadas, escolha **Começar agora** ou **Guardar para depois** nessa linha e marque **De agora em diante**, que nomeia a automação.
+A linha de uma ideia também oferece **Receber uma solicitação de pull**: nada é registrado, e o tripulante pede, em um cartão próprio, para marcar a issue com o rótulo `pr-welcome` e agradecer a quem a escreveu.
 Quando a linha do leitor no cartão da automação tem só ofertas para começar trabalho, deixe a resposta dela em **Registrar como escolhido** e escolha **Enviar minhas escolhas**.
 Enquanto a automação estiver ligada, o Infinitary registra esse trabalho sem cartão, até 8 por rodada.
 Para mudar ou apagar essa resposta, peça ao seu imediato.

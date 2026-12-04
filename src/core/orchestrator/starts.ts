@@ -1696,8 +1696,8 @@ export class CrewStarts {
         : {}),
     });
     if (old.shape?.policies) shape.policies = { ...old.shape.policies, revision: 0 };
-    // A Build row's kind and typed result are the captain's pick on the row,
-    // which no ask restates.
+    // An offer row's kind and typed result are its offer's, which the
+    // captain's pick filed and no ask restates.
     if (isBuildRowShape(old.shape)) {
       shape.kind = old.shape.kind;
       shape.kind_source = old.shape.kind_source;
