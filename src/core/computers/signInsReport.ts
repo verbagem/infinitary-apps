@@ -32,8 +32,9 @@ export type SignInsSource = {
    * the rows go whole.
    */
   rows?: (views: AccountView[]) => AccountView[];
-  /** An account's own list at its last read; the report keeps a Codex or Grok account's, which the home's rail narrows by. */
+  /** An older home must not receive offers from a provider whose contract it cannot read. */
   servedProvider?: (providerId: string) => boolean;
+  /** An account's own list at its last read; the report keeps a Codex or Grok account's, which the home's rail narrows by. */
   accountList?: (accountId: string) => readonly string[] | undefined;
   speedCapabilities?: (accountId: string, id: string) => readonly CrewSpeed[] | undefined;
   speedExpiresAt?: (accountId: string, id: string) => number | undefined;
